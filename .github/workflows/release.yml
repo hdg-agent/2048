@@ -112,7 +112,7 @@ jobs:
           CERT_INFO="$("$APKSIGNER" verify --verbose --print-certs "${STAGE}/${APK_NAME}")"
           echo "$CERT_INFO"
 
-          CERT_SHA256="$(echo "$CERT_INFO" | awk '/Signer #1 certificate SHA-256 digest:/ {print $NF}')"
+          CERT_SHA256="$(awk '/certificate SHA-256 digest:/ {print $NF; exit}' <<<"$CERT_INFO")"
           if [ -z "$CERT_SHA256" ]; then
             echo "::error::Failed to extract signer certificate SHA-256 from apksigner output"
             exit 1
