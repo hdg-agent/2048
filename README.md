@@ -4,7 +4,7 @@
 
 ### Le 2048 Android natif, tactile & lumineux — *Kotlin · Jetpack Compose · Material 3*
 
-**7 modes de jeu · 5 mondes chromatiques · Effets visuels 120 fps · Synthétiseur harmonique procédural · Retour haptique progressif · 18 trophées · 100 % hors-ligne**
+**7 modes illustrés · 5 mondes panoramiques vivants · Compagnon Lumi réactif · Effets visuels 120 fps · Synthétiseur PCM & haptique ludique · 18 médailles · 100 % hors-ligne**
 
 [![CI](https://github.com/hdg-agent/2048/actions/workflows/ci.yml/badge.svg)](https://github.com/hdg-agent/2048/actions/workflows/ci.yml)
 [![GitHub Pages](https://github.com/hdg-agent/2048/actions/workflows/pages.yml/badge.svg)](https://hdg-agent.github.io/2048/)
@@ -23,7 +23,7 @@
 
 ---
 
-> **English summary** — **PRISMA 2048** is a studio-grade native Android 2048 puzzle game crafted in **Kotlin + Jetpack Compose + Material 3**. It features 7 game modes, 5 handcrafted color worlds (including an Okabe-Ito colorblind-safe high-contrast mode with geometric watermarks), a 60/120fps Canvas particle & shockwave engine, a pure-Kotlin procedural pentatonic PCM synthesizer, tiered Android haptics, 18 achievements, bilingual FR/EN UI, zero ads, zero trackers, and **zero network permissions**. Try the live interactive browser edition on **[GitHub Pages](https://hdg-agent.github.io/2048/)** or install the signed Android APK via **[Obtainium](docs/INSTALL_OBTAINIUM.md)**.
+> **English summary** — **PRISMA 2048 v2.0** is a studio-grade native Android 2048 puzzle game crafted in **Kotlin + Jetpack Compose + Material 3**. It features **5 living scenic worlds** (including an Okabe-Ito colorblind-safe high-contrast mode with geometric watermarks), **Lumi** an expressive tappable prism companion, bespoke bundled display typography, crafted heirloom tiles, 7 illustrated game modes, a 60/120fps Canvas particle & shockwave engine, a pure-Kotlin procedural pentatonic PCM synthesizer (with soft wall-bump & Lumi chirp cues), tiered Android haptics, an 18-medal cabinet, bilingual FR/EN UI, zero ads, zero trackers, and **zero network permissions**. Try the live interactive browser edition on **[GitHub Pages](https://hdg-agent.github.io/2048/)** or install the signed Android APK via **[Obtainium](docs/INSTALL_OBTAINIUM.md)**.
 
 ---
 
@@ -31,12 +31,13 @@
 
 | Catégorie | Détails |
 | --- | --- |
-| **7 Modes de jeu** | **Prisme** (4×4 + combos, Fièvre & pouvoirs), **Classique** (4×4 pur), **Défi Quotidien** (graine UTC partagée), **Blitz 2 min** (contre-la-montre + bonus temps), **Méga 5×5**, **Mini 3×3**, **Blocs de Glace** (tuiles gelées à dégeler par fusion adjacente). |
-| **5 Mondes chromatiques** | **Soleil Corail** (albâtre & terre cuite solaire, par défaut), **Aurore Boréale** (fjord nordique & verre givré), **Kyoto Sakura** (washi & laque japonaise), **Néon Arcade** (anthracite & vert citron/cyan laser), **Contraste Élevé** (palette Okabe-Ito + 10 filigranes géométriques uniques). |
-| **Pouvoirs & Fièvre** | **Annuler** (5 charges, historique 5 coups), **Échanger** (30 énergie Prisme), **Zap 2** (45 énergie — pulvérise tous les `2`), **Multiplicateur Combo** (jusqu'à ×3,0) et **Mode Fièvre Prisme** (5 coups à score ×2 + bordure arc-en-ciel animée). |
-| **Moteur VFX 60/120 fps** | Particules facettées synchronisées par `withFrameNanos`, ondes de choc radiales (double onde ≥ 256, prisme ≥ 1024), popups de score flottants, micro-secousses amorties, halo ambiant réactif et supernova 2048. Option **Mouvement réduit** intégrée. |
-| **Synthétiseur & Haptique** | Synthétiseur PCM procédural (`PrismaWaveSynth`, 44,1 kHz, gamme pentatonique Do majeur C5–C7 — **aucun fichier audio externe**). Haptique progressive API 24–35 avec primitives `VibrationEffect.Composition` (API 30+). |
-| **Progression & i18n** | **18 trophées** déblocables, statistiques détaillées par mode, série quotidienne, persistance locale complète de chaque partie, interface bilingue **Français / Anglais**. |
+| **5 Mondes panoramiques vivants** | **Soleil Corail** (dunes méditerranéennes & céramique solaire, par défaut), **Aurore Boréale** (fjord nordique & aurores bioluminescentes), **Kyoto Sakura** (mont Fuji, washi & laque), **Néon Arcade** (horizon minuit & vert citron/cyan), **Contraste Élevé** (palette Okabe-Ito + 10 filigranes géométriques). Sélecteur en cartes postales illustrées. |
+| **Compagnon Lumi & Artisanat v2** | **Lumi**, compagnon cristal expressif (expressions *calme*, *ravi*, *étoilé*, *inquiet*, *couronné* + gazouillis cristallin au toucher), typographie d'affichage dédiée embarquée, tuiles artisanales gravées et rebond tactile sur paroi bloquée. |
+| **7 Modes illustrés** | **Prisme** (4×4 + combos, Fièvre & pouvoirs), **Classique** (4×4 pur), **Défi Quotidien** (graine UTC partagée), **Blitz 2 min** (contre-la-montre + bonus temps), **Méga 5×5**, **Mini 3×3**, **Blocs de Glace** (tuiles gelées à dégeler par fusion adjacente). |
+| **Pouvoirs & Fièvre** | **Annuler** (3 charges, historique 5 coups), **Échanger** (60 énergie Prisme), **Éclair 2** (85 énergie — pulvérise tous les `2`), **Multiplicateur Combo** (jusqu'à ×3,0) et **Mode Fièvre Prisme** (5 coups à score ×2 + bordure arc-en-ciel animée). |
+| **Moteur VFX 60/120 fps** | Particules facettées synchronisées par `withFrameNanos`, ondes de choc radiales (double onde ≥ 256, prisme ≥ 1024), popups de score flottants, micro-secousses & rebond de paroi amortis, halo ambiant réactif et supernova 2048. Option **Mouvement réduit** intégrée. |
+| **Synthétiseur & Haptique** | Synthétiseur PCM procédural (`PrismaWaveSynth`, 44,1 kHz, gamme pentatonique Do majeur C5–C7, *blop* de paroi bloquée et carillon de Lumi — **aucun fichier audio externe**). Haptique progressive API 24–35 avec primitives `VibrationEffect.Composition` (API 30+). |
+| **Médailles & i18n** | **Cabinet de 18 médailles**, statistiques détaillées par mode, série quotidienne, persistance locale complète de chaque partie, interface bilingue **Français / Anglais**. |
 | **Vie privée absolue** | **Zéro publicité, zéro télémétrie, aucune permission `INTERNET`** (`AndroidManifest.xml` ne déclare que `VIBRATE`). |
 
 ---
@@ -143,10 +144,10 @@ Tous les APK et AAB officiels publiés sur `hdg-agent/2048` sont signés par la 
 sha256sum -c SHA256SUMS.txt
 
 # 2. Vérifier la signature APK et l'empreinte du certificat
-apksigner verify --verbose --print-certs prisma-2048-v1.0.0-universal-release.apk
+apksigner verify --verbose --print-certs prisma-2048-v2.0.0-universal-release.apk
 
 # 3. Vérifier la signature du Play Store App Bundle (.aab)
-jarsigner -verify -verbose prisma-2048-v1.0.0-playstore.aab
+jarsigner -verify -verbose prisma-2048-v2.0.0-playstore.aab
 ```
 
 Consultez **[SECURITY.md](SECURITY.md)** pour la politique de divulgation et l'audit des permissions.

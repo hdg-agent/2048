@@ -72,17 +72,70 @@
   <main id="main-content">
     <!-- Section 1: Split Editorial Hero with LIVE Interactive PRISMA 2048 -->
     <section class="hero-section" id="play" aria-labelledby="hero-heading">
+      <!-- Subtle Living World Scenic Horizon Backdrop (adapts to all 5 themes) -->
+      <div class="hero-scenery" aria-hidden="true">
+        <svg class="hero-scenery-svg" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" focusable="false">
+          <defs>
+            <linearGradient id="scene-fade-v" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0"/>
+              <stop offset="100%" stop-color="currentColor" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+          <!-- Coral Sun: Mediterranean sunlit orb & terracotta dunes -->
+          <g class="scenery-world scenery-coral">
+            <circle cx="1090" cy="112" r="56" fill="#F8CD54" opacity="0.28"/>
+            <circle cx="1090" cy="112" r="96" fill="#F3A265" opacity="0.11"/>
+            <path d="M0 280 Q240 205 520 250 T1060 225 T1440 255 L1440 360 L0 360 Z" fill="#E8B794" opacity="0.26"/>
+            <path d="M0 310 Q320 245 680 292 T1440 278 L1440 360 L0 360 Z" fill="#CF4B32" opacity="0.12"/>
+          </g>
+          <!-- Aurora Glass: Nordic fjord silhouettes & bioluminescent ribbons -->
+          <g class="scenery-world scenery-aurora">
+            <path d="M-20 120 Q280 42 620 112 T1240 72 T1480 124" fill="none" stroke="#2CE5B3" stroke-width="26" stroke-linecap="round" opacity="0.14"/>
+            <path d="M40 156 Q410 88 780 142 T1460 104" fill="none" stroke="#36C6E8" stroke-width="18" stroke-linecap="round" opacity="0.14"/>
+            <path d="M0 302 L190 218 L340 276 L560 198 L770 284 L1040 210 L1250 264 L1440 226 L1440 360 L0 360 Z" fill="#17445C" opacity="0.46"/>
+            <path d="M0 326 L260 264 L490 312 L840 252 L1170 304 L1440 268 L1440 360 L0 360 Z" fill="#0B2333" opacity="0.58"/>
+          </g>
+          <!-- Kyoto Sakura: Misty Mt. Fuji, minimalist torii & drifting blossoms -->
+          <g class="scenery-world scenery-kyoto">
+            <circle cx="1140" cy="116" r="46" fill="#F2CCD6" opacity="0.42"/>
+            <path d="M0 304 Q290 264 560 296 L740 192 Q780 184 820 192 L1000 296 Q1220 266 1440 294 L1440 360 L0 360 Z" fill="#DF8CA1" opacity="0.18"/>
+            <path d="M746 196 Q780 212 814 196 L798 220 Q780 214 762 220 Z" fill="#FFFDFB" opacity="0.52"/>
+            <g fill="#C7526E" opacity="0.24" transform="translate(180 232)">
+              <rect x="0" y="0" width="66" height="5" rx="2"/>
+              <rect x="7" y="10" width="52" height="3.5" rx="1.5"/>
+              <rect x="13" y="4" width="5" height="52"/>
+              <rect x="48" y="4" width="5" height="52"/>
+            </g>
+            <circle cx="310" cy="150" r="3.5" fill="#DF8CA1" opacity="0.45"/>
+            <circle cx="480" cy="120" r="2.8" fill="#C7526E" opacity="0.35"/>
+            <circle cx="1010" cy="166" r="3.5" fill="#DF8CA1" opacity="0.45"/>
+            <circle cx="1290" cy="144" r="3" fill="#C7526E" opacity="0.32"/>
+          </g>
+          <!-- Neon Arcade: Crisp geometric horizon skyline & lime/cyan pulse -->
+          <g class="scenery-world scenery-neon">
+            <line x1="0" y1="286" x2="1440" y2="286" stroke="#29E3F5" stroke-width="1.5" opacity="0.22"/>
+            <path d="M0 286 L90 286 L90 248 L155 248 L155 286 L230 286 L230 226 L290 226 L290 264 L360 264 L360 286 L990 286 L990 236 L1065 236 L1065 266 L1140 266 L1140 212 L1215 212 L1215 286 L1320 286 L1320 246 L1390 246 L1390 286 L1440 286 L1440 360 L0 360 Z" fill="#1B2635" opacity="0.72"/>
+            <path d="M0 286 L90 286 L90 248 L155 248 L155 286 L230 286 L230 226 L290 226 L290 264 L360 264 L360 286 L990 286 L990 236 L1065 236 L1065 266 L1140 266 L1140 212 L1215 212 L1215 286 L1320 286 L1320 246 L1390 246 L1390 286 L1440 286" fill="none" stroke="#B4F03C" stroke-width="1.5" opacity="0.24"/>
+          </g>
+          <!-- High Contrast: Crisp architectural contour hills (AAA-safe ultra-subtle opacity) -->
+          <g class="scenery-world scenery-contrast">
+            <path d="M0 302 Q360 238 720 296 T1440 278" fill="none" stroke="#0072B2" stroke-width="2" stroke-dasharray="10 8" opacity="0.18"/>
+            <path d="M0 326 Q420 274 840 318 T1440 298 L1440 360 L0 360 Z" fill="#0072B2" opacity="0.06"/>
+          </g>
+        </svg>
+      </div>
+
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hero-kicker" data-i18n="heroKicker">Android Natif · Kotlin &amp; Jetpack Compose</p>
+          <p class="hero-kicker" data-i18n="heroKicker">Android Natif v2.0 · Kotlin &amp; Jetpack Compose</p>
           <h1 class="hero-title" id="hero-heading" data-i18n="heroTitle">Le 2048 tactile, lumineux et réinventé.</h1>
           <p class="hero-lead" data-i18n="heroLead">
-            Enchaînez les combos, déclenchez le Mode Prisme ×2 et ressentez chaque fusion grâce à une synthèse audio pentatonique, des particules 120 Hz et cinq mondes chromatiques façonnés à la main. Sans publicité, sans traceur, 100 % hors-ligne.
+            Enchaînez les combos sous le regard malicieux de Lumi, explorez cinq mondes panoramiques vivants, déclenchez le Mode Prisme ×2 et ressentez chaque fusion grâce à une synthèse audio pentatonique et des particules 120 Hz. Sans publicité, sans traceur, 100 % hors-ligne.
           </p>
 
           <div class="hero-ctas">
             <a
-              href="https://github.com/hdg-agent/2048/releases/download/v1.1.0/prisma-2048-v1.1.0-universal-release.apk"
+              href="https://github.com/hdg-agent/2048/releases/download/v2.0.0/prisma-2048-v2.0.0-universal-release.apk"
               class="btn btn-primary"
               id="hero-download-apk"
               data-apk-link
@@ -115,7 +168,7 @@
             <span aria-hidden="true">·</span>
             <a href="https://github.com/hdg-agent/2048/releases" target="_blank" rel="noopener noreferrer" class="text-link" id="hero-releases-link" data-i18n="heroReleasesLink">Notes de version GitHub</a>
             <span aria-hidden="true">·</span>
-            <span class="mono" id="hero-version-tag">v1.1.0</span>
+            <span class="mono" id="hero-version-tag">v2.0.0</span>
           </div>
 
           <dl class="hero-specs">
@@ -125,7 +178,7 @@
             </div>
             <div class="spec-item">
               <dt data-i18n="specContentLabel">Modes &amp; Mondes</dt>
-              <dd data-i18n="specContentVal">7 modes · 5 thèmes</dd>
+              <dd data-i18n="specContentVal">7 modes · 5 mondes</dd>
             </div>
             <div class="spec-item">
               <dt data-i18n="specPrivacyLabel">Confidentialité</dt>
@@ -134,7 +187,7 @@
           </dl>
 
           <p class="hero-hint">
-            <span data-i18n="heroControlHint">Jouez en direct ci-contre : glissez au doigt/souris ou utilisez</span>
+            <span data-i18n="heroControlHint">Jouez en direct ci-contre : glissez au doigt/souris, touchez Lumi ou utilisez</span>
             <span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span>
             <span class="kbd">WASD</span>
           </p>
@@ -146,8 +199,82 @@
             <div class="device-screen">
               <div class="demo-topbar">
                 <div class="demo-title-group">
-                  <span class="demo-wordmark">PRISMA 2048</span>
-                  <span class="demo-mode-tag" data-i18n="demoModeTag">Prisme 4×4</span>
+                  <button
+                    type="button"
+                    class="lumi-companion"
+                    id="demo-lumi"
+                    data-mood="idle"
+                    aria-label="Lumi, compagnon prisme — touchez pour entendre son rire cristallin"
+                    data-i18n-aria="ariaLumiBtn"
+                    title="Lumi"
+                  >
+                    <svg class="lumi-svg" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">
+                      <!-- Golden victory crown (shown in crown mood) -->
+                      <g class="lumi-crown">
+                        <path d="M16 11 L18 4 L24 8.5 L30 4 L32 11 Z" fill="#F8CD54" stroke="#B87A14" stroke-width="1.4" stroke-linejoin="round"/>
+                        <circle cx="18" cy="4" r="1.4" fill="#FFFDF4"/>
+                        <circle cx="24" cy="3.5" r="1.6" fill="#FFFDF4"/>
+                        <circle cx="30" cy="4" r="1.4" fill="#FFFDF4"/>
+                      </g>
+                      <!-- Faceted Prism Crystal Body -->
+                      <g class="lumi-body">
+                        <polygon points="24,8 39,18 36,36 24,42 12,36 9,18" class="lumi-facet-base"/>
+                        <polygon points="24,8 39,18 24,22 9,18" class="lumi-facet-top"/>
+                        <polygon points="24,22 39,18 36,36 24,42" class="lumi-facet-right"/>
+                        <polygon points="24,8 39,18 36,36 24,42 12,36 9,18" fill="none" class="lumi-outline" stroke-width="1.6" stroke-linejoin="round"/>
+                        <!-- Top crystal specular gleam -->
+                        <polygon points="24,10.5 31.5,16 24,18.2 16.5,16" fill="#FFFFFF" opacity="0.46"/>
+                      </g>
+                      <!-- Rosy cheeks -->
+                      <g class="lumi-cheeks">
+                        <ellipse cx="15.8" cy="29.5" rx="2.7" ry="1.6"/>
+                        <ellipse cx="32.2" cy="29.5" rx="2.7" ry="1.6"/>
+                      </g>
+                      <!-- Mood: Idle eyes & gentle smile -->
+                      <g class="lumi-face lumi-face-idle">
+                        <g class="lumi-eyes-blink">
+                          <ellipse cx="19" cy="25" rx="2.1" ry="2.5" class="lumi-ink"/>
+                          <ellipse cx="29" cy="25" rx="2.1" ry="2.5" class="lumi-ink"/>
+                          <circle cx="19.8" cy="24" r="0.8" fill="#FFFFFF"/>
+                          <circle cx="29.8" cy="24" r="0.8" fill="#FFFFFF"/>
+                        </g>
+                        <path d="M21 30.2 Q24 32.8 27 30.2" fill="none" class="lumi-ink-stroke" stroke-width="1.8" stroke-linecap="round"/>
+                      </g>
+                      <!-- Mood: Happy (merges & tap giggle) -->
+                      <g class="lumi-face lumi-face-happy">
+                        <path d="M16.5 25.8 Q19 22.4 21.5 25.8" fill="none" class="lumi-ink-stroke" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M26.5 25.8 Q29 22.4 31.5 25.8" fill="none" class="lumi-ink-stroke" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M20.2 29.5 Q24 34.4 27.8 29.5 Z" class="lumi-ink"/>
+                      </g>
+                      <!-- Mood: Starry (Fever / high combo / big merge) -->
+                      <g class="lumi-face lumi-face-starry">
+                        <path d="M19 21.8 L19.9 24.1 L22.2 25 L19.9 25.9 L19 28.2 L18.1 25.9 L15.8 25 L18.1 24.1 Z" fill="#FFFDF4" stroke="#B87A14" stroke-width="0.6"/>
+                        <path d="M29 21.8 L29.9 24.1 L32.2 25 L29.9 25.9 L29 28.2 L28.1 25.9 L25.8 25 L28.1 24.1 Z" fill="#FFFDF4" stroke="#B87A14" stroke-width="0.6"/>
+                        <path d="M19.8 29.6 Q24 35.2 28.2 29.6 Z" class="lumi-ink"/>
+                      </g>
+                      <!-- Mood: Worried (tight board / blocked bump / game over) -->
+                      <g class="lumi-face lumi-face-worried">
+                        <line x1="16.4" y1="22.1" x2="20.6" y2="21.1" class="lumi-ink-stroke" stroke-width="1.5" stroke-linecap="round"/>
+                        <line x1="31.6" y1="22.1" x2="27.4" y2="21.1" class="lumi-ink-stroke" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="19" cy="25.6" r="2.2" class="lumi-ink"/>
+                        <circle cx="29" cy="25.6" r="2.2" class="lumi-ink"/>
+                        <circle cx="19.6" cy="24.9" r="0.85" fill="#FFFFFF"/>
+                        <circle cx="29.6" cy="24.9" r="0.85" fill="#FFFFFF"/>
+                        <path d="M20.5 31.6 Q22.2 29.8 24 31.4 Q25.8 33 27.5 31.2" fill="none" class="lumi-ink-stroke" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M35.5 21.2 C35.5 21.2 37.8 24.2 37.8 25.6 A2.3 2.3 0 1 1 33.2 25.6 C33.2 24.2 35.5 21.2 35.5 21.2 Z" fill="#5AC8FA"/>
+                      </g>
+                      <!-- Joyful sparkles (happy / starry / crown / giggle) -->
+                      <g class="lumi-sparkles">
+                        <path d="M6 12 L7 14.2 L9.2 15 L7 15.8 L6 18 L5 15.8 L2.8 15 L5 14.2 Z" fill="#F8CD54"/>
+                        <path d="M42 11 L42.8 12.8 L44.6 13.5 L42.8 14.2 L42 16 L41.2 14.2 L39.4 13.5 L41.2 12.8 Z" fill="#F8CD54"/>
+                      </g>
+                    </svg>
+                    <span class="lumi-chirp-note" aria-hidden="true">♪</span>
+                  </button>
+                  <div class="demo-title-stack">
+                    <span class="demo-wordmark">PRISMA 2048</span>
+                    <span class="demo-mode-tag" data-i18n="demoModeTag">Prisme 4×4</span>
+                  </div>
                 </div>
                 <div class="demo-top-actions">
                   <button type="button" class="icon-btn" id="demo-btn-sound" aria-pressed="true" aria-label="Son activé" data-sound="on" title="Audio Synth">
@@ -285,14 +412,14 @@
         <!-- Live Release Status Ribbon -->
         <div class="release-banner" id="release-banner">
           <div class="release-meta">
-            <span class="release-version mono" id="release-version-label">v1.1.0</span>
+            <span class="release-version mono" id="release-version-label">v2.0.0</span>
             <span class="release-sep" aria-hidden="true">·</span>
-            <span id="release-date-label" data-i18n="releaseDateFallback">Version initiale</span>
+            <span id="release-date-label" data-i18n="releaseDateFallback">Version de production</span>
             <span class="release-sep" aria-hidden="true">·</span>
             <span class="mono" id="release-pkg-id">com.hdgagent.prisma2048</span>
           </div>
           <a
-            href="https://github.com/hdg-agent/2048/releases/download/v1.1.0/SHA256SUMS.txt"
+            href="https://github.com/hdg-agent/2048/releases/download/v2.0.0/SHA256SUMS.txt"
             target="_blank"
             rel="noopener noreferrer"
             class="text-link mono"
@@ -316,13 +443,13 @@
               </div>
               <div class="channel-actions">
                 <a
-                  href="https://github.com/hdg-agent/2048/releases/download/v1.1.0/prisma-2048-v1.1.0-universal-release.apk"
+                  href="https://github.com/hdg-agent/2048/releases/download/v2.0.0/prisma-2048-v2.0.0-universal-release.apk"
                   class="btn btn-primary"
                   id="btn-download-apk"
                   data-apk-link
                 >
                   <span data-i18n="btnDownloadApk">Télécharger l’APK</span>
-                  <span class="mono" id="btn-apk-tag">v1.1.0</span>
+                  <span class="mono" id="btn-apk-tag">v2.0.0</span>
                 </a>
                 <a
                   href="#docs"
@@ -332,7 +459,7 @@
                   data-i18n="btnVerifySig"
                 >Vérifier la signature SHA-256</a>
               </div>
-              <p class="channel-footnote mono" id="apk-filename-note">prisma-2048-v1.1.0-universal-release.apk</p>
+              <p class="channel-footnote mono" id="apk-filename-note">prisma-2048-v2.0.0-universal-release.apk</p>
             </article>
 
             <!-- Channel 2: Obtainium 1-Click Auto-Updates -->
@@ -385,7 +512,7 @@
               </div>
               <div class="channel-actions">
                 <a
-                  href="https://github.com/hdg-agent/2048/releases/download/v1.1.0/prisma-2048-v1.1.0-playstore.aab"
+                  href="https://github.com/hdg-agent/2048/releases/download/v2.0.0/prisma-2048-v2.0.0-playstore.aab"
                   class="btn btn-secondary"
                   id="btn-download-aab"
                   data-aab-link
@@ -400,7 +527,7 @@
                   data-i18n="btnPlayGuide"
                 >Guide Play Console</a>
               </div>
-              <p class="channel-footnote mono" id="aab-filename-note">prisma-2048-v1.1.0-playstore.aab</p>
+              <p class="channel-footnote mono" id="aab-filename-note">prisma-2048-v2.0.0-playstore.aab</p>
             </article>
           </div>
 
@@ -429,15 +556,23 @@
     <section class="section reveal" id="worlds" aria-labelledby="worlds-heading">
       <div class="container">
         <div class="section-header">
-          <p class="section-kicker" data-i18n="worldsKicker">Direction Artistique · 5 Mondes Chromatiques</p>
+          <p class="section-kicker" data-i18n="worldsKicker">Direction Artistique · 5 Mondes Panoramiques</p>
           <h2 class="section-title" id="worlds-heading" data-i18n="worldsTitle">Chaque partie a sa propre lumière.</h2>
           <p class="section-desc" data-i18n="worldsDesc">
-            Cliquez sur n’importe quel monde pour transformer instantanément tout le site ainsi que la démo interactive ci-dessus.
+            Cliquez sur n’importe quel monde pour transformer instantanément tout le site, l’horizon illustré ainsi que la démo interactive ci-dessus.
           </p>
         </div>
 
         <div class="worlds-grid" role="group" aria-label="Aperçu des 5 mondes chromatiques" data-i18n-aria="ariaWorldsGallery">
           <button type="button" class="world-card" id="world-card-coral" data-set-theme="coral-sun" aria-pressed="true">
+            <div class="world-postcard" style="background:linear-gradient(180deg,#FBEBD9 0%,#F3C499 100%);" aria-hidden="true">
+              <svg viewBox="0 0 200 54" preserveAspectRatio="none">
+                <circle cx="154" cy="18" r="11" fill="#F8CD54"/>
+                <circle cx="154" cy="18" r="18" fill="#F3A265" opacity="0.28"/>
+                <path d="M0 40 Q52 24 108 35 T200 30 L200 54 L0 54 Z" fill="#E39058" opacity="0.55"/>
+                <path d="M0 46 Q68 33 136 44 T200 40 L200 54 L0 54 Z" fill="#CF4B32" opacity="0.65"/>
+              </svg>
+            </div>
             <div class="world-swatch" style="background:#E2CFC0;">
               <span class="swatch-tile" style="background:#FBEBD9;color:#5A4131;">2</span>
               <span class="swatch-tile" style="background:#F3A265;color:#FFFDF9;">8</span>
@@ -454,6 +589,14 @@
           </button>
 
           <button type="button" class="world-card" id="world-card-aurora" data-set-theme="aurora-glass" aria-pressed="false">
+            <div class="world-postcard" style="background:linear-gradient(180deg,#071A29 0%,#10334A 100%);" aria-hidden="true">
+              <svg viewBox="0 0 200 54" preserveAspectRatio="none">
+                <path d="M-4 18 Q48 4 102 18 T204 12" fill="none" stroke="#2CE5B3" stroke-width="6" stroke-linecap="round" opacity="0.48"/>
+                <path d="M12 24 Q74 14 134 24 T206 19" fill="none" stroke="#36C6E8" stroke-width="4" stroke-linecap="round" opacity="0.42"/>
+                <path d="M0 44 L36 27 L64 38 L108 24 L148 39 L182 28 L200 35 L200 54 L0 54 Z" fill="#184962"/>
+                <path d="M0 49 L52 38 L98 47 L154 36 L200 46 L200 54 L0 54 Z" fill="#0A2130"/>
+              </svg>
+            </div>
             <div class="world-swatch" style="background:#123145;">
               <span class="swatch-tile" style="background:#1A465C;color:#D8F5FA;">2</span>
               <span class="swatch-tile" style="background:#1D8287;color:#F4FFFD;">8</span>
@@ -470,6 +613,19 @@
           </button>
 
           <button type="button" class="world-card" id="world-card-kyoto" data-set-theme="kyoto-sakura" aria-pressed="false">
+            <div class="world-postcard" style="background:linear-gradient(180deg,#FBF4F0 0%,#F3D7DF 100%);" aria-hidden="true">
+              <svg viewBox="0 0 200 54" preserveAspectRatio="none">
+                <circle cx="158" cy="18" r="10" fill="#F9E9ED"/>
+                <path d="M0 46 Q46 39 78 44 L112 22 Q122 20 132 22 L166 44 Q186 40 200 44 L200 54 L0 54 Z" fill="#D98399" opacity="0.52"/>
+                <path d="M114 23 Q122 27 130 23 L126 29 Q122 27 118 29 Z" fill="#FFFDFB"/>
+                <g fill="#C7526E" transform="translate(26 27)">
+                  <rect x="0" y="0" width="24" height="2.4" rx="1"/>
+                  <rect x="3" y="4.5" width="18" height="1.8" rx="0.8"/>
+                  <rect x="5" y="1.5" width="2.2" height="22"/>
+                  <rect x="16.8" y="1.5" width="2.2" height="22"/>
+                </g>
+              </svg>
+            </div>
             <div class="world-swatch" style="background:#E5D7D2;">
               <span class="swatch-tile" style="background:#F9E9ED;color:#543943;">2</span>
               <span class="swatch-tile" style="background:#DF8CA1;color:#FFFDFB;">8</span>
@@ -486,6 +642,13 @@
           </button>
 
           <button type="button" class="world-card" id="world-card-neon" data-set-theme="neon-arcade" aria-pressed="false">
+            <div class="world-postcard" style="background:linear-gradient(180deg,#0B1016 0%,#162130 100%);" aria-hidden="true">
+              <svg viewBox="0 0 200 54" preserveAspectRatio="none">
+                <line x1="0" y1="36" x2="200" y2="36" stroke="#29E3F5" stroke-width="1" opacity="0.5"/>
+                <path d="M0 38 L22 38 L22 25 L40 25 L40 38 L62 38 L62 18 L82 18 L82 32 L116 32 L116 21 L138 21 L138 38 L160 38 L160 15 L178 15 L178 38 L200 38 L200 54 L0 54 Z" fill="#1C2736"/>
+                <path d="M0 38 L22 38 L22 25 L40 25 L40 38 L62 38 L62 18 L82 18 L82 32 L116 32 L116 21 L138 21 L138 38 L160 38 L160 15 L178 15 L178 38 L200 38" fill="none" stroke="#B4F03C" stroke-width="1.5"/>
+              </svg>
+            </div>
             <div class="world-swatch" style="background:#1B232F;">
               <span class="swatch-tile" style="background:#232E3E;color:#E6F0FA;">2</span>
               <span class="swatch-tile" style="background:#147E8C;color:#F2FEFF;">8</span>
@@ -502,6 +665,13 @@
           </button>
 
           <button type="button" class="world-card" id="world-card-contrast" data-set-theme="high-contrast" aria-pressed="false">
+            <div class="world-postcard" style="background:linear-gradient(180deg,#FFFFFF 0%,#EEF2F6 100%);border:1px solid #1A1A1A;" aria-hidden="true">
+              <svg viewBox="0 0 200 54" preserveAspectRatio="none">
+                <circle cx="160" cy="17" r="9" fill="#F0E442" stroke="#0D0D0D" stroke-width="1.6"/>
+                <path d="M0 39 Q54 22 108 37 T200 31 L200 54 L0 54 Z" fill="#56B4E9" stroke="#0D0D0D" stroke-width="1.5"/>
+                <path d="M0 46 Q68 35 138 45 T200 42 L200 54 L0 54 Z" fill="#0072B2" stroke="#0D0D0D" stroke-width="1.5"/>
+              </svg>
+            </div>
             <div class="world-swatch" style="background:#D5DCE4;">
               <span class="swatch-tile" style="background:#F0E442;color:#0D0D0D;border:1.5px solid #0D0D0D;">2</span>
               <span class="swatch-tile" style="background:#56B4E9;color:#0D0D0D;border:1.5px solid #0D0D0D;">4</span>
@@ -753,7 +923,7 @@ export PRISMA_KEY_PASSWORD="***"
 sha256sum -c SHA256SUMS.txt --ignore-missing
 
 # 2. Vérifier la signature APK v2/v3 et l'empreinte du certificat
-apksigner verify --verbose --print-certs prisma-2048-v1.1.0-universal-release.apk</pre>
+apksigner verify --verbose --print-certs prisma-2048-v2.0.0-universal-release.apk</pre>
               <button type="button" class="copy-inline-btn" data-copy-target="docs-verify-cmds" data-i18n="copyBtn">Copier</button>
             </div>
           </div>

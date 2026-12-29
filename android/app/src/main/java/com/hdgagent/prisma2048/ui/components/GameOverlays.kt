@@ -36,7 +36,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,10 +57,12 @@ import com.hdgagent.prisma2048.model.AchievementId
 import com.hdgagent.prisma2048.model.GameUiState
 import com.hdgagent.prisma2048.ui.i18n.LocalPrismaStrings
 import com.hdgagent.prisma2048.ui.theme.LocalPrismaPalette
+import com.hdgagent.prisma2048.ui.theme.PrismaThemes
 import kotlinx.coroutines.delay
 
 /**
- * Floating top animated Achievement Unlocked celebration toast banner.
+ * Floating top animated Achievement Unlocked celebration toast banner
+ * showcasing each achievement's bespoke sculpted medal icon.
  */
 @Composable
 fun AchievementToastBanner(
@@ -89,9 +94,10 @@ fun AchievementToastBanner(
     ) {
         if (achievementId != null) {
             val copy = strings.achievementCopy(achievementId)
-            val shape = RoundedCornerShape(20.dp)
+            val shape = RoundedCornerShape(22.dp)
             Row(
                 modifier = Modifier
+                    .bouncingClickable(pressedScale = 0.96f, onClick = onDismiss)
                     .widthIn(max = 420.dp)
                     .fillMaxWidth()
                     .shadow(14.dp, shape, ambientColor = palette.accentSecondary, spotColor = palette.accentPrimary)
@@ -102,28 +108,33 @@ fun AchievementToastBanner(
                         brush = Brush.horizontalGradient(palette.feverSpectrum),
                         shape = shape
                     )
-                    .clickable(role = Role.Button, onClick = onDismiss)
                     .padding(horizontal = 14.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(42.dp)
                         .clip(CircleShape)
                         .background(
                             Brush.linearGradient(
                                 listOf(palette.accentPrimary, palette.accentSecondary)
                             )
-                        ),
+                        )
+                        .border(1.2.dp, Color.White.copy(alpha = 0.5f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    IconTrophy(tint = Color.White, modifier = Modifier.size(21.dp))
+                    AchievementMedalIcon(
+                        id = achievementId,
+                        tint = Color.White,
+                        modifier = Modifier.size(23.dp)
+                    )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = strings.achievementUnlockedHeader,
                         style = TextStyle(
+                            fontFamily = PrismaThemes.displayFontFamily,
                             color = palette.accentPrimary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Black,
@@ -133,8 +144,9 @@ fun AchievementToastBanner(
                     Text(
                         text = copy.title,
                         style = TextStyle(
+                            fontFamily = PrismaThemes.displayFontFamily,
                             color = palette.textPrimary,
-                            fontSize = 15.sp,
+                            fontSize = 15.5.sp,
                             fontWeight = FontWeight.ExtraBold
                         ),
                         maxLines = 1
@@ -155,7 +167,7 @@ fun AchievementToastBanner(
 }
 
 /**
- * 2048 Victory Supernova celebration overlay.
+ * 2048 Victory Supernova celebration overlay starring crowned "Lumi" alongside the forged 2048 gem.
  */
 @Composable
 fun VictorySupernovaOverlay(
@@ -174,9 +186,9 @@ fun VictorySupernovaOverlay(
         val inf = rememberInfiniteTransition(label = "winTilePulse")
         val s by inf.animateFloat(
             initialValue = 0.96f,
-            targetValue = 1.06f,
+            targetValue = 1.05f,
             animationSpec = infiniteRepeatable(
-                animation = tween(900, easing = FastOutSlowInEasing),
+                animation = tween(920, easing = FastOutSlowInEasing),
                 repeatMode = RepeatMode.Reverse
             ),
             label = "winScale"
@@ -195,7 +207,7 @@ fun VictorySupernovaOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.56f))
+                .background(Color.Black.copy(alpha = 0.58f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -204,7 +216,7 @@ fun VictorySupernovaOverlay(
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
-            val shape = RoundedCornerShape(28.dp)
+            val shape = RoundedCornerShape(30.dp)
             Column(
                 modifier = Modifier
                     .widthIn(max = 380.dp)
@@ -220,18 +232,32 @@ fun VictorySupernovaOverlay(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = tilePulse
-                        scaleY = tilePulse
-                    }
+                // Hero celebration duo: Crowned Lumi (68dp) + gleaming 2048 tile!
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    MiniTilePreview(
-                        value = 2048,
-                        palette = palette,
-                        size = 82.dp,
-                        cornerRadius = 20.dp
+                    PrismCompanion(
+                        mood = CompanionMood.VICTORY,
+                        feverActive = true,
+                        reducedMotion = reducedMotion,
+                        tapBurstKey = 0,
+                        onTap = {},
+                        modifier = Modifier.size(68.dp)
                     )
+                    Box(
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = tilePulse
+                            scaleY = tilePulse
+                        }
+                    ) {
+                        MiniTilePreview(
+                            value = 2048,
+                            palette = palette,
+                            size = 76.dp,
+                            cornerRadius = 19.dp
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -239,8 +265,9 @@ fun VictorySupernovaOverlay(
                 Text(
                     text = strings.victoryTitle,
                     style = TextStyle(
+                        fontFamily = PrismaThemes.displayFontFamily,
                         color = palette.textPrimary,
-                        fontSize = 24.sp,
+                        fontSize = 25.sp,
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center
                     )
@@ -294,8 +321,8 @@ fun VictorySupernovaOverlay(
 }
 
 /**
- * Crisp Game Over summary modal with Score, Best, Highest Tile preview, Combo,
- * Play Again CTA, and optional Rescue with Undo CTA when available.
+ * Playful Game Over summary modal starring expressive "Lumi" (64dp) with dizzy eyes
+ * that cheer up with a celebratory hop when tapped or when Rescue Undo is triggered!
  */
 @Composable
 fun GameOverOverlay(
@@ -307,6 +334,9 @@ fun GameOverOverlay(
     val palette = LocalPrismaPalette.current
     val strings = LocalPrismaStrings.current
     val visible = uiState.isGameOver && !uiState.showWinOverlay
+
+    var lumiTapCount by remember { mutableIntStateOf(0) }
+    var rescueCheered by remember(visible) { mutableStateOf(false) }
 
     val highestTile = remember(uiState.tiles) {
         uiState.tiles.maxOfOrNull { it.value } ?: 2
@@ -324,7 +354,7 @@ fun GameOverOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.52f))
+                .background(Color.Black.copy(alpha = 0.54f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -333,7 +363,7 @@ fun GameOverOverlay(
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
-            val shape = RoundedCornerShape(28.dp)
+            val shape = RoundedCornerShape(30.dp)
             Column(
                 modifier = Modifier
                     .widthIn(max = 380.dp)
@@ -357,6 +387,7 @@ fun GameOverOverlay(
                         Text(
                             text = strings.newBestRibbon,
                             style = TextStyle(
+                                fontFamily = PrismaThemes.displayFontFamily,
                                 color = Color.White,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Black,
@@ -367,16 +398,29 @@ fun GameOverOverlay(
                     Spacer(Modifier.height(10.dp))
                 }
 
+                // Expressive 64dp Lumi companion with dizzy eyes (cheers up on tap/rescue!)
+                PrismCompanion(
+                    mood = if (rescueCheered) CompanionMood.HAPPY else CompanionMood.GAME_OVER,
+                    feverActive = false,
+                    reducedMotion = uiState.settings.reducedMotion,
+                    tapBurstKey = lumiTapCount,
+                    onTap = {},
+                    modifier = Modifier.size(64.dp)
+                )
+
+                Spacer(Modifier.height(10.dp))
+
                 Text(
                     text = if (isBlitzTimeUp) strings.gameOverBlitzTitle else strings.gameOverTitle,
                     style = TextStyle(
+                        fontFamily = PrismaThemes.displayFontFamily,
                         color = palette.textPrimary,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center
                     )
                 )
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = strings.gameOverSubtitle,
                     style = TextStyle(
@@ -386,19 +430,24 @@ fun GameOverOverlay(
                     )
                 )
 
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(16.dp))
 
                 // Highest tile visual spotlight + Score summary
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(palette.surfaceCard)
+                        .border(1.dp, palette.surfaceBorder, RoundedCornerShape(18.dp))
+                        .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     MiniTilePreview(
                         value = highestTile,
                         palette = palette,
-                        size = 66.dp,
-                        cornerRadius = 16.dp
+                        size = 62.dp,
+                        cornerRadius = 15.dp
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -413,6 +462,7 @@ fun GameOverOverlay(
                         Text(
                             text = formatNumber(uiState.score),
                             style = TextStyle(
+                                fontFamily = PrismaThemes.displayFontFamily,
                                 color = palette.textPrimary,
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Black,
@@ -422,7 +472,7 @@ fun GameOverOverlay(
                     }
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(12.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -445,7 +495,7 @@ fun GameOverOverlay(
                     )
                 }
 
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(18.dp))
 
                 PrimaryPrismaButton(
                     text = strings.playAgainButton,
@@ -458,7 +508,11 @@ fun GameOverOverlay(
                     Spacer(Modifier.height(10.dp))
                     SecondaryPrismaButton(
                         text = "${strings.rescueUndoButton} (${uiState.undoCharges})",
-                        onClick = onRescueUndo,
+                        onClick = {
+                            rescueCheered = true
+                            lumiTapCount++
+                            onRescueUndo()
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -498,7 +552,7 @@ fun NewGameConfirmOverlay(
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
-            val shape = RoundedCornerShape(24.dp)
+            val shape = RoundedCornerShape(26.dp)
             Column(
                 modifier = Modifier
                     .widthIn(max = 340.dp)
@@ -518,8 +572,9 @@ fun NewGameConfirmOverlay(
                 Text(
                     text = strings.confirmNewGameTitle,
                     style = TextStyle(
+                        fontFamily = PrismaThemes.displayFontFamily,
                         color = palette.textPrimary,
-                        fontSize = 19.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center
                     )
@@ -563,7 +618,7 @@ private fun OverlayStatTile(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalPrismaPalette.current
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(15.dp)
     Column(
         modifier = modifier
             .clip(shape)
@@ -586,8 +641,9 @@ private fun OverlayStatTile(
         Text(
             text = value,
             style = TextStyle(
+                fontFamily = PrismaThemes.displayFontFamily,
                 color = palette.textPrimary,
-                fontSize = 15.sp,
+                fontSize = 15.5.sp,
                 fontWeight = FontWeight.Black,
                 fontFeatureSettings = "tnum"
             ),
@@ -603,21 +659,32 @@ fun PrimaryPrismaButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(18.dp)
     Box(
         modifier = modifier
-            .height(48.dp)
-            .shadow(6.dp, shape)
+            .bouncingClickable(pressedScale = 0.94f, role = Role.Button, onClick = onClick)
+            .height(50.dp)
+            .shadow(7.dp, shape)
             .clip(shape)
-            .background(brush)
-            .clickable(role = Role.Button, onClick = onClick),
+            .background(brush),
         contentAlignment = Alignment.Center
     ) {
+        // Subtle glossy top specular lip
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth(0.86f)
+                .height(2.5.dp)
+                .padding(top = 1.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Color.White.copy(alpha = 0.34f))
+        )
         Text(
             text = text,
             style = TextStyle(
+                fontFamily = PrismaThemes.displayFontFamily,
                 color = Color.White,
-                fontSize = 15.sp,
+                fontSize = 15.5.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 0.2.sp
             )
@@ -632,19 +699,20 @@ fun SecondaryPrismaButton(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalPrismaPalette.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(18.dp)
     Box(
         modifier = modifier
-            .height(46.dp)
+            .bouncingClickable(pressedScale = 0.94f, role = Role.Button, onClick = onClick)
+            .height(48.dp)
             .clip(shape)
             .background(palette.surfaceCard)
-            .border(1.2.dp, palette.surfaceBorder, shape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .border(1.25.dp, palette.surfaceBorder, shape),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
             style = TextStyle(
+                fontFamily = PrismaThemes.displayFontFamily,
                 color = palette.textPrimary,
                 fontSize = 14.5.sp,
                 fontWeight = FontWeight.Bold

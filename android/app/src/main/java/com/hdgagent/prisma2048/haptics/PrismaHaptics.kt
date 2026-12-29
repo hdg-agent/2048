@@ -192,6 +192,57 @@ class PrismaHaptics(context: Context) {
         }
     }
 
+    fun onBlockedBump() {
+        if (!enabled) return
+        vibrateSafely { vib ->
+            when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    vib.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_THUD) -> {
+                    val effect = VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 0.40f)
+                        .compose()
+                    vib.vibrate(effect)
+                }
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    vib.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_LOW_TICK) -> {
+                    val effect = VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, 0.48f)
+                        .compose()
+                    vib.vibrate(effect)
+                }
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                    vib.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK) -> {
+                    val effect = VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.42f)
+                        .compose()
+                    vib.vibrate(effect)
+                }
+                else -> vibrateOneShot(vib, durationMs = 10L, amplitude = 75)
+            }
+        }
+    }
+
+    fun onCompanionTap() {
+        if (!enabled) return
+        vibrateSafely { vib ->
+            when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                    vib.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK) -> {
+                    val effect = VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.45f)
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.62f, 45)
+                        .compose()
+                    vib.vibrate(effect)
+                }
+                else -> vibrateWaveform(
+                    vib,
+                    longArrayOf(0, 10, 40, 12),
+                    intArrayOf(0, 95, 0, 135)
+                )
+            }
+        }
+    }
+
     private fun vibrateSafely(block: (Vibrator) -> Unit) {
         val vib = vibrator ?: return
         runCatching {

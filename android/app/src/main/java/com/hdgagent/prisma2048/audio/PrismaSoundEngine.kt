@@ -166,6 +166,67 @@ object PrismaWaveSynth {
         PowerUpType.ZAP_LOW -> synthesizeZapSparkle()
     }
 
+    fun synthesizeBlockedBump(): ShortArray {
+        val durationSec = 0.055
+        val sampleCount = (SAMPLE_RATE * durationSec).toInt()
+        val samples = ShortArray(sampleCount)
+        var phase = 0.0
+        for (i in 0 until sampleCount) {
+            val t = i.toDouble() / SAMPLE_RATE
+            val progress = i.toDouble() / sampleCount
+            // Warm wooden/ceramic pitch drop from ~145 Hz down to ~95 Hz
+            val freq = 95.0 + 50.0 * (1.0 - progress) * (1.0 - progress)
+            phase += 2.0 * PI * freq / SAMPLE_RATE
+
+            val attack = (t / 0.0025).coerceAtMost(1.0)
+            val release = ((durationSec - t) / 0.006).coerceIn(0.0, 1.0)
+            val env = attack * release * exp(-26.0 * t)
+
+            val fundamental = sin(phase)
+            val warmSecond = 0.20 * sin(2.0 * phase) * exp(-45.0 * t)
+            val ceramicTap = 0.08 * sin(3.15 * phase) * exp(-70.0 * t)
+            val wave = (fundamental + warmSecond + ceramicTap) * env * 0.34
+            samples[i] = floatToPcm16(wave)
+        }
+        return samples
+    }
+
+    fun synthesizeCompanionChirp(): ShortArray {
+        // Sparkling 2-note crystalline ascending chime: E6 -> A6
+        val notes = doubleArrayOf(1318.51, 1760.00)
+        val stepSec = 0.068
+        val noteTailSec = 0.17
+        val totalDuration = (notes.size - 1) * stepSec + noteTailSec
+        val totalSamples = (SAMPLE_RATE * totalDuration).toInt()
+        val mix = DoubleArray(totalSamples)
+
+        for (nIdx in notes.indices) {
+            val freq = notes[nIdx]
+            val startSample = (nIdx * stepSec * SAMPLE_RATE).toInt()
+            val noteSamples = (noteTailSec * SAMPLE_RATE).toInt()
+            for (j in 0 until noteSamples) {
+                val outIdx = startSample + j
+                if (outIdx >= totalSamples) break
+                val t = j.toDouble() / SAMPLE_RATE
+                val attack = (t / 0.003).coerceAtMost(1.0)
+                val release = ((noteTailSec - t) / 0.012).coerceIn(0.0, 1.0)
+                val env = attack * release * exp(-13.5 * t)
+
+                val fundamental = sin(2.0 * PI * freq * t)
+                val octaveBell = 0.26 * sin(2.0 * PI * (freq * 2.0) * t) * exp(-18.0 * t)
+                val sparkleOver = 0.10 * sin(2.0 * PI * (freq * 3.0) * t) * exp(-28.0 * t)
+                mix[outIdx] += (fundamental + octaveBell + sparkleOver) * env * 0.28
+            }
+        }
+
+        val out = ShortArray(totalSamples)
+        for (i in 0 until totalSamples) {
+            val clamped = mix[i].coerceIn(-0.98, 0.98)
+            out[i] = floatToPcm16(clamped)
+        }
+        return out
+    }
+
     private fun synthesizeZapSparkle(): ShortArray {
         val durationSec = 0.22
         val sampleCount = (SAMPLE_RATE * durationSec).toInt()
@@ -235,6 +296,8 @@ class PrismaSoundEngine {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val slidePcm: ShortArray by lazy { PrismaWaveSynth.synthesizeSlide() }
+    private val blockedBumpPcm: ShortArray by lazy { PrismaWaveSynth.synthesizeBlockedBump() }
+    private val companionChirpPcm: ShortArray by lazy { PrismaWaveSynth.synthesizeCompanionChirp() }
     private val feverPcm: ShortArray by lazy { PrismaWaveSynth.synthesizeFeverStart() }
     private val victoryPcm: ShortArray by lazy { PrismaWaveSynth.synthesizeVictory2048() }
     private val gameOverPcm: ShortArray by lazy { PrismaWaveSynth.synthesizeGameOver() }
@@ -243,6 +306,16 @@ class PrismaSoundEngine {
     fun playSlide() {
         if (!enabled) return
         playPcmAsync(slidePcm)
+    }
+
+    fun playBlockedBump() {
+        if (!enabled) return
+        playPcmAsync(blockedBumpPcm)
+    }
+
+    fun playCompanionChirp() {
+        if (!enabled) return
+        playPcmAsync(companionChirpPcm)
     }
 
     fun playMerge(tileValue: Int, comboCount: Int, isFever: Boolean) {

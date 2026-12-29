@@ -53,6 +53,12 @@
   --fever-grad: linear-gradient(90deg, #F7C948, #EE7A4B, #D43E3B, #208F8A, #F7C948);
   --code-bg: #F4EAE0;
   --code-ink: #2A1E17;
+  --lumi-base: #F6A468;
+  --lumi-top: #FDE5C6;
+  --lumi-right: #DF6644;
+  --lumi-outline: #7D3B22;
+  --lumi-cheek: rgba(226, 86, 60, 0.44);
+  --lumi-ink: #2F1A11;
 }
 
 /* World 2: Aurore Boréale (Nordic Fjord Slate & Bioluminescent Ice) */
@@ -104,6 +110,12 @@
   --fever-grad: linear-gradient(90deg, #2CE5B3, #36C6E8, #F2B84B, #EA626B, #2CE5B3);
   --code-bg: #081A26;
   --code-ink: #D4F0F7;
+  --lumi-base: #3ADBB5;
+  --lumi-top: #B8FAF0;
+  --lumi-right: #2298B8;
+  --lumi-outline: #052630;
+  --lumi-cheek: rgba(242, 184, 75, 0.55);
+  --lumi-ink: #051A22;
 }
 
 /* World 3: Kyoto Sakura (Warm Washi Cream, Ink & Lacquer) */
@@ -155,6 +167,12 @@
   --fever-grad: linear-gradient(90deg, #D96B84, #E8BD54, #5F8D6B, #3B4F7A, #D96B84);
   --code-bg: #F3EAE6;
   --code-ink: #2A2227;
+  --lumi-base: #EA9AB0;
+  --lumi-top: #FDEBF0;
+  --lumi-right: #C95B78;
+  --lumi-outline: #6B2A3D;
+  --lumi-cheek: rgba(217, 107, 132, 0.55);
+  --lumi-ink: #2E1A22;
 }
 
 /* World 4: Néon Arcade (Crisp Midnight Charcoal, Citrus Lime, Cyan & Coral — ZERO purple!) */
@@ -206,6 +224,12 @@
   --fever-grad: linear-gradient(90deg, #B4F03C, #29E3F5, #FFD03B, #FF4E6A, #B4F03C);
   --code-bg: #0A0E14;
   --code-ink: #DCE8F5;
+  --lumi-base: #B4F03C;
+  --lumi-top: #E6FF9E;
+  --lumi-right: #29C6DB;
+  --lumi-outline: #091217;
+  --lumi-cheek: rgba(255, 78, 106, 0.55);
+  --lumi-ink: #0A1014;
 }
 
 /* World 5: Contraste Élevé (Okabe-Ito Colorblind-Safe + Geometric Tile Patterns) */
@@ -257,6 +281,12 @@
   --fever-grad: linear-gradient(90deg, #E69F00, #56B4E9, #009E73, #0072B2, #D55E00, #E69F00);
   --code-bg: #EEF2F6;
   --code-ink: #0D0D0D;
+  --lumi-base: #F0E442;
+  --lumi-top: #FFF9A8;
+  --lumi-right: #56B4E9;
+  --lumi-outline: #0D0D0D;
+  --lumi-cheek: rgba(213, 94, 0, 0.55);
+  --lumi-ink: #0D0D0D;
 }
 
 /* Base Reset & Typography */
@@ -547,10 +577,50 @@ a:focus-visible,
    Section 1: Split Editorial Hero + Live Android Playable Demo
    ========================================================================== */
 .hero-section {
+  position: relative;
   padding: 46px 0 72px;
+  overflow: hidden;
+}
+
+.hero-scenery {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 360px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hero-scenery-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scenery-world {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+:root .scenery-coral,
+[data-theme="coral-sun"] .scenery-coral,
+[data-theme="aurora-glass"] .scenery-aurora,
+[data-theme="kyoto-sakura"] .scenery-kyoto,
+[data-theme="neon-arcade"] .scenery-neon,
+[data-theme="high-contrast"] .scenery-contrast {
+  opacity: 1;
+}
+
+[data-theme="aurora-glass"] .scenery-coral,
+[data-theme="kyoto-sakura"] .scenery-coral,
+[data-theme="neon-arcade"] .scenery-coral,
+[data-theme="high-contrast"] .scenery-coral {
+  opacity: 0;
 }
 
 .hero-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(320px, 430px);
   gap: 54px;
@@ -706,24 +776,157 @@ a:focus-visible,
 .demo-title-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  min-width: 0;
+}
+
+.demo-title-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
 }
 
 .demo-wordmark {
   font-weight: 800;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
+  line-height: 1.08;
   letter-spacing: -0.02em;
 }
 
 .demo-mode-tag {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+/* Expressive SVG Lumi Prism Companion */
+.lumi-companion {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  padding: 2px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.lumi-companion:hover {
+  transform: translateY(-1.5px) scale(1.04);
+  border-color: var(--accent);
+}
+
+.lumi-companion:active {
+  transform: scale(0.94);
+}
+
+.lumi-svg {
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+  animation: lumiFloat 3.2s ease-in-out infinite;
+}
+
+.lumi-facet-base { fill: var(--lumi-base); transition: fill 0.3s ease; }
+.lumi-facet-top { fill: var(--lumi-top); transition: fill 0.3s ease; }
+.lumi-facet-right { fill: var(--lumi-right); transition: fill 0.3s ease; }
+.lumi-outline { stroke: var(--lumi-outline); transition: stroke 0.3s ease; }
+.lumi-cheeks { fill: var(--lumi-cheek); transition: fill 0.3s ease, opacity 0.2s ease; }
+.lumi-ink { fill: var(--lumi-ink); }
+.lumi-ink-stroke { stroke: var(--lumi-ink); }
+
+.lumi-eyes-blink {
+  transform-origin: 24px 25px;
+  animation: lumiBlink 4.6s ease-in-out infinite;
+}
+
+.lumi-face,
+.lumi-crown,
+.lumi-sparkles {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.lumi-companion[data-mood="idle"] .lumi-face-idle { opacity: 1; }
+.lumi-companion[data-mood="happy"] .lumi-face-happy,
+.lumi-companion[data-mood="happy"] .lumi-sparkles { opacity: 1; }
+.lumi-companion[data-mood="starry"] .lumi-face-starry,
+.lumi-companion[data-mood="starry"] .lumi-sparkles { opacity: 1; }
+.lumi-companion[data-mood="worried"] .lumi-face-worried { opacity: 1; }
+.lumi-companion[data-mood="crown"] .lumi-face-starry,
+.lumi-companion[data-mood="crown"] .lumi-crown,
+.lumi-companion[data-mood="crown"] .lumi-sparkles { opacity: 1; }
+
+.lumi-companion[data-mood="starry"],
+.lumi-companion[data-mood="crown"] {
+  border-color: var(--accent-warm);
+  box-shadow: 0 0 14px rgba(248, 205, 84, 0.38);
+}
+
+.lumi-companion[data-mood="happy"] .lumi-svg,
+.lumi-companion.is-giggling .lumi-svg {
+  animation: lumiHop 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lumi-companion[data-mood="worried"] .lumi-svg {
+  animation: lumiWobble 0.45s ease-in-out;
+}
+
+.lumi-chirp-note {
+  position: absolute;
+  top: -8px;
+  right: -5px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(0, 4px) scale(0.7);
+}
+
+.lumi-companion.is-giggling .lumi-chirp-note {
+  animation: lumiChirpNote 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lumiFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes lumiBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+
+@keyframes lumiHop {
+  0% { transform: translateY(0) scale(1); }
+  32% { transform: translateY(-5px) scale(1.09) rotate(-4deg); }
+  66% { transform: translateY(1px) scale(0.96) rotate(3deg); }
+  100% { transform: translateY(0) scale(1) rotate(0); }
+}
+
+@keyframes lumiWobble {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-2px) rotate(-5deg); }
+  60% { transform: translateX(2px) rotate(4deg); }
+}
+
+@keyframes lumiChirpNote {
+  0% { opacity: 0; transform: translate(0, 5px) scale(0.65); }
+  28% { opacity: 1; transform: translate(3px, -4px) scale(1.1); }
+  100% { opacity: 0; transform: translate(7px, -14px) scale(0.9); }
 }
 
 .demo-top-actions {
@@ -878,6 +1081,39 @@ a:focus-visible,
   background-size: 240% 240%;
   animation: feverBorder 2.2s linear infinite;
   box-shadow: 0 0 26px rgba(242, 152, 68, 0.36);
+}
+
+.demo-board-shell.is-bump-left { animation: boardBumpLeft 190ms cubic-bezier(0.22, 1, 0.36, 1); }
+.demo-board-shell.is-bump-right { animation: boardBumpRight 190ms cubic-bezier(0.22, 1, 0.36, 1); }
+.demo-board-shell.is-bump-up { animation: boardBumpUp 190ms cubic-bezier(0.22, 1, 0.36, 1); }
+.demo-board-shell.is-bump-down { animation: boardBumpDown 190ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes boardBumpLeft {
+  0% { transform: translate3d(0, 0, 0); }
+  36% { transform: translate3d(-6px, 0, 0) scaleX(0.985); }
+  74% { transform: translate3d(1.5px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes boardBumpRight {
+  0% { transform: translate3d(0, 0, 0); }
+  36% { transform: translate3d(6px, 0, 0) scaleX(0.985); }
+  74% { transform: translate3d(-1.5px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes boardBumpUp {
+  0% { transform: translate3d(0, 0, 0); }
+  36% { transform: translate3d(0, -6px, 0) scaleY(0.985); }
+  74% { transform: translate3d(0, 1.5px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes boardBumpDown {
+  0% { transform: translate3d(0, 0, 0); }
+  36% { transform: translate3d(0, 6px, 0) scaleY(0.985); }
+  74% { transform: translate3d(0, -1.5px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes feverBorder {
@@ -1537,6 +1773,20 @@ a:focus-visible,
 .world-card[aria-pressed="true"] {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent), var(--shadow-md);
+}
+
+.world-postcard {
+  position: relative;
+  height: 48px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.world-postcard svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .world-swatch {

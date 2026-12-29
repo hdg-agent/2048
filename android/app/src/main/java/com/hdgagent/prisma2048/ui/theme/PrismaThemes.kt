@@ -11,9 +11,11 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.hdgagent.prisma2048.R
 import com.hdgagent.prisma2048.model.ThemeId
 
 /**
@@ -728,6 +730,21 @@ object PrismaThemes {
         )
     )
 
+    /**
+     * Bundled geometric-rounded display font family (Fredoka, SIL OFL 1.1).
+     * Gives PRISMA 2048 headlines, HUD scores, buttons, and tiles unmistakable boutique charm.
+     */
+    val displayFontFamily: FontFamily by lazy {
+        FontFamily(
+            Font(R.font.fredoka_regular, FontWeight.Normal),
+            Font(R.font.fredoka_medium, FontWeight.Medium),
+            Font(R.font.fredoka_semibold, FontWeight.SemiBold),
+            Font(R.font.fredoka_bold, FontWeight.Bold),
+            Font(R.font.fredoka_bold, FontWeight.ExtraBold),
+            Font(R.font.fredoka_bold, FontWeight.Black)
+        )
+    }
+
     fun paletteFor(themeId: ThemeId): PrismaPalette = when (themeId) {
         ThemeId.CORAL_SUN -> CoralSun
         ThemeId.AURORA_GLASS -> AuroraGlass
@@ -739,55 +756,58 @@ object PrismaThemes {
 
 val LocalPrismaPalette = staticCompositionLocalOf { PrismaThemes.CoralSun }
 
-private val PrismaTypography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Black,
-        fontSize = 36.sp,
-        letterSpacing = (-0.8).sp
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 24.sp,
-        letterSpacing = (-0.4).sp
-    ),
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        letterSpacing = (-0.2).sp
-    ),
-    titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 16.sp
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
-        fontSize = 15.sp,
-        lineHeight = 22.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp
-    ),
-    labelLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 13.sp,
-        letterSpacing = 0.4.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
-        letterSpacing = 0.6.sp
+private val PrismaTypography: Typography by lazy {
+    val display = PrismaThemes.displayFontFamily
+    Typography(
+        displayLarge = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.Black,
+            fontSize = 36.sp,
+            letterSpacing = (-0.4).sp
+        ),
+        headlineMedium = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 24.sp,
+            letterSpacing = (-0.2).sp
+        ),
+        titleLarge = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            letterSpacing = 0.sp
+        ),
+        titleMedium = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp
+        ),
+        bodyLarge = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.Medium,
+            fontSize = 15.sp,
+            lineHeight = 22.sp
+        ),
+        bodyMedium = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.Normal,
+            fontSize = 14.sp,
+            lineHeight = 20.sp
+        ),
+        labelLarge = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            letterSpacing = 0.3.sp
+        ),
+        labelSmall = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 11.sp,
+            letterSpacing = 0.45.sp
+        )
     )
-)
+}
 
 private fun PrismaPalette.toMaterialColorScheme(): ColorScheme {
     return if (isDark) {

@@ -153,6 +153,9 @@
       this.boardHeight = 300;
       this.statusTimeout = null;
       this.ghostTimeout = null;
+      this.lumiMoodTimer = null;
+      this.lumiGiggleTimer = null;
+      this.bumpTimeout = null;
 
       this._initBoardGrid();
       this._initCanvas();
@@ -256,19 +259,20 @@
         else if (key === 'ArrowLeft' || key === 'a' || key === 'A') dir = 'left';
         else if (key === 'ArrowRight' || key === 'd' || key === 'D') dir = 'right';
 
-        const heroVisible = window.scrollY < 460;
+        const rect = board.getBoundingClientRect();
+        const boardVisible = rect.bottom > 80 && rect.top < (window.innerHeight || 800) - 40;
         const isArrow = key.startsWith('Arrow');
         if (dir) {
-          // Only intercept Arrow keys when user is in the hero viewport or focused on the board
-          if (isArrow && !heroVisible && !this.boardHasFocus) return;
-          if (!isArrow && !heroVisible && !this.boardHasFocus) return;
+          // Only intercept Arrow/WASD keys when the board is visible in viewport or focused
+          if (isArrow && !boardVisible && !this.boardHasFocus) return;
+          if (!isArrow && !boardVisible && !this.boardHasFocus) return;
           if (e.metaKey || e.ctrlKey || e.altKey) return;
           e.preventDefault();
           this.move(dir);
           return;
         }
 
-        if ((key === 'u' || key === 'U' || key === 'z' || key === 'Z') && !e.metaKey && !e.ctrlKey && (this.boardHasFocus || heroVisible)) {
+        if ((key === 'u' || key === 'U' || key === 'z' || key === 'Z') && !e.metaKey && !e.ctrlKey && (this.boardHasFocus || boardVisible)) {
           this.useUndo();
         }
       });
@@ -353,8 +357,55 @@
       if (this.els.btnOverUndo) {
         this.els.btnOverUndo.addEventListener('click', () => this.useUndo());
       }
+      if (this.els.lumiBtn) {
+        this.els.lumiBtn.addEventListener('click', () => this.tapCompanion());
+      }
 
       this._updateSoundButton();
+    }
+
+    tapCompanion() {
+      if (this.synth) this.synth.playCompanionChirp();
+      const el = this.els.lumiBtn;
+      if (el) {
+        el.classList.remove('is-giggling');
+        void el.offsetWidth;
+        el.classList.add('is-giggling');
+        clearTimeout(this.lumiGiggleTimer);
+        this.lumiGiggleTimer = setTimeout(() => {
+          el.classList.remove('is-giggling');
+        }, 650);
+      }
+      const tapMood = this.hasWon2048 ? 'crown' : (this.feverMoves > 0 ? 'starry' : 'happy');
+      this._setLumiReaction(tapMood, 760);
+    }
+
+    _computeBaseLumiMood() {
+      if (this.hasWon2048) return 'crown';
+      if (this.feverMoves > 0) return 'starry';
+      if (this.isGameOver || this._emptyCells().length <= 2) return 'worried';
+      return 'idle';
+    }
+
+    _syncLumiMood() {
+      if (!this.els.lumiBtn) return;
+      clearTimeout(this.lumiMoodTimer);
+      this.lumiMoodTimer = null;
+      this.els.lumiBtn.dataset.mood = this._computeBaseLumiMood();
+    }
+
+    _setLumiReaction(mood, durationMs) {
+      if (!this.els.lumiBtn) return;
+      this.els.lumiBtn.dataset.mood = mood;
+      clearTimeout(this.lumiMoodTimer);
+      if (durationMs > 0) {
+        this.lumiMoodTimer = setTimeout(() => {
+          this.lumiMoodTimer = null;
+          if (this.els.lumiBtn) {
+            this.els.lumiBtn.dataset.mood = this._computeBaseLumiMood();
+          }
+        }, durationMs);
+      }
     }
 
     _updateSoundButton() {
@@ -398,6 +449,7 @@
       this._renderTiles(false);
       this._renderHUD();
       this._renderOverlays();
+      this._syncLumiMood();
     }
 
     _spawnAt(row, col, value) {
@@ -549,8 +601,12 @@
       }
 
       if (!moved) {
-        // Subtle gentle resistance nudge on blocked edge
+        // Playful tactile wall-bump recoil + warm ceramic blop
+        if (this.synth) this.synth.playBlockedBump();
         this._nudgeBoard(direction);
+        if (!this.hasWon2048 && this.feverMoves === 0) {
+          this._setLumiReaction('worried', 360);
+        }
         return false;
       }
 
@@ -565,6 +621,7 @@
       const wasInFever = this.feverMoves > 0;
       let triggeredFeverNow = false;
       let reached2048Now = false;
+      let highestMergeVal = 0;
 
       if (merges.length > 0) {
         this.combo += 1;
@@ -594,6 +651,7 @@
             reached2048Now = true;
           }
         }
+        highestMergeVal = highestMerge;
         if (merges.length > 1) chargeGain += 0.03 * (merges.length - 1);
         chargeGain += 0.012 * Math.min(this.combo, 5);
         if (this.combo >= 3) energyGain += Math.min(4, this.combo - 2);
@@ -646,6 +704,20 @@
       this._renderTiles(true);
       this._renderHUD();
       this._renderOverlays();
+
+      // Update Lumi Prism Companion reaction
+      if (this.hasWon2048) {
+        this._setLumiReaction('crown', 0);
+      } else if (this.isGameOver) {
+        this._setLumiReaction('worried', 0);
+      } else if (triggeredFeverNow || this.feverMoves > 0 || highestMergeVal >= 128 || this.combo >= 3) {
+        this._setLumiReaction('starry', this.feverMoves > 0 ? 0 : 900);
+      } else if (merges.length > 0) {
+        this._setLumiReaction('happy', 680);
+      } else {
+        this._syncLumiMood();
+      }
+
       return true;
     }
 
@@ -687,6 +759,7 @@
       this._renderTiles(false);
       this._renderHUD();
       this._renderOverlays();
+      this._syncLumiMood();
       return true;
     }
 
@@ -763,6 +836,7 @@
       this._clearTransientStatus();
       this._renderTiles(true);
       this._renderHUD();
+      if (!this.hasWon2048) this._setLumiReaction('happy', 680);
     }
 
     useZapLow() {
@@ -806,6 +880,7 @@
       this._clearTransientStatus();
       this._renderTiles(false);
       this._renderHUD();
+      if (!this.hasWon2048) this._setLumiReaction('starry', 760);
       return true;
     }
 
@@ -1076,14 +1151,20 @@
     }
 
     _nudgeBoard(direction) {
-      if (prefersReducedMotion() || !this.els.boardShell) return;
-      const offsets = { left: [-4, 0], right: [4, 0], up: [0, -4], down: [0, 4] };
-      const [ox, oy] = offsets[direction] || [0, 0];
-      this.els.boardShell.animate([
-        { transform: 'translate3d(0, 0, 0)' },
-        { transform: `translate3d(${ox}px, ${oy}px, 0)` },
-        { transform: 'translate3d(0, 0, 0)' }
-      ], { duration: 150, easing: 'ease-out' });
+      if (!this.els.boardShell) return;
+      const shell = this.els.boardShell;
+      const bumpClass = `is-bump-${direction}`;
+      shell.classList.remove('is-bumping', 'is-bump-left', 'is-bump-right', 'is-bump-up', 'is-bump-down');
+      if (prefersReducedMotion()) return;
+      void shell.offsetWidth;
+      shell.dataset.bumpDir = direction;
+      shell.classList.add('is-bumping', bumpClass);
+      clearTimeout(this.bumpTimeout);
+      this.bumpTimeout = setTimeout(() => {
+        shell.classList.remove('is-bumping', bumpClass);
+        delete shell.dataset.bumpDir;
+        this.bumpTimeout = null;
+      }, 210);
     }
 
     _tileValueAttr(val) {

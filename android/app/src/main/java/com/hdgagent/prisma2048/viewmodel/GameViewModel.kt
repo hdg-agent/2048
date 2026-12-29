@@ -39,6 +39,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private var swapModeActive: Boolean = false
     private var selectedSwapTileId: Long? = null
     private var lastEffect: MoveEffect? = null
+    private var blockedEventCounter: Long = 0L
+    private var blockedMoveEvent: Pair<Long, Direction>? = null
     private val achievementQueue = ArrayDeque<AchievementId>()
     private var pendingAchievementBanner: AchievementId? = null
 
@@ -71,10 +73,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
         val result = engine.move(currentSession, direction, currentStats)
         if (!result.changed) {
+            blockedMoveEvent = (++blockedEventCounter) to direction
+            soundEngine.playBlockedBump()
+            haptics.onBlockedBump()
             publishState()
             return
         }
 
+        blockedMoveEvent = null
         currentSession = result.session
         currentStats = result.stats
         lastEffect = result.effect
@@ -102,6 +108,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         swapModeActive = false
         selectedSwapTileId = null
         lastEffect = null
+        blockedMoveEvent = null
 
         val today = GameEngine.todayUtcDateKey()
         currentSession = engine.createNewSession(mode, dailyDateKey = today)
@@ -121,6 +128,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         swapModeActive = false
         selectedSwapTileId = null
         lastEffect = null
+        blockedMoveEvent = null
 
         currentSession = loadOrCreateSession(mode)
         repository.saveLastMode(mode)
@@ -321,6 +329,17 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         publishState()
     }
 
+    fun clearBlockedMoveEvent() {
+        if (blockedMoveEvent == null) return
+        blockedMoveEvent = null
+        publishState()
+    }
+
+    fun onCompanionTapped() {
+        soundEngine.playCompanionChirp()
+        haptics.onCompanionTap()
+    }
+
     fun pauseTimer() {
         timerPaused = true
         timerJob?.cancel()
@@ -465,6 +484,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             dailyDateKey = session.dailyDateKey,
             dailyCompleted = session.dailyCompleted,
             lastEffect = lastEffect,
+            blockedMoveEvent = blockedMoveEvent,
             pendingAchievementBanner = pendingAchievementBanner,
             settings = currentSettings,
             stats = currentStats

@@ -194,6 +194,53 @@
       this._playTone(783.99, 0, 0.09, 0.14, 'sine', 0);
       this._playTone(1046.5, 0.032, 0.13, 0.11, 'sine', 0);
     }
+
+    playBlockedBump() {
+      const ctx = this._ensureContext();
+      if (!ctx || !this.masterGain) return;
+      const t0 = ctx.currentTime;
+
+      // Warm muffled wooden/ceramic blop: ~145Hz -> 95Hz (~55ms)
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, t0);
+      osc.frequency.exponentialRampToValueAtTime(95, t0 + 0.055);
+
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(0.18, t0 + 0.004);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.058);
+
+      osc.connect(env);
+      env.connect(this.masterGain);
+      osc.start(t0);
+      osc.stop(t0 + 0.068);
+
+      // Soft ceramic 2nd overtone tap
+      const over = ctx.createOscillator();
+      const overEnv = ctx.createGain();
+      over.type = 'triangle';
+      over.frequency.setValueAtTime(290, t0);
+      over.frequency.exponentialRampToValueAtTime(190, t0 + 0.042);
+
+      overEnv.gain.setValueAtTime(0.0001, t0);
+      overEnv.gain.linearRampToValueAtTime(0.045, t0 + 0.003);
+      overEnv.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
+
+      over.connect(overEnv);
+      overEnv.connect(this.masterGain);
+      over.start(t0);
+      over.stop(t0 + 0.052);
+    }
+
+    playCompanionChirp() {
+      if (!this.enabled) return;
+      // Sparkling 2-note crystalline ascending chime: E6 -> A6 with soft bell overtones
+      this._playTone(1318.51, 0, 0.16, 0.2, 'sine', 0);
+      this._playTone(2637.02, 0.004, 0.11, 0.06, 'triangle', 4);
+      this._playTone(1760.0, 0.068, 0.21, 0.22, 'sine', 3);
+      this._playTone(3520.0, 0.072, 0.13, 0.055, 'triangle', -3);
+    }
   }
 
   const api = { PrismaAudioSynth };

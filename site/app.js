@@ -10,7 +10,7 @@
   const REPO_NAME = '2048';
   const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
   const LATEST_RELEASE_API = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
-  const FALLBACK_TAG = 'v1.1.0';
+  const FALLBACK_TAG = 'v2.0.0';
 
   // Canonical Obtainium configuration — mirrored byte-for-byte with /obtainium.json & site/obtainium.json
   const OBTAINIUM_CONFIG = {
@@ -47,26 +47,26 @@
   const I18N = {
     fr: {
       pageTitle: 'PRISMA 2048 — Le jeu 2048 tactile pour Android',
-      pageDesc: 'PRISMA 2048 réinvente le 2048 sur Android natif (Kotlin & Jetpack Compose) : 7 modes de jeu, 5 mondes chromatiques, Mode Fièvre, audio synthétisé et 0 traceur.',
+      pageDesc: 'PRISMA 2048 réinvente le 2048 sur Android natif (Kotlin & Jetpack Compose) : 7 modes de jeu, 5 mondes panoramiques vivants, compagnon Lumi, Mode Fièvre, audio synthétisé et 0 traceur.',
       skipToContent: 'Aller au contenu principal',
       navPlay: 'Jouer',
       navDownload: 'Télécharger',
       navWorlds: 'Mondes',
       navModes: 'Modes',
       navDocs: 'Documentation',
-      heroKicker: 'Android Natif · Kotlin & Jetpack Compose',
+      heroKicker: 'Android Natif v2.0 · Kotlin & Jetpack Compose',
       heroTitle: 'Le 2048 tactile, lumineux et réinventé.',
-      heroLead: 'Enchaînez les combos, déclenchez le Mode Prisme ×2 et ressentez chaque fusion grâce à une synthèse audio pentatonique, des particules 120 Hz et cinq mondes chromatiques façonnés à la main. Sans publicité, sans traceur, 100 % hors-ligne.',
+      heroLead: 'Enchaînez les combos sous le regard malicieux de Lumi, explorez cinq mondes panoramiques vivants, déclenchez le Mode Prisme ×2 et ressentez chaque fusion grâce à une synthèse audio pentatonique et des particules 120 Hz. Sans publicité, sans traceur, 100 % hors-ligne.',
       ctaDownloadApk: 'Télécharger l’APK signé',
       ctaObtainium: 'Installer via Obtainium',
       heroQrLink: 'QR codes & Play Store (.aab)',
       heroReleasesLink: 'Notes de version GitHub',
       specCompatLabel: 'Android',
       specContentLabel: 'Modes & Mondes',
-      specContentVal: '7 modes · 5 thèmes',
+      specContentVal: '7 modes · 5 mondes',
       specPrivacyLabel: 'Confidentialité',
       specPrivacyVal: '0 traceur · MIT',
-      heroControlHint: 'Jouez en direct ci-contre : glissez au doigt/souris ou utilisez',
+      heroControlHint: 'Jouez en direct ci-contre : glissez au doigt/souris, touchez Lumi ou utilisez',
       demoModeTag: 'Prisme 4×4',
       demoNewAria: 'Nouvelle partie',
       demoScoreLabel: 'Score',
@@ -109,9 +109,9 @@
       qrMetaApk: 'QR 100 % hors-ligne · SVG vectoriel',
       qrMetaObt: 'obtainium://app/… · SVG vectoriel',
       qrCopyBtn: 'Copier le lien encodé',
-      worldsKicker: 'Direction Artistique · 5 Mondes Chromatiques',
+      worldsKicker: 'Direction Artistique · 5 Mondes Panoramiques',
       worldsTitle: 'Chaque partie a sa propre lumière.',
-      worldsDesc: 'Cliquez sur n’importe quel monde pour transformer instantanément tout le site ainsi que la démo interactive ci-dessus.',
+      worldsDesc: 'Cliquez sur n’importe quel monde pour transformer instantanément tout le site, l’horizon illustré ainsi que la démo interactive ci-dessus.',
       wCoralName: 'Soleil Corail',
       wCoralDesc: 'Albâtre ensoleillé, céramique chaude, abricot, vermillon et or prismatique.',
       wAuroraName: 'Aurore Boréale',
@@ -202,6 +202,7 @@
       ariaMainNav: 'Navigation principale',
       ariaGithubRepo: 'Dépôt GitHub hdg-agent/2048',
       ariaDemoFrame: 'Démo interactive PRISMA 2048',
+      ariaLumiBtn: 'Lumi, compagnon prisme — touchez pour entendre son rire cristallin',
       ariaFeverProgress: 'Progression Mode Prisme',
       ariaDemoBoard: 'Grille interactive PRISMA 2048 4 par 4',
       ariaThemeDock: 'Choisir un monde chromatique',
@@ -216,16 +217,16 @@
     },
     en: {
       pageTitle: 'PRISMA 2048 — Tactile Native Android 2048 Game',
-      pageDesc: 'PRISMA 2048 reimagines 2048 natively on Android (Kotlin & Jetpack Compose): 7 game modes, 5 handcrafted color worlds, Prism Fever mode, procedural synth audio, and zero trackers.',
+      pageDesc: 'PRISMA 2048 reimagines 2048 natively on Android (Kotlin & Jetpack Compose): 7 game modes, 5 living scenic worlds, Lumi companion, Prism Fever mode, procedural synth audio, and zero trackers.',
       skipToContent: 'Skip to main content',
       navPlay: 'Play',
       navDownload: 'Download',
       navWorlds: 'Worlds',
       navModes: 'Modes',
       navDocs: 'Docs',
-      heroKicker: 'Native Android · Kotlin & Jetpack Compose',
+      heroKicker: 'Native Android v2.0 · Kotlin & Jetpack Compose',
       heroTitle: 'Tactile 2048, radiant and reimagined.',
-      heroLead: 'Chain combos, ignite 2× Prism Fever, and feel every merge with procedural pentatonic audio, 120 Hz canvas particles, and five handcrafted color worlds. Zero ads, zero trackers, 100% offline.',
+      heroLead: 'Chain combos alongside Lumi, explore five living scenic worlds, ignite 2× Prism Fever, and feel every merge with procedural pentatonic audio and 120 Hz canvas particles. Zero ads, zero trackers, 100% offline.',
       ctaDownloadApk: 'Download Signed APK',
       ctaObtainium: 'Install via Obtainium',
       heroQrLink: 'QR codes & Play Store (.aab)',
@@ -235,7 +236,7 @@
       specContentVal: '7 modes · 5 worlds',
       specPrivacyLabel: 'Privacy',
       specPrivacyVal: '0 trackers · MIT',
-      heroControlHint: 'Play live right here: swipe, drag, or use',
+      heroControlHint: 'Play live right here: swipe, drag, tap Lumi, or use',
       demoModeTag: 'Prisma 4×4',
       demoNewAria: 'New game',
       demoScoreLabel: 'Score',
@@ -278,9 +279,9 @@
       qrMetaApk: '100% offline QR · Crisp SVG vector',
       qrMetaObt: 'obtainium://app/… · Crisp SVG vector',
       qrCopyBtn: 'Copy encoded link',
-      worldsKicker: 'Art Direction · 5 Handcrafted Color Worlds',
+      worldsKicker: 'Art Direction · 5 Living Scenic Worlds',
       worldsTitle: 'Every run has its own light.',
-      worldsDesc: 'Click any world below to instantly transform the entire page and the live interactive demo above.',
+      worldsDesc: 'Click any world below to instantly transform the entire page, its illustrated horizon, and the live interactive demo above.',
       wCoralName: 'Coral Sun',
       wCoralDesc: 'Sunlit alabaster, warm tactile ceramic, apricot, vermilion, and prismatic gold.',
       wAuroraName: 'Aurora Glass',
@@ -371,6 +372,7 @@
       ariaMainNav: 'Main navigation',
       ariaGithubRepo: 'GitHub repository hdg-agent/2048',
       ariaDemoFrame: 'PRISMA 2048 interactive demo',
+      ariaLumiBtn: 'Lumi, prism companion — tap for a crystalline chirp',
       ariaFeverProgress: 'Prism Fever progress',
       ariaDemoBoard: 'Interactive PRISMA 2048 4 by 4 board',
       ariaThemeDock: 'Choose a color world',
@@ -672,7 +674,7 @@
         if (state.qrMode === 'apk') renderQR();
       })
       .catch(() => {
-        // Silent graceful fallback to v1.0.0 canonical URLs
+        // Silent graceful fallback to v2.0.0 canonical URLs
       })
       .finally(() => {
         if (timer) clearTimeout(timer);
@@ -780,6 +782,7 @@
           tileLayer: document.getElementById('demo-tile-layer'),
           vfxCanvas: document.getElementById('demo-vfx-canvas'),
           boardStatus: document.getElementById('demo-board-status'),
+          lumiBtn: document.getElementById('demo-lumi'),
           scoreVal: document.getElementById('demo-score-val'),
           bestVal: document.getElementById('demo-best-val'),
           comboBadge: document.getElementById('demo-combo-badge'),

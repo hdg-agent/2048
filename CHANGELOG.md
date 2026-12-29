@@ -5,6 +5,23 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ---
 
+## [2.0.0] — 2026-12-29
+
+### Ajouté & Transformé / Added & Elevated
+- **Mondes panoramiques vivants (*Living Scenic Worlds*)** : chaque monde chromatique s'habille d'un paysage vectoriel illustré et animé en arrière-plan (`WorldScenery.kt`) — *Soleil Corail* (rayons dorés, collines terre cuite & villa méditerranéenne), *Aurore Boréale* (rideaux d'aurores, sommets enneigés & fjord miroir), *Kyoto Sakura* (soleil levant, montagnes brumeuses, torii vermillon & pétales de cerisier), *Néon Arcade* (soleil rétro tranché, crêtes obsidienne & grille perspective) et *Contraste Élevé* (composition cinétique suisse Bauhaus ultra-lisible) — réactif à la Fièvre Prisme et respectueux de *Mouvement réduit*.
+- **Lumi, compagnon Prisme expressif (`PrismCompanion.kt`)** : un cristal hexagonal vivant dans le bandeau supérieur doté de 7 expressions (*calme*, *ravi*, *enthousiaste*, *Fièvre étoilée*, *inquiet*, *victoire couronnée*, *partie terminée*), regard réactif à la direction du glissement, clignement naturel et pirouette cristalline étincelante au toucher.
+- **Typographie d'affichage sur mesure (`res/font/fredoka_*.ttf`)** : police géométrique **Fredoka** (licence SIL OFL 1.1, 4 graisses statiques embarquées localement) pour les chiffres des tuiles, scores et titres — 100 % hors-ligne.
+- **Tuiles artisanales « héritage » (`GameBoard.kt`)** : 11 emblèmes de palier distincts (`2` à `2048+`), biseaux lumineux, rebond élastique de paroi bloquée (`±7 dp`), impulsion *squash-and-stretch* directionnelle et éclats stellaires `128/256/512/1024`.
+- **Galerie de modes illustrée (`SheetsAndModals.kt`)** : carte héroïque dédiée au *Défi Quotidien* et grille illustrée 2 colonnes pour les 7 modes de jeu.
+- **Studio de thèmes en cartes postales** : aperçus panoramiques miniatures des 5 mondes vivants dans l'app Android et sur le site vitrine.
+- **Cabinet de médailles de collection** : frise de paliers forgés `64..4096` et 18 médailles émaillées uniques (`AchievementMedalIcon`).
+- **Audio & Haptique tactiles ludiques (`PrismaSoundEngine.kt`, `PrismaHaptics.kt`, `GameViewModel.kt`)** :
+  - *Choc de paroi doux* (`synthesizeBlockedBump` / `onBlockedBump`) : un *blop* céramique chaud (~55 ms, 145 → 95 Hz) accompagné du rebond élastique du plateau et d'une micro-impulsion haptique lorsqu'un glissement ne déplace aucune tuile.
+  - *Gazouillis cristallin de Lumi* (`synthesizeCompanionChirp` / `onCompanionTap`) : carillon ascendant 2 notes `Mi6 → La6` + double-tic haptique joyeux au tap sur Lumi.
+- **Site vitrine GitHub Pages v2.0.0 (`site/`)** : démo Web enrichie du compagnon Lumi réactif et cliquable, rebond de paroi sonore, horizons panoramiques des 5 mondes, cartes postales thématiques et parité bilingue FR/EN complète.
+
+---
+
 ## [1.1.0] — 2026-12-29
 
 ### Amélioré / Changed

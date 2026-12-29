@@ -27,7 +27,8 @@ enum class ParticleShape {
     DIAMOND,
     MOTE,
     CONFETTI,
-    ICE_SHARD
+    ICE_SHARD,
+    STAR_SPARK
 }
 
 data class VfxParticle(
@@ -301,11 +302,73 @@ class PrismaVfxEngine {
             addScreenShake(intensity)
         }
 
+        // 6b. Subtle luminous crest glow for milestone merges (512 & 1024)
+        if (!reducedMotion && maxMergeValue in setOf(512, 1024)) {
+            val targetGlow = if (maxMergeValue >= 1024) 0.28f else 0.16f
+            supernovaGlowAlpha = max(supernovaGlowAlpha, targetGlow)
+        }
+
         // 7. 2048 Victory Supernova!
         if (effect.reached2048Now) {
             triggerSupernovaCelebration(palette, reducedMotion)
         }
 
+        wakeSignal++
+    }
+
+    /**
+     * Spawns a playful burst of tiny rainbow 4-point star sparks & motes around Lumi
+     * when tapped in the header or overlays.
+     */
+    fun triggerCompanionSparkle(
+        origin: Offset,
+        palette: PrismaPalette,
+        reducedMotion: Boolean
+    ) {
+        val colors = palette.feverSpectrum + listOf(Color(0xFFFFE57F), Color.White)
+        val count = if (reducedMotion) 7 else 20
+
+        spawnShockwave(
+            center = origin,
+            startRadius = 10f,
+            maxRadius = if (reducedMotion) 48f else 78f,
+            strokeWidth = 4.2f,
+            color = palette.accentSecondary,
+            secondaryColor = palette.accentPrimary,
+            isRainbow = true,
+            maxAge = 0.46f
+        )
+
+        for (i in 0 until count) {
+            val angle = (i.toFloat() / count) * (2f * PI.toFloat()) + (rng.nextFloat() - 0.5f) * 0.35f
+            val speed = (if (reducedMotion) 75f else 125f) + rng.nextFloat() * 145f
+            val shape = when {
+                i % 3 == 0 -> ParticleShape.STAR_SPARK
+                i % 3 == 1 -> ParticleShape.MOTE
+                else -> ParticleShape.DIAMOND
+            }
+            addParticle(
+                VfxParticle(
+                    x = origin.x + cos(angle) * 8f,
+                    y = origin.y + sin(angle) * 8f,
+                    vx = cos(angle) * speed,
+                    vy = sin(angle) * speed - 35f,
+                    size = when (shape) {
+                        ParticleShape.STAR_SPARK -> 6.5f + rng.nextFloat() * 5.5f
+                        ParticleShape.MOTE -> 4.2f + rng.nextFloat() * 4.5f
+                        else -> 5f + rng.nextFloat() * 4.5f
+                    },
+                    rotation = rng.nextFloat() * 360f,
+                    vRotation = (rng.nextFloat() - 0.5f) * 280f,
+                    age = 0f,
+                    maxAge = 0.48f + rng.nextFloat() * 0.32f,
+                    color = colors[i % colors.size],
+                    shape = shape,
+                    gravity = 110f,
+                    drag = 0.92f
+                )
+            )
+        }
         wakeSignal++
     }
 
@@ -351,7 +414,11 @@ class PrismaVfxEngine {
             val speed = if (fromTop) 120f + rng.nextFloat() * 240f else 320f + rng.nextFloat() * 640f
             val vx = if (fromTop) (rng.nextFloat() - 0.5f) * 260f else cos(angle) * speed
             val vy = if (fromTop) speed * 0.7f else sin(angle) * speed - 260f
-            val shape = if (i % 4 == 0) ParticleShape.DIAMOND else ParticleShape.CONFETTI
+            val shape = when {
+                i % 5 == 0 -> ParticleShape.STAR_SPARK
+                i % 4 == 0 -> ParticleShape.DIAMOND
+                else -> ParticleShape.CONFETTI
+            }
             addParticle(
                 VfxParticle(
                     x = sx,
@@ -429,6 +496,18 @@ class PrismaVfxEngine {
             )
         }
 
+        // Milestone Crest Pulse for forging iconic heirloom tiles (128, 256, 512, 1024)
+        if (merge.value == 128 || merge.value == 256 || merge.value == 512 || merge.value == 1024) {
+            spawnMilestoneCrestPulse(
+                center = center,
+                cellRadius = cellRadius,
+                value = merge.value,
+                tileGlow = tileStyle.glowColor ?: tileStyle.topColor,
+                palette = palette,
+                reducedMotion = reducedMotion
+            )
+        }
+
         // Shockwave rings for >= 32 (double ring >= 256, rainbow prism ring >= 1024 or Fever!)
         if (merge.value >= 32 || merge.isFever) {
             val isRainbow = merge.value >= 1024 || merge.isFever
@@ -474,6 +553,68 @@ class PrismaVfxEngine {
             fontSp = if (merge.value >= 128) 20f else 16f,
             isBigBanner = false,
             maxAge = 0.78f
+        )
+    }
+
+    private fun spawnMilestoneCrestPulse(
+        center: Offset,
+        cellRadius: Float,
+        value: Int,
+        tileGlow: Color,
+        palette: PrismaPalette,
+        reducedMotion: Boolean
+    ) {
+        val starCount = when (value) {
+            1024 -> if (reducedMotion) 6 else 16
+            512 -> if (reducedMotion) 5 else 12
+            256 -> if (reducedMotion) 4 else 10
+            else -> if (reducedMotion) 4 else 8
+        }
+        val crestColors = if (value >= 512) {
+            palette.feverSpectrum + listOf(Color(0xFFFFE57F), Color.White)
+        } else {
+            listOf(Color(0xFFFFE57F), tileGlow, Color.White, palette.accentSecondary)
+        }
+        val baseSpeed = when (value) {
+            1024 -> 340f
+            512 -> 285f
+            256 -> 235f
+            else -> 190f
+        }
+
+        // Crisp symmetrical celestial star-ring radiating from the milestone tile
+        for (i in 0 until starCount) {
+            val angle = (i.toFloat() / starCount) * (2f * PI.toFloat())
+            val speed = baseSpeed * (if (i % 2 == 0) 1.0f else 0.74f)
+            addParticle(
+                VfxParticle(
+                    x = center.x + cos(angle) * cellRadius * 0.35f,
+                    y = center.y + sin(angle) * cellRadius * 0.35f,
+                    vx = cos(angle) * speed,
+                    vy = sin(angle) * speed,
+                    size = (if (value >= 512) 9.5f else 7.8f) + (if (i % 2 == 0) 2.2f else 0f),
+                    rotation = angle * (180f / PI.toFloat()),
+                    vRotation = if (i % 2 == 0) 180f else -180f,
+                    age = 0f,
+                    maxAge = 0.62f + (if (value >= 512) 0.22f else 0.10f),
+                    color = crestColors[i % crestColors.size],
+                    shape = ParticleShape.STAR_SPARK,
+                    gravity = 45f,
+                    drag = 0.91f
+                )
+            )
+        }
+
+        // Radiant milestone crest halo ring
+        spawnShockwave(
+            center = center,
+            startRadius = cellRadius * 0.52f,
+            maxRadius = cellRadius * (if (value >= 512) 3.6f else 2.85f),
+            strokeWidth = if (value >= 512) 8.5f else 6.0f,
+            color = Color(0xFFFFE066),
+            secondaryColor = tileGlow,
+            isRainbow = value >= 512,
+            maxAge = if (value >= 512) 0.74f else 0.56f
         )
     }
 

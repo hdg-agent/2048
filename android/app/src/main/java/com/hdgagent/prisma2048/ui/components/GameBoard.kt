@@ -64,6 +64,7 @@ import com.hdgagent.prisma2048.model.Direction
 import com.hdgagent.prisma2048.model.Tile
 import com.hdgagent.prisma2048.ui.theme.LocalPrismaPalette
 import com.hdgagent.prisma2048.ui.theme.PrismaPalette
+import com.hdgagent.prisma2048.ui.theme.PrismaThemes
 import com.hdgagent.prisma2048.ui.theme.TileVisualStyle
 import com.hdgagent.prisma2048.ui.theme.TileWatermarkPattern
 import com.hdgagent.prisma2048.ui.vfx.BoardMetrics
@@ -79,9 +80,9 @@ import kotlin.math.sin
 
 /**
  * Tactile ceramic/glass PRISMA 2048 Game Board.
- * Handles smooth interpolated tile motion, elastic merge/spawn physics,
- * responsive swipe gestures with live anticipation nudge, Swap Mode tile picking,
- * and pixel-accurate coordinate reporting to [PrismaVfxEngine].
+ * Handles smooth interpolated tile motion, elastic merge/spawn & directional squash-and-stretch physics,
+ * rubbery blocked-move wall recoil, responsive swipe gestures with live anticipation nudge,
+ * Swap Mode tile picking, and pixel-accurate coordinate reporting to [PrismaVfxEngine].
  */
 @Composable
 fun PrismaGameBoard(
@@ -95,7 +96,8 @@ fun PrismaGameBoard(
     overlayOriginInRoot: Offset,
     onSwipe: (Direction) -> Unit,
     onTileTapped: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    blockedMoveEvent: Pair<Long, Direction>? = null
 ) {
     val palette = LocalPrismaPalette.current
     val density = LocalDensity.current
@@ -130,6 +132,38 @@ fun PrismaGameBoard(
         animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium),
         label = "nudgeY"
     )
+
+    // Charming snappy rubbery wall-bump recoil (+/- 7dp) when a swipe is blocked
+    val bumpOffsetX = remember { Animatable(0f) }
+    val bumpOffsetY = remember { Animatable(0f) }
+    val bumpAmplitudePx = with(density) { 7.dp.toPx() }
+    LaunchedEffect(blockedMoveEvent?.first, reducedMotion) {
+        if (blockedMoveEvent == null || reducedMotion) {
+            bumpOffsetX.snapTo(0f)
+            bumpOffsetY.snapTo(0f)
+            return@LaunchedEffect
+        }
+        val (dx, dy) = when (blockedMoveEvent.second) {
+            Direction.LEFT -> -bumpAmplitudePx to 0f
+            Direction.RIGHT -> bumpAmplitudePx to 0f
+            Direction.UP -> 0f to -bumpAmplitudePx
+            Direction.DOWN -> 0f to bumpAmplitudePx
+        }
+        launch {
+            bumpOffsetX.animateTo(dx, animationSpec = tween(durationMillis = 52, easing = FastOutSlowInEasing))
+            bumpOffsetX.animateTo(
+                0f,
+                animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessHigh)
+            )
+        }
+        launch {
+            bumpOffsetY.animateTo(dy, animationSpec = tween(durationMillis = 52, easing = FastOutSlowInEasing))
+            bumpOffsetY.animateTo(
+                0f,
+                animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessHigh)
+            )
+        }
+    }
 
     // Shared infinite shimmer phase for prismatic >= 2048 tiles & swap ring
     val shimmerPhase = if (!reducedMotion) {
@@ -171,8 +205,8 @@ fun PrismaGameBoard(
         modifier = modifier
             .aspectRatio(1f)
             .graphicsLayer {
-                translationX = vfxEngine.shakeOffsetX + animNudgeX
-                translationY = vfxEngine.shakeOffsetY + animNudgeY
+                translationX = vfxEngine.shakeOffsetX + animNudgeX + bumpOffsetX.value
+                translationY = vfxEngine.shakeOffsetY + animNudgeY + bumpOffsetY.value
             }
     ) {
         val boardShape = RoundedCornerShape(boardCorner)
@@ -268,6 +302,7 @@ fun PrismaGameBoard(
 
             // 1. Carved sculptural board interior & recessed tactile empty cell sockets
             Canvas(modifier = Modifier.fillMaxSize()) {
+                if (size.width <= 0f || size.height <= 0f) return@Canvas
                 val boardCr = CornerRadius(boardCorner.toPx(), boardCorner.toPx())
                 // Subtle top-to-bottom sculptural depth wash on board tray
                 drawRoundRect(
@@ -393,26 +428,67 @@ private fun AnimatedBoardTile(
             }
         )
     }
+    val stretchX = remember { Animatable(1f) }
+    val stretchY = remember { Animatable(1f) }
     val flashAnim = remember {
         Animatable(if (!reducedMotion && tile.mergedFromIds != null) 0.72f else 0f)
     }
 
-    // Smooth slide interpolation from (prevRow, prevCol) -> (row, col)
+    // Smooth slide interpolation + directional squash-and-stretch impulse from (prevRow, prevCol) -> (row, col)
     LaunchedEffect(tile.row, tile.col, reducedMotion) {
         if (reducedMotion) {
             rowAnim.snapTo(tile.row.toFloat())
             colAnim.snapTo(tile.col.toFloat())
+            stretchX.snapTo(1f)
+            stretchY.snapTo(1f)
         } else {
+            val dRow = abs(tile.row - tile.prevRow)
+            val dCol = abs(tile.col - tile.prevCol)
             val slideSpec = tween<Float>(durationMillis = 115, easing = FastOutSlowInEasing)
             launch { rowAnim.animateTo(tile.row.toFloat(), animationSpec = slideSpec) }
             launch { colAnim.animateTo(tile.col.toFloat(), animationSpec = slideSpec) }
+
+            if (dCol > 0 || dRow > 0) {
+                val horizontal = dCol >= dRow
+                val impulse = if (maxOf(dRow, dCol) >= 2) 0.115f else 0.085f
+                launch {
+                    stretchX.animateTo(
+                        if (horizontal) 1f + impulse else 1f - impulse * 0.72f,
+                        animationSpec = tween(durationMillis = 56, easing = FastOutSlowInEasing)
+                    )
+                    stretchX.animateTo(
+                        if (horizontal) 1f - impulse * 0.52f else 1f + impulse * 0.55f,
+                        animationSpec = tween(durationMillis = 52, easing = FastOutSlowInEasing)
+                    )
+                    stretchX.animateTo(
+                        1f,
+                        animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMedium)
+                    )
+                }
+                launch {
+                    stretchY.animateTo(
+                        if (horizontal) 1f - impulse * 0.72f else 1f + impulse,
+                        animationSpec = tween(durationMillis = 56, easing = FastOutSlowInEasing)
+                    )
+                    stretchY.animateTo(
+                        if (horizontal) 1f + impulse * 0.55f else 1f - impulse * 0.52f,
+                        animationSpec = tween(durationMillis = 52, easing = FastOutSlowInEasing)
+                    )
+                    stretchY.animateTo(
+                        1f,
+                        animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMedium)
+                    )
+                }
+            }
         }
     }
 
-    // Spawn & Merge elastic spring pop + merge specular flash
+    // Spawn & Merge elastic spring pop + juicy squash-bloom + merge specular flash
     LaunchedEffect(tile.id, tile.mergedFromIds, tile.isNew, reducedMotion) {
         if (reducedMotion) {
             scaleAnim.snapTo(1f)
+            stretchX.snapTo(1f)
+            stretchY.snapTo(1f)
             flashAnim.snapTo(0f)
             return@LaunchedEffect
         }
@@ -427,6 +503,18 @@ private fun AnimatedBoardTile(
                         1f,
                         animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium)
                     )
+                }
+                launch {
+                    kotlinx.coroutines.delay(40L)
+                    stretchX.animateTo(1.11f, animationSpec = tween(70, easing = FastOutSlowInEasing))
+                    stretchX.animateTo(0.95f, animationSpec = tween(65, easing = FastOutSlowInEasing))
+                    stretchX.animateTo(1f, animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMedium))
+                }
+                launch {
+                    kotlinx.coroutines.delay(40L)
+                    stretchY.animateTo(0.91f, animationSpec = tween(70, easing = FastOutSlowInEasing))
+                    stretchY.animateTo(1.07f, animationSpec = tween(65, easing = FastOutSlowInEasing))
+                    stretchY.animateTo(1f, animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMedium))
                 }
                 launch {
                     kotlinx.coroutines.delay(40L)
@@ -469,8 +557,8 @@ private fun AnimatedBoardTile(
             .size(cellSizeDp)
             .graphicsLayer {
                 val s = scaleAnim.value * if (isSelectedForSwap) 1.06f else 1f
-                scaleX = s
-                scaleY = s
+                scaleX = s * stretchX.value
+                scaleY = s * stretchY.value
             }
             .then(
                 if (swapModeActive && !tile.isFrozen) {
@@ -536,7 +624,7 @@ private fun TileSurfaceContent(
             .clip(tileShape),
         contentAlignment = Alignment.Center
     ) {
-        // Sculpted 3D glazed ceramic / cut gemstone tile model with progressive tier craftsmanship
+        // Sculpted 3D glazed ceramic / cut gemstone tile model with heirloom artisan tier emblems
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
@@ -569,146 +657,16 @@ private fun TileSurfaceContent(
                 cornerRadius = faceCr
             )
 
-            // 3. Evolving visual personality as tile tiers ascend!
+            // 3. Collectible heirloom ceramic/gemstone artisan tier emblems (2 -> 2048+)
             if (!palette.highContrastWatermarks) {
-                when {
-                    // 2 & 4: Quiet artisan ceramic micro-pip(s)
-                    value <= 4 -> {
-                        val pipR = (w * 0.036f).coerceAtLeast(1.8f)
-                        val inset = w * 0.15f
-                        drawCircle(
-                            color = style.textColor.copy(alpha = 0.16f),
-                            radius = pipR,
-                            center = Offset(inset, inset)
-                        )
-                        if (value == 4) {
-                            drawCircle(
-                                color = style.textColor.copy(alpha = 0.16f),
-                                radius = pipR,
-                                center = Offset(w - inset, faceH - inset)
-                            )
-                        }
-                    }
-
-                    // 8 & 16: Glossy diagonal prism light-slice sheen
-                    value <= 16 -> {
-                        val slice = Path().apply {
-                            moveTo(w * 0.10f, 0f)
-                            lineTo(w * 0.56f, 0f)
-                            lineTo(0f, faceH * 0.58f)
-                            lineTo(0f, faceH * 0.14f)
-                            close()
-                        }
-                        drawPath(slice, Color.White.copy(alpha = if (palette.isDark) 0.12f else 0.18f))
-                    }
-
-                    // 32 & 64: Deep jewel lacquer with upper-right & lower-left prism facet glints
-                    value <= 64 -> {
-                        val facet = Path().apply {
-                            moveTo(w * 0.68f, faceH * 0.10f)
-                            lineTo(w * 0.89f, faceH * 0.10f)
-                            lineTo(w * 0.89f, faceH * 0.32f)
-                            close()
-                        }
-                        drawPath(facet, Color.White.copy(alpha = 0.18f))
-                        val cornerDiamond = Path().apply {
-                            val cx = w * 0.17f
-                            val cy = faceH * 0.81f
-                            val r = w * 0.065f
-                            moveTo(cx, cy - r)
-                            lineTo(cx + r, cy)
-                            lineTo(cx, cy + r)
-                            lineTo(cx - r, cy)
-                            close()
-                        }
-                        drawPath(cornerDiamond, Color.White.copy(alpha = 0.16f))
-                    }
-
-                    // 128 & 256: Solar Crown — warm inner radial core + sculpted corner brackets
-                    value <= 256 -> {
-                        val coreR = w * 0.58f
-                        if (coreR > 0.5f) {
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(Color.White.copy(alpha = 0.24f), Color.Transparent),
-                                    center = Offset(w * 0.5f, faceH * 0.42f),
-                                    radius = coreR
-                                ),
-                                radius = coreR,
-                                center = Offset(w * 0.5f, faceH * 0.42f)
-                            )
-                        }
-                        val b = w * 0.13f
-                        val l = w * 0.16f
-                        val sw = (w * 0.025f).coerceAtLeast(1.5f)
-                        val bracketColor = Color.White.copy(alpha = 0.30f)
-                        // Top-left & bottom-right fine gold brackets
-                        drawLine(bracketColor, Offset(b, b + l), Offset(b, b), strokeWidth = sw, cap = StrokeCap.Round)
-                        drawLine(bracketColor, Offset(b, b), Offset(b + l, b), strokeWidth = sw, cap = StrokeCap.Round)
-                        drawLine(bracketColor, Offset(w - b - l, faceH - b), Offset(w - b, faceH - b), strokeWidth = sw, cap = StrokeCap.Round)
-                        drawLine(bracketColor, Offset(w - b, faceH - b - l), Offset(w - b, faceH - b), strokeWidth = sw, cap = StrokeCap.Round)
-                    }
-
-                    // 512 & 1024: Cut Gemstone — octagonal prism table behind numeral + inner brilliance
-                    value <= 1024 -> {
-                        val coreR = w * 0.62f
-                        if (coreR > 0.5f) {
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(Color.White.copy(alpha = 0.26f), Color.Transparent),
-                                    center = Offset(w * 0.5f, faceH * 0.45f),
-                                    radius = coreR
-                                ),
-                                radius = coreR,
-                                center = Offset(w * 0.5f, faceH * 0.45f)
-                            )
-                        }
-                        val oct = Path().apply {
-                            val r = w * 0.41f
-                            val cx = w * 0.5f
-                            val cy = faceH * 0.5f
-                            for (i in 0 until 8) {
-                                val a = i * (PI / 4.0) + PI / 8.0
-                                val px = cx + r * cos(a).toFloat()
-                                val py = cy + r * sin(a).toFloat()
-                                if (i == 0) moveTo(px, py) else lineTo(px, py)
-                            }
-                            close()
-                        }
-                        drawPath(oct, Color.White.copy(alpha = 0.22f), style = Stroke(width = (w * 0.022f).coerceAtLeast(1.4f)))
-                    }
-
-                    // 2048+: Living Iridescent Prism Crystal with twinkling corner star glints
-                    else -> {
-                        val coreR = w * 0.68f
-                        if (coreR > 0.5f) {
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(Color.White.copy(alpha = 0.34f), Color.Transparent),
-                                    center = Offset(w * 0.5f, faceH * 0.42f),
-                                    radius = coreR
-                                ),
-                                radius = coreR,
-                                center = Offset(w * 0.5f, faceH * 0.42f)
-                            )
-                        }
-                        val twinkleA = 0.55f + 0.45f * sin(shimmerPhase * 2f * PI.toFloat())
-                        val twinkleB = 0.55f + 0.45f * cos(shimmerPhase * 2f * PI.toFloat())
-                        fun drawStarGlint(cx: Float, cy: Float, r: Float, alpha: Float) {
-                            val p = Path().apply {
-                                moveTo(cx, cy - r)
-                                quadraticTo(cx, cy, cx + r, cy)
-                                quadraticTo(cx, cy, cx, cy + r)
-                                quadraticTo(cx, cy, cx - r, cy)
-                                quadraticTo(cx, cy, cx, cy - r)
-                                close()
-                            }
-                            drawPath(p, Color.White.copy(alpha = alpha))
-                        }
-                        drawStarGlint(w * 0.80f, faceH * 0.20f, w * 0.095f, twinkleA * 0.90f)
-                        drawStarGlint(w * 0.20f, faceH * 0.80f, w * 0.075f, twinkleB * 0.78f)
-                    }
-                }
+                drawArtisanTierEmblem(
+                    value = value,
+                    w = w,
+                    faceH = faceH,
+                    textColor = style.textColor,
+                    isDark = palette.isDark,
+                    shimmerPhase = shimmerPhase
+                )
             }
 
             // 4. Iridescent animated prismatic sweep on 2048+ tiles
@@ -852,7 +810,7 @@ private fun TileSurfaceContent(
             }
         }
 
-        // Dynamic auto-scaling crisp tabular numeral lifted slightly onto the 3D upper face
+        // Dynamic auto-scaling crisp tabular numeral in boutique Fredoka display typeface
         val label = value.toString()
         val fontSizeSp = computeTileFontSizeSp(cellSizeDp.value, label.length)
         val numeralShadow = if (value >= 8) {
@@ -868,11 +826,12 @@ private fun TileSurfaceContent(
             text = label,
             modifier = Modifier.padding(bottom = 2.dp),
             style = TextStyle(
+                fontFamily = PrismaThemes.displayFontFamily,
                 color = style.textColor,
                 fontSize = fontSizeSp.sp,
                 fontWeight = FontWeight.Black,
                 fontFeatureSettings = "tnum",
-                letterSpacing = if (label.length >= 4) (-0.6).sp else (-0.2).sp,
+                letterSpacing = if (label.length >= 4) (-0.5).sp else (-0.1).sp,
                 textAlign = TextAlign.Center,
                 shadow = numeralShadow
             ),
@@ -889,6 +848,339 @@ private fun TileSurfaceContent(
                     .padding(5.dp)
                     .size((cellSizeDp.value * 0.22f).coerceIn(12f, 18f).dp)
             )
+        }
+    }
+}
+
+/**
+ * Distinct subtle artisan tier emblems behind each tile numeral (2 -> 2048+),
+ * giving every value tier an heirloom ceramic / cut-gemstone identity while keeping
+ * numerals 100% crisp and effortlessly legible.
+ */
+private fun DrawScope.drawArtisanTierEmblem(
+    value: Int,
+    w: Float,
+    faceH: Float,
+    textColor: Color,
+    isDark: Boolean,
+    shimmerPhase: Float
+) {
+    val cx = w * 0.5f
+    val cy = faceH * 0.5f
+    val sw = (w * 0.022f).coerceAtLeast(1.3f)
+
+    fun drawStarGlint(sx: Float, sy: Float, r: Float, color: Color) {
+        val p = Path().apply {
+            moveTo(sx, sy - r)
+            quadraticTo(sx, sy, sx + r, sy)
+            quadraticTo(sx, sy, sx, sy + r)
+            quadraticTo(sx, sy, sx - r, sy)
+            quadraticTo(sx, sy, sx, sy - r)
+            close()
+        }
+        drawPath(p, color)
+    }
+
+    when {
+        // 2: Dewdrop ceramic pip
+        value <= 2 -> {
+            val dx = w * 0.165f
+            val dy = faceH * 0.175f
+            val dr = (w * 0.044f).coerceAtLeast(2.0f)
+            val dewdrop = Path().apply {
+                moveTo(dx, dy - dr * 1.25f)
+                cubicTo(dx + dr * 0.95f, dy + dr * 0.15f, dx + dr * 0.9f, dy + dr * 0.95f, dx, dy + dr * 0.95f)
+                cubicTo(dx - dr * 0.9f, dy + dr * 0.95f, dx - dr * 0.95f, dy + dr * 0.15f, dx, dy - dr * 1.25f)
+                close()
+            }
+            drawPath(dewdrop, textColor.copy(alpha = 0.14f))
+        }
+
+        // 4: Twin symmetrical porcelain petals
+        value <= 4 -> {
+            val pr = (w * 0.075f).coerceAtLeast(3.0f)
+            val petalColor = textColor.copy(alpha = 0.14f)
+            // Upper-left botanical petal
+            val p1 = Path().apply {
+                moveTo(w * 0.11f, faceH * 0.11f)
+                quadraticTo(w * 0.11f + pr * 1.15f, faceH * 0.11f + pr * 0.15f, w * 0.11f + pr, faceH * 0.11f + pr)
+                quadraticTo(w * 0.11f + pr * 0.15f, faceH * 0.11f + pr * 1.15f, w * 0.11f, faceH * 0.11f)
+                close()
+            }
+            // Lower-right mirrored petal
+            val p2 = Path().apply {
+                moveTo(w * 0.89f, faceH * 0.89f)
+                quadraticTo(w * 0.89f - pr * 1.15f, faceH * 0.89f - pr * 0.15f, w * 0.89f - pr, faceH * 0.89f - pr)
+                quadraticTo(w * 0.89f - pr * 0.15f, faceH * 0.89f - pr * 1.15f, w * 0.89f, faceH * 0.89f)
+                close()
+            }
+            drawPath(p1, petalColor)
+            drawPath(p2, petalColor)
+        }
+
+        // 8: Crescent slice + soft diagonal glaze beam
+        value <= 8 -> {
+            val slice = Path().apply {
+                moveTo(w * 0.08f, 0f)
+                lineTo(w * 0.48f, 0f)
+                lineTo(0f, faceH * 0.50f)
+                lineTo(0f, faceH * 0.12f)
+                close()
+            }
+            drawPath(slice, Color.White.copy(alpha = if (isDark) 0.11f else 0.16f))
+            // Graceful crescent arc hugging bottom-right
+            val cresR = w * 0.14f
+            val cresCx = w * 0.78f
+            val cresCy = faceH * 0.78f
+            val crescent = Path().apply {
+                moveTo(cresCx + cresR * 0.15f, cresCy - cresR * 0.85f)
+                cubicTo(cresCx + cresR * 0.95f, cresCy - cresR * 0.2f, cresCx + cresR * 0.75f, cresCy + cresR * 0.85f, cresCx - cresR * 0.45f, cresCy + cresR * 0.82f)
+                cubicTo(cresCx + cresR * 0.25f, cresCy + cresR * 0.55f, cresCx + cresR * 0.42f, cresCy - cresR * 0.25f, cresCx + cresR * 0.15f, cresCy - cresR * 0.85f)
+                close()
+            }
+            drawPath(crescent, Color.White.copy(alpha = 0.20f))
+        }
+
+        // 16: Flare compass rose behind numeral
+        value <= 16 -> {
+            val rOuter = w * 0.40f
+            val rInner = w * 0.11f
+            val compass = Path().apply {
+                moveTo(cx, cy - rOuter)
+                lineTo(cx + rInner, cy - rInner)
+                lineTo(cx + rOuter, cy)
+                lineTo(cx + rInner, cy + rInner)
+                lineTo(cx, cy + rOuter)
+                lineTo(cx - rInner, cy + rInner)
+                lineTo(cx - rOuter, cy)
+                lineTo(cx - rInner, cy - rInner)
+                close()
+            }
+            drawPath(compass, Color.White.copy(alpha = 0.14f))
+            drawCircle(Color.White.copy(alpha = 0.16f), radius = w * 0.26f, center = Offset(cx, cy), style = Stroke(width = sw * 0.8f))
+        }
+
+        // 32: Cut ruby gemstone bevel facets + corner diamond
+        value <= 32 -> {
+            val facetColor = Color.White.copy(alpha = 0.17f)
+            val topRightFacet = Path().apply {
+                moveTo(w * 0.64f, faceH * 0.08f)
+                lineTo(w * 0.91f, faceH * 0.08f)
+                lineTo(w * 0.91f, faceH * 0.35f)
+                close()
+            }
+            val botLeftFacet = Path().apply {
+                moveTo(w * 0.09f, faceH * 0.66f)
+                lineTo(w * 0.09f, faceH * 0.92f)
+                lineTo(w * 0.36f, faceH * 0.92f)
+                close()
+            }
+            drawPath(topRightFacet, facetColor)
+            drawPath(botLeftFacet, facetColor.copy(alpha = 0.14f))
+            // Subtle cut-gem diamond frame
+            val diamond = Path().apply {
+                moveTo(cx, faceH * 0.10f)
+                lineTo(w * 0.90f, cy)
+                lineTo(cx, faceH * 0.90f)
+                lineTo(w * 0.10f, cy)
+                close()
+            }
+            drawPath(diamond, Color.White.copy(alpha = 0.16f), style = Stroke(width = sw * 0.9f))
+        }
+
+        // 64: Stylized lotus flame trefoil emblem
+        value <= 64 -> {
+            val flameColor = Color.White.copy(alpha = 0.16f)
+            // Central lotus flame petal
+            val centerFlame = Path().apply {
+                moveTo(cx, faceH * 0.12f)
+                cubicTo(cx + w * 0.20f, faceH * 0.38f, cx + w * 0.18f, faceH * 0.72f, cx, faceH * 0.86f)
+                cubicTo(cx - w * 0.18f, faceH * 0.72f, cx - w * 0.20f, faceH * 0.38f, cx, faceH * 0.12f)
+                close()
+            }
+            drawPath(centerFlame, flameColor)
+            // Left & right cradling lotus petals
+            val leftPetal = Path().apply {
+                moveTo(cx - w * 0.04f, faceH * 0.82f)
+                cubicTo(cx - w * 0.36f, faceH * 0.72f, cx - w * 0.38f, faceH * 0.38f, cx - w * 0.22f, faceH * 0.28f)
+                cubicTo(cx - w * 0.16f, faceH * 0.50f, cx - w * 0.12f, faceH * 0.68f, cx - w * 0.04f, faceH * 0.82f)
+                close()
+            }
+            val rightPetal = Path().apply {
+                moveTo(cx + w * 0.04f, faceH * 0.82f)
+                cubicTo(cx + w * 0.36f, faceH * 0.72f, cx + w * 0.38f, faceH * 0.38f, cx + w * 0.22f, faceH * 0.28f)
+                cubicTo(cx + w * 0.16f, faceH * 0.50f, cx + w * 0.12f, faceH * 0.68f, cx + w * 0.04f, faceH * 0.82f)
+                close()
+            }
+            drawPath(leftPetal, flameColor.copy(alpha = 0.13f))
+            drawPath(rightPetal, flameColor.copy(alpha = 0.13f))
+        }
+
+        // 128: Golden sun-rays radiating softly from solar core
+        value <= 128 -> {
+            val coreR = w * 0.56f
+            if (coreR > 0.5f) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.24f), Color.Transparent),
+                        center = Offset(cx, faceH * 0.44f),
+                        radius = coreR
+                    ),
+                    radius = coreR,
+                    center = Offset(cx, faceH * 0.44f)
+                )
+            }
+            val rIn = w * 0.29f
+            val rOut = w * 0.43f
+            val rayColor = Color.White.copy(alpha = 0.24f)
+            for (i in 0 until 12) {
+                val a = i * (PI / 6.0)
+                val len = if (i % 2 == 0) rOut else (rIn + (rOut - rIn) * 0.62f)
+                drawLine(
+                    color = rayColor,
+                    start = Offset(cx + cos(a).toFloat() * rIn, cy + sin(a).toFloat() * rIn),
+                    end = Offset(cx + cos(a).toFloat() * len, cy + sin(a).toFloat() * len),
+                    strokeWidth = sw,
+                    cap = StrokeCap.Round
+                )
+            }
+        }
+
+        // 256: Twin orbital eclipse rings + luminous moon pip
+        value <= 256 -> {
+            val coreR = w * 0.58f
+            if (coreR > 0.5f) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.25f), Color.Transparent),
+                        center = Offset(cx, faceH * 0.42f),
+                        radius = coreR
+                    ),
+                    radius = coreR,
+                    center = Offset(cx, faceH * 0.42f)
+                )
+            }
+            drawCircle(
+                color = Color.White.copy(alpha = 0.24f),
+                radius = w * 0.39f,
+                center = Offset(cx, cy),
+                style = Stroke(width = sw)
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = 0.16f),
+                radius = w * 0.32f,
+                center = Offset(cx + w * 0.045f, cy - faceH * 0.035f),
+                style = Stroke(width = sw * 0.85f)
+            )
+            // Orbital moon jewel resting on the upper-right eclipse ring
+            drawCircle(
+                color = Color.White.copy(alpha = 0.42f),
+                radius = (w * 0.045f).coerceAtLeast(2.2f),
+                center = Offset(cx + w * 0.275f, cy - faceH * 0.275f)
+            )
+        }
+
+        // 512: Precision cut-gemstone star octagon
+        value <= 512 -> {
+            val coreR = w * 0.62f
+            if (coreR > 0.5f) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.26f), Color.Transparent),
+                        center = Offset(cx, faceH * 0.44f),
+                        radius = coreR
+                    ),
+                    radius = coreR,
+                    center = Offset(cx, faceH * 0.44f)
+                )
+            }
+            val rOuter = w * 0.43f
+            val rMid = w * 0.32f
+            val starOct = Path().apply {
+                for (i in 0 until 16) {
+                    val a = i * (PI / 8.0)
+                    val r = if (i % 2 == 0) rOuter else rMid
+                    val px = cx + r * cos(a).toFloat()
+                    val py = cy + r * sin(a).toFloat()
+                    if (i == 0) moveTo(px, py) else lineTo(px, py)
+                }
+                close()
+            }
+            drawPath(starOct, Color.White.copy(alpha = 0.22f), style = Stroke(width = sw))
+        }
+
+        // 1024: Celestial double halo punctuated by 4 cardinal diamond stars
+        value <= 1024 -> {
+            val coreR = w * 0.64f
+            if (coreR > 0.5f) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.28f), Color.Transparent),
+                        center = Offset(cx, faceH * 0.45f),
+                        radius = coreR
+                    ),
+                    radius = coreR,
+                    center = Offset(cx, faceH * 0.45f)
+                )
+            }
+            val haloR = w * 0.40f
+            drawCircle(Color.White.copy(alpha = 0.26f), radius = haloR, center = Offset(cx, cy), style = Stroke(width = sw))
+            drawCircle(Color.White.copy(alpha = 0.14f), radius = haloR * 0.80f, center = Offset(cx, cy), style = Stroke(width = sw * 0.7f))
+            // Four cardinal celestial star points at N, E, S, W
+            val ptR = w * 0.068f
+            val cardinalColor = Color.White.copy(alpha = 0.42f)
+            drawStarGlint(cx, cy - haloR, ptR, cardinalColor)
+            drawStarGlint(cx + haloR, cy, ptR, cardinalColor)
+            drawStarGlint(cx, cy + haloR, ptR, cardinalColor)
+            drawStarGlint(cx - haloR, cy, ptR, cardinalColor)
+        }
+
+        // 2048+: Crowned living iridescent prism with sculpted royal crown crest & twinkling star glints
+        else -> {
+            val coreR = w * 0.68f
+            if (coreR > 0.5f) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.34f), Color.Transparent),
+                        center = Offset(cx, faceH * 0.42f),
+                        radius = coreR
+                    ),
+                    radius = coreR,
+                    center = Offset(cx, faceH * 0.42f)
+                )
+            }
+            // Sculpted royal prism crown crest along upper margin
+            val crownW = w * 0.38f
+            val crownTop = faceH * 0.10f
+            val crownBase = faceH * 0.24f
+            val crown = Path().apply {
+                moveTo(cx - crownW * 0.44f, crownBase)
+                lineTo(cx - crownW * 0.52f, crownTop + (crownBase - crownTop) * 0.24f)
+                lineTo(cx - crownW * 0.18f, crownBase - (crownBase - crownTop) * 0.36f)
+                lineTo(cx, crownTop)
+                lineTo(cx + crownW * 0.18f, crownBase - (crownBase - crownTop) * 0.36f)
+                lineTo(cx + crownW * 0.52f, crownTop + (crownBase - crownTop) * 0.24f)
+                lineTo(cx + crownW * 0.44f, crownBase)
+                close()
+            }
+            drawPath(crown, Color.White.copy(alpha = 0.34f))
+            // Crisp hexagonal prism aura framing the center
+            val hexR = w * 0.41f
+            val hex = Path().apply {
+                for (i in 0 until 6) {
+                    val a = i * (PI / 3.0) - PI / 6.0
+                    val px = cx + hexR * cos(a).toFloat()
+                    val py = cy + hexR * sin(a).toFloat()
+                    if (i == 0) moveTo(px, py) else lineTo(px, py)
+                }
+                close()
+            }
+            drawPath(hex, Color.White.copy(alpha = 0.24f), style = Stroke(width = sw))
+            // Dual twinkling star glints
+            val twinkleA = 0.55f + 0.45f * sin(shimmerPhase * 2f * PI.toFloat())
+            val twinkleB = 0.55f + 0.45f * cos(shimmerPhase * 2f * PI.toFloat())
+            drawStarGlint(w * 0.81f, faceH * 0.20f, w * 0.095f, Color.White.copy(alpha = twinkleA * 0.90f))
+            drawStarGlint(w * 0.19f, faceH * 0.80f, w * 0.075f, Color.White.copy(alpha = twinkleB * 0.78f))
         }
     }
 }
@@ -1071,6 +1363,16 @@ fun MiniTilePreview(
                 size = Size(w, faceH),
                 cornerRadius = faceCr
             )
+            if (!palette.highContrastWatermarks && value >= 128) {
+                drawArtisanTierEmblem(
+                    value = value,
+                    w = w,
+                    faceH = faceH,
+                    textColor = style.textColor,
+                    isDark = palette.isDark,
+                    shimmerPhase = 0.25f
+                )
+            }
             drawRoundRect(
                 brush = Brush.verticalGradient(
                     listOf(Color.White.copy(alpha = 0.34f), Color.Transparent),
@@ -1097,6 +1399,7 @@ fun MiniTilePreview(
             text = label,
             modifier = Modifier.padding(bottom = 1.5.dp),
             style = TextStyle(
+                fontFamily = PrismaThemes.displayFontFamily,
                 color = style.textColor,
                 fontSize = computeTileFontSizeSp(size.value, label.length).sp,
                 fontWeight = FontWeight.Black,

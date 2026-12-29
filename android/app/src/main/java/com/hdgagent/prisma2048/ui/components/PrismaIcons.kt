@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.hdgagent.prisma2048.model.AchievementId
 import com.hdgagent.prisma2048.model.GameMode
 import kotlin.math.PI
 import kotlin.math.cos
@@ -917,3 +918,553 @@ fun GameModeIcon(
         GameMode.MEGA_5X5 -> IconGridSize(gridCount = 4, tint = tint, modifier = mod)
     }
 }
+
+/**
+ * Duotone ceramic speaker cone with radiating acoustic wave arcs for Audio settings.
+ */
+@Composable
+fun IconSound(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val sw = w * 0.095f
+
+        val cone = Path().apply {
+            moveTo(w * 0.14f, h * 0.39f)
+            lineTo(w * 0.32f, h * 0.39f)
+            lineTo(w * 0.54f, h * 0.20f)
+            lineTo(w * 0.54f, h * 0.80f)
+            lineTo(w * 0.32f, h * 0.61f)
+            lineTo(w * 0.14f, h * 0.61f)
+            close()
+        }
+        drawPath(cone, tint)
+        // Upper warm specular gleam on speaker cabinet
+        drawRoundRect(
+            color = Color.White.copy(alpha = 0.38f),
+            topLeft = Offset(w * 0.17f, h * 0.42f),
+            size = Size(w * 0.13f, h * 0.08f),
+            cornerRadius = CornerRadius(w * 0.04f)
+        )
+
+        // Inner & outer acoustic arcs
+        drawArc(
+            color = tint.copy(alpha = 0.88f),
+            startAngle = -42f,
+            sweepAngle = 84f,
+            useCenter = false,
+            topLeft = Offset(w * 0.44f, h * 0.29f),
+            size = Size(w * 0.30f, h * 0.42f),
+            style = Stroke(width = sw, cap = StrokeCap.Round)
+        )
+        drawArc(
+            color = tint.copy(alpha = 0.52f),
+            startAngle = -48f,
+            sweepAngle = 96f,
+            useCenter = false,
+            topLeft = Offset(w * 0.48f, h * 0.16f),
+            size = Size(w * 0.42f, h * 0.68f),
+            style = Stroke(width = sw * 0.9f, cap = StrokeCap.Round)
+        )
+    }
+}
+
+/**
+ * Tactile sculpted haptic pulse icon: rounded ceramic tile with kinetic vibration waves.
+ */
+@Composable
+fun IconHaptics(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val sw = w * 0.09f
+
+        // Center tactile ceramic block
+        drawRoundRect(
+            color = tint.copy(alpha = 0.22f),
+            topLeft = Offset(w * 0.31f, h * 0.18f),
+            size = Size(w * 0.38f, h * 0.64f),
+            cornerRadius = CornerRadius(w * 0.12f)
+        )
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.31f, h * 0.18f),
+            size = Size(w * 0.38f, h * 0.64f),
+            cornerRadius = CornerRadius(w * 0.12f),
+            style = Stroke(width = sw)
+        )
+        // Tactile inner prism dot
+        drawCircle(tint, radius = w * 0.075f, center = Offset(w * 0.50f, h * 0.50f))
+
+        // Left & right kinetic pulse brackets
+        val leftWave = Path().apply {
+            moveTo(w * 0.21f, h * 0.30f)
+            quadraticTo(w * 0.10f, h * 0.50f, w * 0.21f, h * 0.70f)
+        }
+        val leftOuter = Path().apply {
+            moveTo(w * 0.12f, h * 0.37f)
+            quadraticTo(w * 0.04f, h * 0.50f, w * 0.12f, h * 0.63f)
+        }
+        val rightWave = Path().apply {
+            moveTo(w * 0.79f, h * 0.30f)
+            quadraticTo(w * 0.90f, h * 0.50f, w * 0.79f, h * 0.70f)
+        }
+        val rightOuter = Path().apply {
+            moveTo(w * 0.88f, h * 0.37f)
+            quadraticTo(w * 0.96f, h * 0.50f, w * 0.88f, h * 0.63f)
+        }
+        drawPath(leftWave, tint, style = Stroke(sw, cap = StrokeCap.Round))
+        drawPath(leftOuter, tint.copy(alpha = 0.5f), style = Stroke(sw * 0.85f, cap = StrokeCap.Round))
+        drawPath(rightWave, tint, style = Stroke(sw, cap = StrokeCap.Round))
+        drawPath(rightOuter, tint.copy(alpha = 0.5f), style = Stroke(sw * 0.85f, cap = StrokeCap.Round))
+    }
+}
+
+/**
+ * Graceful botanical feather emblem representing calm / reduced motion mode.
+ */
+@Composable
+fun IconMotion(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val sw = w * 0.09f
+
+        // Graceful curved feather vane
+        val feather = Path().apply {
+            moveTo(w * 0.82f, h * 0.14f)
+            cubicTo(w * 0.44f, h * 0.14f, w * 0.22f, h * 0.38f, w * 0.24f, h * 0.72f)
+            cubicTo(w * 0.56f, h * 0.76f, w * 0.84f, h * 0.50f, w * 0.82f, h * 0.14f)
+            close()
+        }
+        drawPath(feather, tint.copy(alpha = 0.28f))
+        drawPath(feather, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+
+        // Sweeping quill rachis from tip to handle
+        val quill = Path().apply {
+            moveTo(w * 0.15f, h * 0.86f)
+            quadraticTo(w * 0.46f, h * 0.52f, w * 0.74f, h * 0.22f)
+        }
+        drawPath(quill, tint, style = Stroke(sw, cap = StrokeCap.Round))
+
+        // Gentle feather barb highlights
+        drawLine(
+            color = tint.copy(alpha = 0.65f),
+            start = Offset(w * 0.42f, h * 0.56f),
+            end = Offset(w * 0.62f, h * 0.52f),
+            strokeWidth = sw * 0.7f,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = tint.copy(alpha = 0.65f),
+            start = Offset(w * 0.53f, h * 0.44f),
+            end = Offset(w * 0.70f, h * 0.40f),
+            strokeWidth = sw * 0.7f,
+            cap = StrokeCap.Round
+        )
+    }
+}
+
+/**
+ * Clean sculpted meridian globe icon for bilingual language selector.
+ */
+@Composable
+fun IconGlobe(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val cx = w * 0.5f
+        val cy = h * 0.5f
+        val r = size.minDimension * 0.39f
+        val sw = size.minDimension * 0.085f
+
+        drawCircle(tint.copy(alpha = 0.16f), radius = r, center = Offset(cx, cy))
+        drawCircle(tint, radius = r, center = Offset(cx, cy), style = Stroke(sw))
+        drawOval(
+            color = tint,
+            topLeft = Offset(cx - r * 0.48f, cy - r),
+            size = Size(r * 0.96f, r * 2f),
+            style = Stroke(sw * 0.85f)
+        )
+        drawLine(tint, Offset(cx - r * 0.94f, cy - r * 0.32f), Offset(cx + r * 0.94f, cy - r * 0.32f), strokeWidth = sw * 0.8f)
+        drawLine(tint, Offset(cx - r * 0.94f, cy + r * 0.32f), Offset(cx + r * 0.94f, cy + r * 0.32f), strokeWidth = sw * 0.8f)
+    }
+}
+
+/**
+ * 18 unique sculpted vector emblems for every PRISMA 2048 achievement medal.
+ * Designed to gleam inside enameled medallions and remain crisp even in locked silhouettes.
+ */
+@Composable
+fun AchievementMedalIcon(
+    id: AchievementId,
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    when (id) {
+        AchievementId.FIRST_SPARK -> IconSparkles(tint = tint, modifier = modifier)
+        AchievementId.LEGEND_2048 -> IconCrown(tint = tint, modifier = modifier)
+        AchievementId.FEVER_FIRST -> IconFlame(tint = tint, modifier = modifier)
+        AchievementId.TACTICAL_SWAP -> IconSwap(tint = tint, modifier = modifier)
+        AchievementId.ZAP_CLEANER -> IconZap(tint = tint, filled = true, modifier = modifier)
+        AchievementId.DAILY_HERO -> IconCalendar(tint = tint, modifier = modifier)
+        AchievementId.REACH_128 -> MedalSunburst(tint = tint, modifier = modifier)
+        AchievementId.REACH_512 -> MedalSolarLotus(tint = tint, modifier = modifier)
+        AchievementId.REACH_1024 -> MedalCrescentOrb(tint = tint, modifier = modifier)
+        AchievementId.BEYOND_4096 -> MedalPrismInfinity(tint = tint, modifier = modifier)
+        AchievementId.TRANSCEND_8192 -> MedalSupernova(tint = tint, modifier = modifier)
+        AchievementId.COMBO_3 -> MedalTripletSteps(tint = tint, modifier = modifier)
+        AchievementId.COMBO_5 -> MedalTempoWave(tint = tint, modifier = modifier)
+        AchievementId.COMBO_8 -> MedalSymphony(tint = tint, modifier = modifier)
+        AchievementId.FEVER_MASTER -> MedalCrownedFlame(tint = tint, modifier = modifier)
+        AchievementId.TRIPLE_FUSION -> MedalTripleGems(tint = tint, modifier = modifier)
+        AchievementId.BLITZ_SCORER -> MedalWingedClock(tint = tint, modifier = modifier)
+        AchievementId.WORLD_EXPLORER -> MedalCompassRose(tint = tint, modifier = modifier)
+    }
+}
+
+@Composable
+private fun MedalSunburst(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val cx = w * 0.5f
+        val cy = h * 0.5f
+        val coreR = size.minDimension * 0.23f
+        val rayIn = size.minDimension * 0.31f
+        val rayOut = size.minDimension * 0.44f
+        val sw = size.minDimension * 0.095f
+
+        drawCircle(tint, radius = coreR, center = Offset(cx, cy))
+        drawCircle(Color.White.copy(alpha = 0.42f), radius = coreR * 0.46f, center = Offset(cx - coreR * 0.22f, cy - coreR * 0.22f))
+        for (i in 0 until 8) {
+            val a = i * (PI / 4.0)
+            val dx = cos(a).toFloat()
+            val dy = sin(a).toFloat()
+            val outer = if (i % 2 == 0) rayOut else rayOut * 0.90f
+            drawLine(
+                color = tint,
+                start = Offset(cx + rayIn * dx, cy + rayIn * dy),
+                end = Offset(cx + outer * dx, cy + outer * dy),
+                strokeWidth = sw,
+                cap = StrokeCap.Round
+            )
+        }
+    }
+}
+
+@Composable
+private fun MedalSolarLotus(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val cx = w * 0.5f
+
+        // Center tall petal
+        val centerPetal = Path().apply {
+            moveTo(cx, h * 0.12f)
+            cubicTo(w * 0.72f, h * 0.36f, w * 0.68f, h * 0.68f, cx, h * 0.84f)
+            cubicTo(w * 0.32f, h * 0.68f, w * 0.28f, h * 0.36f, cx, h * 0.12f)
+            close()
+        }
+        // Side petals
+        val leftPetal = Path().apply {
+            moveTo(w * 0.14f, h * 0.38f)
+            cubicTo(w * 0.36f, h * 0.42f, w * 0.46f, h * 0.66f, cx, h * 0.84f)
+            cubicTo(w * 0.24f, h * 0.82f, w * 0.12f, h * 0.60f, w * 0.14f, h * 0.38f)
+            close()
+        }
+        val rightPetal = Path().apply {
+            moveTo(w * 0.86f, h * 0.38f)
+            cubicTo(w * 0.64f, h * 0.42f, w * 0.54f, h * 0.66f, cx, h * 0.84f)
+            cubicTo(w * 0.76f, h * 0.82f, w * 0.88f, h * 0.60f, w * 0.86f, h * 0.38f)
+            close()
+        }
+        drawPath(leftPetal, tint.copy(alpha = 0.72f))
+        drawPath(rightPetal, tint.copy(alpha = 0.72f))
+        drawPath(centerPetal, tint)
+        drawFourPointStar(cx, h * 0.50f, w * 0.13f, Color.White.copy(alpha = 0.75f))
+    }
+}
+
+@Composable
+private fun MedalCrescentOrb(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val sw = size.minDimension * 0.09f
+
+        // Sculpted crescent moon
+        val crescent = Path().apply {
+            moveTo(w * 0.58f, h * 0.16f)
+            cubicTo(w * 0.22f, h * 0.18f, w * 0.14f, h * 0.56f, w * 0.34f, h * 0.76f)
+            cubicTo(w * 0.50f, h * 0.90f, w * 0.76f, h * 0.84f, w * 0.84f, h * 0.64f)
+            cubicTo(w * 0.62f, h * 0.72f, w * 0.40f, h * 0.56f, w * 0.46f, h * 0.32f)
+            cubicTo(w * 0.49f, h * 0.24f, w * 0.53f, h * 0.19f, w * 0.58f, h * 0.16f)
+            close()
+        }
+        drawPath(crescent, tint)
+        drawFourPointStar(w * 0.72f, h * 0.31f, w * 0.17f, tint)
+        drawCircle(tint.copy(alpha = 0.65f), radius = sw * 0.55f, center = Offset(w * 0.84f, h * 0.48f))
+    }
+}
+
+@Composable
+private fun MedalPrismInfinity(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val sw = size.minDimension * 0.105f
+
+        val loop = Path().apply {
+            moveTo(w * 0.50f, h * 0.50f)
+            cubicTo(w * 0.34f, h * 0.24f, w * 0.10f, h * 0.28f, w * 0.12f, h * 0.50f)
+            cubicTo(w * 0.10f, h * 0.72f, w * 0.34f, h * 0.76f, w * 0.50f, h * 0.50f)
+            cubicTo(w * 0.66f, h * 0.24f, w * 0.90f, h * 0.28f, w * 0.88f, h * 0.50f)
+            cubicTo(w * 0.90f, h * 0.72f, w * 0.66f, h * 0.76f, w * 0.50f, h * 0.50f)
+        }
+        drawPath(loop, tint, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawFourPointStar(w * 0.50f, h * 0.50f, w * 0.16f, tint)
+        drawCircle(Color.White.copy(alpha = 0.7f), radius = w * 0.055f, center = Offset(w * 0.50f, h * 0.50f))
+    }
+}
+
+@Composable
+private fun MedalSupernova(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val cx = w * 0.5f
+        val cy = h * 0.5f
+        val sw = size.minDimension * 0.07f
+
+        // Orbital rings
+        rotate(degrees = 28f, pivot = Offset(cx, cy)) {
+            drawOval(
+                color = tint.copy(alpha = 0.58f),
+                topLeft = Offset(w * 0.10f, h * 0.32f),
+                size = Size(w * 0.80f, h * 0.36f),
+                style = Stroke(sw)
+            )
+        }
+        rotate(degrees = -28f, pivot = Offset(cx, cy)) {
+            drawOval(
+                color = tint.copy(alpha = 0.58f),
+                topLeft = Offset(w * 0.10f, h * 0.32f),
+                size = Size(w * 0.80f, h * 0.36f),
+                style = Stroke(sw)
+            )
+        }
+        // Central 4-point supernova burst
+        drawFourPointStar(cx, cy, size.minDimension * 0.38f, tint)
+        drawCircle(Color.White.copy(alpha = 0.80f), radius = size.minDimension * 0.10f, center = Offset(cx, cy))
+    }
+}
+
+@Composable
+private fun MedalTripletSteps(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val barW = w * 0.19f
+        val cr = CornerRadius(barW * 0.45f)
+
+        drawRoundRect(tint.copy(alpha = 0.58f), Offset(w * 0.14f, h * 0.56f), Size(barW, h * 0.28f), cr)
+        drawRoundRect(tint.copy(alpha = 0.80f), Offset(w * 0.405f, h * 0.38f), Size(barW, h * 0.46f), cr)
+        drawRoundRect(tint, Offset(w * 0.67f, h * 0.18f), Size(barW, h * 0.66f), cr)
+        drawFourPointStar(w * 0.24f, h * 0.26f, w * 0.12f, tint)
+    }
+}
+
+@Composable
+private fun MedalTempoWave(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val sw = size.minDimension * 0.11f
+
+        val wave = Path().apply {
+            moveTo(w * 0.12f, h * 0.68f)
+            lineTo(w * 0.36f, h * 0.44f)
+            lineTo(w * 0.56f, h * 0.58f)
+            lineTo(w * 0.84f, h * 0.24f)
+        }
+        drawPath(wave, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        val tip = Path().apply {
+            moveTo(w * 0.88f, h * 0.18f)
+            lineTo(w * 0.67f, h * 0.22f)
+            lineTo(w * 0.84f, h * 0.39f)
+            close()
+        }
+        drawPath(tip, tint)
+        drawCircle(tint.copy(alpha = 0.72f), radius = w * 0.08f, center = Offset(w * 0.36f, h * 0.44f))
+        drawCircle(tint.copy(alpha = 0.72f), radius = w * 0.08f, center = Offset(w * 0.56f, h * 0.58f))
+    }
+}
+
+@Composable
+private fun MedalSymphony(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val sw = size.minDimension * 0.10f
+
+        // Twin beamed musical eighth notes + spark
+        val beam = Path().apply {
+            moveTo(w * 0.36f, h * 0.66f)
+            lineTo(w * 0.36f, h * 0.26f)
+            lineTo(w * 0.76f, h * 0.18f)
+            lineTo(w * 0.76f, h * 0.58f)
+        }
+        drawPath(beam, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawOval(tint, Offset(w * 0.18f, h * 0.59f), Size(w * 0.23f, h * 0.18f))
+        drawOval(tint, Offset(w * 0.58f, h * 0.51f), Size(w * 0.23f, h * 0.18f))
+        drawFourPointStar(w * 0.24f, h * 0.26f, w * 0.11f, tint.copy(alpha = 0.85f))
+    }
+}
+
+@Composable
+private fun MedalCrownedFlame(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+
+        // Mini royal crown perched above flame
+        val crown = Path().apply {
+            moveTo(w * 0.30f, h * 0.28f)
+            lineTo(w * 0.26f, h * 0.12f)
+            lineTo(w * 0.42f, h * 0.20f)
+            lineTo(w * 0.50f, h * 0.08f)
+            lineTo(w * 0.58f, h * 0.20f)
+            lineTo(w * 0.74f, h * 0.12f)
+            lineTo(w * 0.70f, h * 0.28f)
+            close()
+        }
+        drawPath(crown, tint)
+
+        // Blazing lower flame
+        val flame = Path().apply {
+            moveTo(w * 0.50f, h * 0.30f)
+            cubicTo(w * 0.78f, h * 0.48f, w * 0.84f, h * 0.72f, w * 0.70f, h * 0.86f)
+            cubicTo(w * 0.58f, h * 0.94f, w * 0.42f, h * 0.94f, w * 0.30f, h * 0.86f)
+            cubicTo(w * 0.16f, h * 0.72f, w * 0.24f, h * 0.48f, w * 0.50f, h * 0.30f)
+            close()
+        }
+        drawPath(flame, tint)
+        val core = Path().apply {
+            moveTo(w * 0.50f, h * 0.54f)
+            cubicTo(w * 0.62f, h * 0.64f, w * 0.62f, h * 0.80f, w * 0.50f, h * 0.84f)
+            cubicTo(w * 0.38f, h * 0.80f, w * 0.38f, h * 0.64f, w * 0.50f, h * 0.54f)
+            close()
+        }
+        drawPath(core, Color.White.copy(alpha = 0.55f))
+    }
+}
+
+@Composable
+private fun MedalTripleGems(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+
+        fun drawMiniDiamond(cx: Float, cy: Float, rx: Float, ry: Float, color: Color) {
+            val p = Path().apply {
+                moveTo(cx, cy - ry)
+                lineTo(cx + rx, cy)
+                lineTo(cx, cy + ry)
+                lineTo(cx - rx, cy)
+                close()
+            }
+            drawPath(p, color)
+        }
+
+        drawMiniDiamond(w * 0.30f, h * 0.64f, w * 0.19f, h * 0.22f, tint.copy(alpha = 0.72f))
+        drawMiniDiamond(w * 0.70f, h * 0.64f, w * 0.19f, h * 0.22f, tint.copy(alpha = 0.72f))
+        drawMiniDiamond(w * 0.50f, h * 0.34f, w * 0.22f, h * 0.25f, tint)
+        drawCircle(Color.White.copy(alpha = 0.62f), radius = w * 0.055f, center = Offset(w * 0.50f, h * 0.32f))
+    }
+}
+
+@Composable
+private fun MedalWingedClock(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val sw = size.minDimension * 0.095f
+        val center = Offset(w * 0.58f, h * 0.54f)
+        val r = size.minDimension * 0.30f
+
+        // Speed motion streaks on left
+        drawLine(tint.copy(alpha = 0.85f), Offset(w * 0.08f, h * 0.38f), Offset(w * 0.24f, h * 0.38f), strokeWidth = sw * 0.9f, cap = StrokeCap.Round)
+        drawLine(tint, Offset(w * 0.05f, h * 0.54f), Offset(w * 0.21f, h * 0.54f), strokeWidth = sw, cap = StrokeCap.Round)
+        drawLine(tint.copy(alpha = 0.65f), Offset(w * 0.12f, h * 0.70f), Offset(w * 0.25f, h * 0.70f), strokeWidth = sw * 0.85f, cap = StrokeCap.Round)
+
+        // Chronograph face
+        drawRoundRect(tint, Offset(w * 0.48f, h * 0.12f), Size(w * 0.20f, h * 0.09f), CornerRadius(h * 0.04f))
+        drawCircle(tint.copy(alpha = 0.20f), radius = r, center = center)
+        drawCircle(tint, radius = r, center = center, style = Stroke(sw))
+        drawLine(tint, center, Offset(center.x, center.y - r * 0.58f), strokeWidth = sw * 0.9f, cap = StrokeCap.Round)
+        drawLine(tint, center, Offset(center.x + r * 0.48f, center.y + r * 0.15f), strokeWidth = sw * 0.85f, cap = StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun MedalCompassRose(tint: Color, modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val cx = w * 0.5f
+        val cy = h * 0.5f
+        val r = size.minDimension * 0.40f
+        val sw = size.minDimension * 0.085f
+
+        drawCircle(tint.copy(alpha = 0.18f), radius = r, center = Offset(cx, cy))
+        drawCircle(tint, radius = r, center = Offset(cx, cy), style = Stroke(sw))
+
+        // Tilted compass needle
+        val north = Path().apply {
+            moveTo(cx + r * 0.54f, cy - r * 0.54f)
+            lineTo(cx + r * 0.18f, cy + r * 0.18f)
+            lineTo(cx - r * 0.18f, cy - r * 0.18f)
+            close()
+        }
+        val south = Path().apply {
+            moveTo(cx - r * 0.54f, cy + r * 0.54f)
+            lineTo(cx - r * 0.18f, cy - r * 0.18f)
+            lineTo(cx + r * 0.18f, cy + r * 0.18f)
+            close()
+        }
+        drawPath(north, tint)
+        drawPath(south, tint.copy(alpha = 0.48f))
+        drawCircle(Color.White.copy(alpha = 0.9f), radius = r * 0.14f, center = Offset(cx, cy))
+    }
+}
+

@@ -63,4 +63,30 @@ class PrismaWaveSynthTest {
             assertTrue("$name peak=$peak should stay within PCM16 headroom", peak <= Short.MAX_VALUE)
         }
     }
+
+    @Test
+    fun blockedBumpWaveformIsShortAudibleAndClipSafe() {
+        val pcm = PrismaWaveSynth.synthesizeBlockedBump()
+        assertTrue("Blocked bump should be ~45-70ms (size=${pcm.size})", pcm.size in 1800..3200)
+        val peak = peakAmplitude(pcm)
+        assertTrue("Blocked bump should be audible (peak=$peak)", peak > 1000)
+        assertTrue("Blocked bump must not clip (peak=$peak)", peak < Short.MAX_VALUE)
+        assertTrue("Blocked bump should start cleanly without pop", abs(pcm.first().toInt()) < 500)
+        assertTrue("Blocked bump should end cleanly without pop", abs(pcm.last().toInt()) < 500)
+    }
+
+    @Test
+    fun companionChirpWaveformIsTwoNoteAudibleAndClipSafe() {
+        val pcm = PrismaWaveSynth.synthesizeCompanionChirp()
+        assertTrue("Companion chirp should span ~160-360ms (size=${pcm.size})", pcm.size in 7000..16000)
+        val peak = peakAmplitude(pcm)
+        assertTrue("Companion chirp should be audible (peak=$peak)", peak > 1000)
+        assertTrue("Companion chirp must not clip (peak=$peak)", peak < Short.MAX_VALUE)
+
+        val splitIdx = pcm.size / 2
+        val firstNotePeak = peakAmplitude(pcm.copyOfRange(0, splitIdx))
+        val secondNotePeak = peakAmplitude(pcm.copyOfRange(splitIdx, pcm.size))
+        assertTrue("First chime note (E6) should be audible (peak=$firstNotePeak)", firstNotePeak > 1000)
+        assertTrue("Second chime note (A6) should be audible (peak=$secondNotePeak)", secondNotePeak > 500)
+    }
 }

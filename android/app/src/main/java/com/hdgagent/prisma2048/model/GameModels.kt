@@ -143,6 +143,7 @@ data class GameUiState(
     val dailyDateKey: String = "",
     val dailyCompleted: Boolean = false,
     val lastEffect: MoveEffect? = null,
+    val blockedMoveEvent: Pair<Long, Direction>? = null,
     val pendingAchievementBanner: AchievementId? = null,
     val settings: UserSettings = UserSettings(),
     val stats: PlayerStats = PlayerStats()

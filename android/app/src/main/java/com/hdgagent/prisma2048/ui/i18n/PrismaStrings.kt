@@ -112,6 +112,15 @@ data class PrismaStrings(
     val cdOpenStats: String,
     val cdOpenSettings: String,
     val cdNewGame: String,
+    val cdCompanionLumi: String,
+    // Boutique v2.0 visual labels
+    val forgedTilesHeader: String,
+    val medalUnlockedTag: String,
+    val medalLockedTag: String,
+    val guideMergeTag: String,
+    val guideComboTag: String,
+    val guidePowersTag: String,
+    val reducedMotionShortLabel: String,
     // Maps
     val modes: Map<GameMode, ModeCopy>,
     val themes: Map<ThemeId, ThemeCopy>,
@@ -212,6 +221,14 @@ val FrenchStrings = PrismaStrings(
     cdOpenStats = "Trophées et stats",
     cdOpenSettings = "Réglages et guide",
     cdNewGame = "Nouvelle partie",
+    cdCompanionLumi = "Lumi, compagnon Prisme",
+    forgedTilesHeader = "Collection",
+    medalUnlockedTag = "OBTENU",
+    medalLockedTag = "À DÉBLOQUER",
+    guideMergeTag = "Fusion",
+    guideComboTag = "Prisme",
+    guidePowersTag = "Pouvoirs",
+    reducedMotionShortLabel = "Calme",
     modes = mapOf(
         GameMode.PRISMA to ModeCopy(
             title = "Prisma",
@@ -230,7 +247,7 @@ val FrenchStrings = PrismaStrings(
         ),
         GameMode.BLITZ to ModeCopy(
             title = "Blitz 2 min",
-            badge = "CHRONO",
+            badge = "2m",
             description = "120 s + bonus par fusion."
         ),
         GameMode.FROST to ModeCopy(
@@ -388,6 +405,14 @@ val EnglishStrings = PrismaStrings(
     cdOpenStats = "Trophies & stats",
     cdOpenSettings = "Settings & guide",
     cdNewGame = "New game",
+    cdCompanionLumi = "Lumi, Prism companion",
+    forgedTilesHeader = "Collection",
+    medalUnlockedTag = "UNLOCKED",
+    medalLockedTag = "LOCKED",
+    guideMergeTag = "Merge",
+    guideComboTag = "Fever",
+    guidePowersTag = "Powers",
+    reducedMotionShortLabel = "Calm",
     modes = mapOf(
         GameMode.PRISMA to ModeCopy(
             title = "Prisma",
@@ -406,7 +431,7 @@ val EnglishStrings = PrismaStrings(
         ),
         GameMode.BLITZ to ModeCopy(
             title = "Blitz 2m",
-            badge = "TIMED",
+            badge = "2m",
             description = "120s rush with merge time bonus."
         ),
         GameMode.FROST to ModeCopy(

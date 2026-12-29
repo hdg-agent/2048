@@ -11,6 +11,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,10 +32,13 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.res.ResourcesCompat
+import com.hdgagent.prisma2048.R
 import com.hdgagent.prisma2048.ui.theme.LocalPrismaPalette
 import kotlin.math.PI
 import kotlin.math.abs
@@ -44,8 +48,9 @@ import kotlin.math.sin
 
 /**
  * Ambient Living Backdrop:
- * Subtle slow-drifting luminous bokeh orbs whose color warmth & glow intensity
- * react to the highest tile on the board and intensify during Prism Fever Mode.
+ * Combines the handcrafted illustrated [WorldSceneryCanvas] for the active world with
+ * subtle highest-tile reactive warmth, Prism Fever aura, and calm floating prism motes
+ * while preserving crisp board legibility.
  */
 @Composable
 fun AmbientLivingBackdrop(
@@ -67,131 +72,110 @@ fun AmbientLivingBackdrop(
     )
 
     val phase = if (!reducedMotion) {
-        val infiniteTransition = rememberInfiniteTransition(label = "ambientBokeh")
+        val infiniteTransition = rememberInfiniteTransition(label = "ambientWorld")
         val animPhase by infiniteTransition.animateFloat(
             initialValue = 0f,
             targetValue = (2.0 * PI).toFloat(),
             animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 22000, easing = LinearEasing),
+                animation = tween(durationMillis = 24000, easing = LinearEasing),
                 repeatMode = RepeatMode.Restart
             ),
-            label = "bokehPhase"
+            label = "worldPhase"
         )
         animPhase
     } else {
-        0.7f
+        0.65f
     }
 
-    Canvas(modifier = modifier.fillMaxSize()) {
-        // Base sunlit / fjord / washi / graphite vertical wash
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(palette.backgroundTop, palette.backgroundBottom)
-            )
+    Box(modifier = modifier.fillMaxSize()) {
+        // 1. Handcrafted living scenic world illustration (distinct per theme!)
+        WorldSceneryCanvas(
+            palette = palette,
+            phase = phase,
+            feverBoost = feverBoost,
+            reducedMotion = reducedMotion,
+            isMiniature = false,
+            modifier = Modifier.fillMaxSize()
         )
 
-        val w = size.width
-        val h = size.height
-        if (w <= 0f || h <= 0f) return@Canvas
-        val baseAlpha = if (palette.isDark) 0.17f else 0.22f
-        val extraAlpha = feverBoost * (if (palette.isDark) 0.12f else 0.10f)
-        val orbColors = palette.ambientOrbColors
+        // 2. Reactive highest-tile luminous atmosphere + Fever aura + calm floating prism motes
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            if (w <= 0f || h <= 0f) return@Canvas
 
-        fun drawBokehOrb(
-            cx: Float,
-            cy: Float,
-            radius: Float,
-            color: Color,
-            alpha: Float
-        ) {
-            if (radius <= 0.5f) return
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        color.copy(alpha = alpha),
-                        color.copy(alpha = alpha * 0.35f),
-                        Color.Transparent
+            fun drawAtmosphereOrb(
+                cx: Float,
+                cy: Float,
+                radius: Float,
+                color: Color,
+                alpha: Float
+            ) {
+                if (radius <= 0.5f || alpha <= 0.002f) return
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            color.copy(alpha = alpha),
+                            color.copy(alpha = alpha * 0.32f),
+                            Color.Transparent
+                        ),
+                        center = Offset(cx, cy),
+                        radius = radius
                     ),
-                    center = Offset(cx, cy),
-                    radius = radius
-                ),
-                radius = radius,
-                center = Offset(cx, cy)
-            )
-        }
+                    radius = radius,
+                    center = Offset(cx, cy)
+                )
+            }
 
-        // Orb 1: Top-left warm reactive orb (shifts with highest tile)
-        drawBokehOrb(
-            cx = w * (0.18f + 0.08f * cos(phase)),
-            cy = h * (0.14f + 0.05f * sin(phase * 1.2f)),
-            radius = w * 0.62f,
-            color = reactiveAccent,
-            alpha = baseAlpha + extraAlpha
-        )
+            // Gentle highest-tile reactive warmth wash behind upper board periphery
+            if (!palette.highContrastWatermarks) {
+                val baseAlpha = if (palette.isDark) 0.10f else 0.11f
+                drawAtmosphereOrb(
+                    cx = w * (0.24f + 0.06f * cos(phase)),
+                    cy = h * (0.24f + 0.04f * sin(phase * 1.1f)),
+                    radius = w * 0.54f,
+                    color = reactiveAccent,
+                    alpha = baseAlpha + feverBoost * 0.07f
+                )
+            }
 
-        // Orb 2: Mid-right counter-drifting luminous orb
-        drawBokehOrb(
-            cx = w * (0.86f + 0.07f * sin(phase * 0.9f)),
-            cy = h * (0.38f + 0.07f * cos(phase)),
-            radius = w * 0.56f,
-            color = orbColors.getOrElse(1) { palette.accentSecondary },
-            alpha = baseAlpha * 0.85f + extraAlpha
-        )
+            // Fever center prism halo aura cradling the game board
+            if (feverBoost > 0.01f && palette.feverSpectrum.isNotEmpty()) {
+                val rawIdx = ((phase / (2f * PI.toFloat())) * palette.feverSpectrum.size).toInt().coerceAtLeast(0)
+                val prismColor = palette.feverSpectrum[rawIdx % palette.feverSpectrum.size]
+                drawAtmosphereOrb(
+                    cx = w * 0.5f,
+                    cy = h * 0.52f,
+                    radius = w * 0.72f,
+                    color = prismColor,
+                    alpha = (if (palette.isDark) 0.18f else 0.15f) * feverBoost
+                )
+            }
 
-        // Orb 3: Bottom-left tranquil balance orb
-        drawBokehOrb(
-            cx = w * (0.22f + 0.09f * sin(phase + 1.8f)),
-            cy = h * (0.84f + 0.06f * cos(phase * 0.8f)),
-            radius = w * 0.60f,
-            color = orbColors.getOrElse(3) { palette.accentTertiary },
-            alpha = baseAlpha * 0.80f + extraAlpha * 0.9f
-        )
-
-        // Orb 4: Bottom-right golden glint
-        drawBokehOrb(
-            cx = w * (0.82f + 0.06f * cos(phase + 2.4f)),
-            cy = h * (0.88f + 0.04f * sin(phase + 1.1f)),
-            radius = w * 0.48f,
-            color = orbColors.getOrElse(2) { palette.accentPrimary },
-            alpha = baseAlpha * 0.75f + extraAlpha
-        )
-
-        // Fever center prism halo aura behind the game board
-        if (feverBoost > 0.01f) {
-            val rawIdx = ((phase / (2f * PI.toFloat())) * palette.feverSpectrum.size).toInt().coerceAtLeast(0)
-            val prismColor = palette.feverSpectrum[rawIdx % palette.feverSpectrum.size]
-            drawBokehOrb(
-                cx = w * 0.5f,
-                cy = h * 0.52f,
-                radius = w * 0.72f,
-                color = prismColor,
-                alpha = 0.16f * feverBoost
-            )
-        }
-
-        // Subtle floating translucent prism diamond motes giving the world calm living depth
-        if (!reducedMotion) {
-            val normPhase = (phase / (2f * PI.toFloat())).coerceIn(0f, 1f)
-            val moteAlphaBase = if (palette.isDark) 0.16f else 0.14f
-            val moteColors = palette.feverSpectrum
-            for (i in 0 until 7) {
-                val seedX = ((i * 0.37f + 0.11f) % 0.88f) + 0.06f
-                val driftY = (1.12f - ((normPhase * (0.55f + (i % 3) * 0.18f) + i * 0.17f) % 1.24f))
-                val swayX = sin(phase + i * 1.4f) * 0.025f
-                val mx = w * (seedX + swayX)
-                val my = h * driftY
-                val ms = (4.5f + (i % 3) * 2.5f).dp.toPx() * (1f + feverBoost * 0.25f)
-                val mc = moteColors[i % moteColors.size]
-                val fade = (1f - abs(driftY - 0.5f) * 1.7f).coerceIn(0f, 1f)
-                if (fade > 0.02f) {
-                    val diamond = Path().apply {
-                        moveTo(mx, my - ms)
-                        lineTo(mx + ms * 0.65f, my)
-                        lineTo(mx, my + ms)
-                        lineTo(mx - ms * 0.65f, my)
-                        close()
+            // Subtle floating translucent prism diamond motes giving calm living depth
+            if (!reducedMotion && !palette.highContrastWatermarks && palette.feverSpectrum.isNotEmpty()) {
+                val normPhase = (phase / (2f * PI.toFloat())).coerceIn(0f, 1f)
+                val moteAlphaBase = if (palette.isDark) 0.15f else 0.12f
+                val moteColors = palette.feverSpectrum
+                for (i in 0 until 6) {
+                    val seedX = ((i * 0.39f + 0.10f) % 0.86f) + 0.07f
+                    val driftY = (1.12f - ((normPhase * (0.52f + (i % 3) * 0.17f) + i * 0.19f) % 1.24f))
+                    val swayX = sin(phase + i * 1.4f) * 0.022f
+                    val mx = w * (seedX + swayX)
+                    val my = h * driftY
+                    val ms = (4.0f + (i % 3) * 2.2f).dp.toPx() * (1f + feverBoost * 0.25f)
+                    val mc = moteColors[i % moteColors.size]
+                    val fade = (1f - abs(driftY - 0.5f) * 1.75f).coerceIn(0f, 1f)
+                    if (fade > 0.02f) {
+                        val diamond = Path().apply {
+                            moveTo(mx, my - ms)
+                            lineTo(mx + ms * 0.65f, my)
+                            lineTo(mx, my + ms)
+                            lineTo(mx - ms * 0.65f, my)
+                            close()
+                        }
+                        drawPath(diamond, mc.copy(alpha = (moteAlphaBase + feverBoost * 0.10f) * fade))
                     }
-                    drawPath(diamond, mc.copy(alpha = (moteAlphaBase + feverBoost * 0.10f) * fade))
                 }
             }
         }
@@ -234,6 +218,7 @@ fun FeverBoardFrame(
     }
 
     Canvas(modifier = modifier) {
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
         val cr = cornerRadius.toPx()
         val inset = 2.dp.toPx()
         val outerGlowStroke = 9.dp.toPx()
@@ -301,6 +286,7 @@ fun VfxCanvasOverlay(
 ) {
     val palette = LocalPrismaPalette.current
     val density = LocalDensity.current
+    val context = LocalContext.current
 
     // Drive frame simulation ONLY while there are active particles, shockwaves, popups, or shake
     LaunchedEffect(engine.wakeSignal) {
@@ -317,25 +303,30 @@ fun VfxCanvasOverlay(
         }
     }
 
-    val textFillPaint = remember {
+    val displayTypeface = remember(context) {
+        runCatching { ResourcesCompat.getFont(context, R.font.fredoka_bold) }
+            .getOrNull() ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+    }
+
+    val textFillPaint = remember(displayTypeface) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            typeface = displayTypeface
         }
     }
-    val textStrokePaint = remember {
+    val textStrokePaint = remember(displayTypeface) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
             style = Paint.Style.STROKE
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            typeface = displayTypeface
         }
     }
-    val subTextPaint = remember {
+    val subTextPaint = remember(displayTypeface) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            typeface = displayTypeface
         }
     }
 
@@ -565,6 +556,27 @@ private fun DrawScope.drawVfxParticle(
                     topLeft = Offset(pos.x - s * 0.65f, pos.y - s * 0.34f * flutter),
                     size = Size(s * 1.3f, s * 0.68f * flutter),
                     cornerRadius = CornerRadius(2.5f, 2.5f)
+                )
+            }
+        }
+
+        ParticleShape.STAR_SPARK -> {
+            // Twinkling curved 4-point prism star with bright specular center
+            val starR = s * 1.35f
+            rotate(degrees = pt.rotation, pivot = pos) {
+                val star = Path().apply {
+                    moveTo(pos.x, pos.y - starR)
+                    quadraticTo(pos.x, pos.y, pos.x + starR, pos.y)
+                    quadraticTo(pos.x, pos.y, pos.x, pos.y + starR)
+                    quadraticTo(pos.x, pos.y, pos.x - starR, pos.y)
+                    quadraticTo(pos.x, pos.y, pos.x, pos.y - starR)
+                    close()
+                }
+                drawPath(star, pt.color.copy(alpha = alpha))
+                drawCircle(
+                    color = Color.White.copy(alpha = alpha * 0.85f),
+                    radius = (starR * 0.22f).coerceAtLeast(1.2f),
+                    center = pos
                 )
             }
         }
