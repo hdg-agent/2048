@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="coral-sun">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRISMA 2048 — Le jeu 2048 tactile pour Android</title>
+  <meta name="description" content="PRISMA 2048 réinvente le 2048 sur Android natif (Kotlin &amp; Jetpack Compose) : 7 modes de jeu, 5 mondes chromatiques, Mode Fièvre, audio synthétisé et 0 traceur. Jouez en direct ou installez l'APK signé via Obtainium.">
+  <meta name="theme-color" content="#FBF4EC" id="meta-theme-color">
+  <link rel="canonical" href="https://hdg-agent.github.io/2048/">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- OpenGraph & Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hdg-agent.github.io/2048/">
+  <meta property="og:title" content="PRISMA 2048 — Le jeu 2048 tactile pour Android">
+  <meta property="og:description" content="7 modes de jeu, 5 mondes chromatiques, Mode Fièvre, 18 succès, synthèse audio pentatonique et 100% hors-ligne. Jouez dans le navigateur ou installez sur Android en 1 clic.">
+  <meta property="og:image" content="https://hdg-agent.github.io/2048/assets/og-card.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PRISMA 2048 — Android Natif">
+  <meta name="twitter:description" content="Le 2048 lumineux et tactile. APK signé, Obtainium 1-clic et Play Store AAB.">
+  <meta name="twitter:image" content="https://hdg-agent.github.io/2048/assets/og-card.svg">
+
+  <!-- Modern Typography with Graceful System Fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Aller au contenu principal</a>
+
+  <!-- Sticky Minimal Editorial Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="nav-brand">
+        <img src="assets/favicon.svg" alt="" class="brand-icon" width="34" height="34">
+        <span class="brand-name">PRISMA <span class="brand-num">2048</span></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="#play" id="nav-play" data-i18n="navPlay">Jouer</a>
+        <a href="#download" id="nav-download" data-i18n="navDownload">Télécharger</a>
+        <a href="#worlds" id="nav-worlds" data-i18n="navWorlds">Mondes</a>
+        <a href="#modes" id="nav-modes" data-i18n="navModes">Modes</a>
+        <a href="#docs" id="nav-docs" data-i18n="navDocs">Documentation</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Langue / Language">
+          <button type="button" class="lang-btn" id="lang-fr" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" class="lang-btn" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a
+          href="https://github.com/hdg-agent/2048"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="repo-icon-link"
+          id="nav-github"
+          aria-label="Dépôt GitHub hdg-agent/2048"
+          title="GitHub · hdg-agent/2048"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Section 1: Split Editorial Hero with LIVE Interactive PRISMA 2048 -->
+    <section class="hero-section" id="play" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker" data-i18n="heroKicker">Android Natif · Kotlin &amp; Jetpack Compose</p>
+          <h1 class="hero-title" id="hero-heading" data-i18n="heroTitle">Le 2048 tactile, lumineux et réinventé.</h1>
+          <p class="hero-lead" data-i18n="heroLead">
+            Enchaînez les combos, déclenchez le Mode Prisme ×2 et ressentez chaque fusion grâce à une synthèse audio pentatonique, des particules 120 Hz et cinq mondes chromatiques façonnés à la main. Sans publicité, sans traceur, 100 % hors-ligne.
+          </p>
+
+          <div class="hero-ctas">
+            <a
+              href="https://github.com/hdg-agent/2048/releases/download/v1.0.0/prisma-2048-v1.0.0-universal-release.apk"
+              class="btn btn-primary"
+              id="hero-download-apk"
+              data-apk-link
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-i18n="ctaDownloadApk">Télécharger l’APK signé</span>
+            </a>
+
+            <a
+              href="obtainium://app/%7B%22id%22%3A%22com.hdgagent.prisma2048%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fhdg-agent%2F2048%22%2C%22author%22%3A%22hdg-agent%22%2C%22name%22%3A%22PRISMA%202048%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22prisma-2048-.*-universal-release%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Afalse%2C%5C%22appName%5C%22%3A%5C%22PRISMA%202048%5C%22%7D%22%2C%22overrideSource%22%3A%22GitHub%22%7D"
+              class="btn btn-secondary"
+              id="hero-install-obtainium"
+              data-obtainium-link
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-9-9"/>
+                <polyline points="21 3 21 9 15 9"/>
+                <path d="M21 9 15 3"/>
+              </svg>
+              <span data-i18n="ctaObtainium">Installer via Obtainium</span>
+            </a>
+          </div>
+
+          <div class="hero-sublinks">
+            <a href="#download" class="text-link" id="hero-qr-jump" data-i18n="heroQrLink">QR codes &amp; Play Store (.aab)</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/hdg-agent/2048/releases" target="_blank" rel="noopener noreferrer" class="text-link" id="hero-releases-link" data-i18n="heroReleasesLink">Notes de version GitHub</a>
+            <span aria-hidden="true">·</span>
+            <span class="mono" id="hero-version-tag">v1.0.0</span>
+          </div>
+
+          <dl class="hero-specs">
+            <div class="spec-item">
+              <dt data-i18n="specCompatLabel">Android</dt>
+              <dd>7.0+ (API 24–35)</dd>
+            </div>
+            <div class="spec-item">
+              <dt data-i18n="specContentLabel">Modes &amp; Mondes</dt>
+              <dd data-i18n="specContentVal">7 modes · 5 thèmes</dd>
+            </div>
+            <div class="spec-item">
+              <dt data-i18n="specPrivacyLabel">Confidentialité</dt>
+              <dd data-i18n="specPrivacyVal">0 traceur · MIT</dd>
+            </div>
+          </dl>
+
+          <p class="hero-hint">
+            <span data-i18n="heroControlHint">Jouez en direct ci-contre : glissez au doigt/souris ou utilisez</span>
+            <span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span>
+            <span class="kbd">WASD</span>
+          </p>
+        </div>
+
+        <!-- Tactile Android Playable PRISMA 2048 Demo -->
+        <div class="demo-column">
+          <div class="device-frame" aria-label="Démo interactive PRISMA 2048">
+            <div class="device-screen">
+              <div class="demo-topbar">
+                <div class="demo-title-group">
+                  <span class="demo-wordmark">PRISMA 2048</span>
+                  <span class="demo-mode-tag" data-i18n="demoModeTag">Prisme 4×4</span>
+                </div>
+                <div class="demo-top-actions">
+                  <button type="button" class="icon-btn" id="demo-btn-sound" aria-pressed="true" aria-label="Son activé" data-sound="on" title="Audio Synth">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                      <path class="sound-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                      <path class="sound-wave" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                      <line class="sound-mute" x1="22" y1="9" x2="16" y2="15"/>
+                      <line class="sound-mute" x1="16" y1="9" x2="22" y2="15"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-btn" id="demo-btn-new" aria-label="Nouvelle partie" data-i18n-aria="demoNewAria" title="Reset">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                      <path d="M3 3v5h5"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="demo-score-row">
+                <div class="score-pill">
+                  <span class="score-label" data-i18n="demoScoreLabel">Score</span>
+                  <span class="score-value tnum" id="demo-score-val">0</span>
+                </div>
+                <div class="score-pill">
+                  <span class="score-label" data-i18n="demoBestLabel">Record</span>
+                  <span class="score-value tnum" id="demo-best-val">0</span>
+                </div>
+              </div>
+
+              <div class="demo-fever-row">
+                <span class="fever-label" id="demo-fever-label">Jauge Prisme · 0%</span>
+                <span class="combo-badge tnum" id="demo-combo-badge" aria-live="polite"></span>
+              </div>
+              <div class="fever-track" id="demo-fever-track" role="progressbar" aria-label="Mode Prisme">
+                <div class="fever-fill" id="demo-fever-fill"></div>
+              </div>
+
+              <!-- Square Board + Canvas VFX + Overlays -->
+              <div class="demo-board-shell" id="demo-board-shell">
+                <div class="demo-board" id="demo-board" tabindex="0" role="application" aria-label="Grille interactive PRISMA 2048 4 par 4">
+                  <div class="demo-grid-bg" id="demo-grid-bg" aria-hidden="true"></div>
+                  <div class="demo-tile-layer" id="demo-tile-layer"></div>
+                  <canvas class="demo-vfx-canvas" id="demo-vfx-canvas" aria-hidden="true"></canvas>
+                  <div class="board-status-toast" id="demo-board-status" role="status" aria-live="polite"></div>
+
+                  <!-- 2048 Victory Overlay -->
+                  <div class="demo-overlay" id="demo-win-overlay" hidden>
+                    <h3 id="demo-win-title">2048 ATTEINT !</h3>
+                    <p id="demo-win-sub">Éclat prismatique débloqué. Continuez vers 4096 !</p>
+                    <div class="demo-overlay-actions">
+                      <button type="button" class="btn btn-primary btn-sm" id="demo-btn-continue" data-i18n="demoContinue">Continuer</button>
+                      <button type="button" class="btn btn-secondary btn-sm" id="demo-btn-win-reset" data-i18n="demoPlayAgain">Rejouer</button>
+                    </div>
+                  </div>
+
+                  <!-- Game Over Overlay -->
+                  <div class="demo-overlay" id="demo-over-overlay" hidden>
+                    <h3 id="demo-over-title">PARTIE TERMINÉE</h3>
+                    <p id="demo-over-sub"></p>
+                    <div class="demo-overlay-actions">
+                      <button type="button" class="btn btn-secondary btn-sm" id="demo-btn-over-undo" data-i18n="demoUndoBtn">Annuler</button>
+                      <button type="button" class="btn btn-primary btn-sm" id="demo-btn-over-reset" data-i18n="demoPlayAgain">Rejouer</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Power-Ups & Prism Energy -->
+              <div class="demo-powerups">
+                <div class="energy-strip">
+                  <span data-i18n="demoEnergyLabel">Énergie Prisme</span>
+                  <div class="energy-bar-track" aria-hidden="true">
+                    <div class="energy-bar-fill" id="demo-energy-bar"></div>
+                  </div>
+                  <span class="tnum"><span id="demo-energy-val">45</span>/100</span>
+                </div>
+                <div class="powerup-grid">
+                  <button type="button" class="powerup-btn" id="demo-btn-undo">
+                    <span data-i18n="demoUndoBtn">Annuler</span>
+                    <span class="powerup-cost tnum"><span id="demo-undo-count">5</span> <span data-i18n="demoChargesLeft">rest.</span></span>
+                  </button>
+                  <button type="button" class="powerup-btn" id="demo-btn-swap">
+                    <span data-i18n="demoSwapBtn">Échanger</span>
+                    <span class="powerup-cost tnum">30 ⚡</span>
+                  </button>
+                  <button type="button" class="powerup-btn" id="demo-btn-zap">
+                    <span data-i18n="demoZapBtn">Éclair 2</span>
+                    <span class="powerup-cost tnum">45 ⚡</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live 5-World Palette Switcher right beneath playable board -->
+          <div class="theme-dock" role="group" aria-label="Choisir un monde chromatique">
+            <button type="button" class="theme-pill" id="dock-theme-coral" data-set-theme="coral-sun" aria-pressed="true">
+              <span class="theme-dot theme-dot-coral" aria-hidden="true"></span>
+              <span data-i18n="themeCoralShort">Corail</span>
+            </button>
+            <button type="button" class="theme-pill" id="dock-theme-aurora" data-set-theme="aurora-glass" aria-pressed="false">
+              <span class="theme-dot theme-dot-aurora" aria-hidden="true"></span>
+              <span data-i18n="themeAuroraShort">Aurore</span>
+            </button>
+            <button type="button" class="theme-pill" id="dock-theme-kyoto" data-set-theme="kyoto-sakura" aria-pressed="false">
+              <span class="theme-dot theme-dot-kyoto" aria-hidden="true"></span>
+              <span data-i18n="themeKyotoShort">Sakura</span>
+            </button>
+            <button type="button" class="theme-pill" id="dock-theme-neon" data-set-theme="neon-arcade" aria-pressed="false">
+              <span class="theme-dot theme-dot-neon" aria-hidden="true"></span>
+              <span data-i18n="themeNeonShort">Néon</span>
+            </button>
+            <button type="button" class="theme-pill" id="dock-theme-contrast" data-set-theme="high-contrast" aria-pressed="false">
+              <span class="theme-dot theme-dot-contrast" aria-hidden="true"></span>
+              <span data-i18n="themeContrastShort">Contraste</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Download, Obtainium & Play Store Hub -->
+    <section class="section reveal" id="download" aria-labelledby="download-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="dlKicker">Distribution Android · Signée &amp; Vérifiable</p>
+          <h2 class="section-title" id="download-heading" data-i18n="dlTitle">Installez PRISMA 2048 en un geste.</h2>
+          <p class="section-desc" data-i18n="dlDesc">
+            Chaque version est compilée, signée RSA-4096 et vérifiée par GitHub Actions. Choisissez l’APK direct, les mises à jour automatiques via Obtainium ou le paquet Play Store (.aab).
+          </p>
+        </div>
+
+        <!-- Live Release Status Ribbon -->
+        <div class="release-banner" id="release-banner">
+          <div class="release-meta">
+            <span class="release-version mono" id="release-version-label">v1.0.0</span>
+            <span class="release-sep" aria-hidden="true">·</span>
+            <span id="release-date-label" data-i18n="releaseDateFallback">Version initiale</span>
+            <span class="release-sep" aria-hidden="true">·</span>
+            <span class="mono" id="release-pkg-id">com.hdgagent.prisma2048</span>
+          </div>
+          <a
+            href="https://github.com/hdg-agent/2048/releases/download/v1.0.0/SHA256SUMS.txt"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-link mono"
+            id="btn-checksums"
+            data-checksums-link
+          >SHA256SUMS.txt</a>
+        </div>
+
+        <div class="download-layout">
+          <div class="install-channels">
+            <!-- Channel 1: Direct Signed APK -->
+            <article class="channel-row">
+              <div class="channel-head">
+                <div>
+                  <h3 class="channel-title" data-i18n="chApkTitle">APK Universel Signé (Direct)</h3>
+                  <p class="channel-desc" data-i18n="chApkDesc">
+                    Installation immédiate sur tout téléphone ou tablette Android 7.0+ (ARM64, ARMv7, x86_64). Signé v2/v3, optimisé R8.
+                  </p>
+                </div>
+                <span class="channel-size mono" id="apk-size-label">APK</span>
+              </div>
+              <div class="channel-actions">
+                <a
+                  href="https://github.com/hdg-agent/2048/releases/download/v1.0.0/prisma-2048-v1.0.0-universal-release.apk"
+                  class="btn btn-primary"
+                  id="btn-download-apk"
+                  data-apk-link
+                >
+                  <span data-i18n="btnDownloadApk">Télécharger l’APK</span>
+                  <span class="mono" id="btn-apk-tag">v1.0.0</span>
+                </a>
+                <a
+                  href="#docs"
+                  class="btn btn-ghost"
+                  id="btn-verify-sig-jump"
+                  data-open-doc="security"
+                  data-i18n="btnVerifySig"
+                >Vérifier la signature SHA-256</a>
+              </div>
+              <p class="channel-footnote mono" id="apk-filename-note">prisma-2048-v1.0.0-universal-release.apk</p>
+            </article>
+
+            <!-- Channel 2: Obtainium 1-Click Auto-Updates -->
+            <article class="channel-row">
+              <div class="channel-head">
+                <div>
+                  <h3 class="channel-title" data-i18n="chObtTitle">Obtainium — Mises à jour automatiques</h3>
+                  <p class="channel-desc" data-i18n="chObtDesc">
+                    Recevez automatiquement chaque nouvelle version depuis GitHub Releases sans compte Google ni boutique intermédiaire.
+                  </p>
+                </div>
+                <span class="channel-size mono">1-Clic</span>
+              </div>
+              <div class="channel-actions">
+                <a
+                  href="obtainium://app/%7B%22id%22%3A%22com.hdgagent.prisma2048%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fhdg-agent%2F2048%22%2C%22author%22%3A%22hdg-agent%22%2C%22name%22%3A%22PRISMA%202048%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22prisma-2048-.*-universal-release%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Afalse%2C%5C%22appName%5C%22%3A%5C%22PRISMA%202048%5C%22%7D%22%2C%22overrideSource%22%3A%22GitHub%22%7D"
+                  class="btn btn-secondary"
+                  id="btn-obtainium-deeplink"
+                  data-obtainium-link
+                  data-i18n="btnOpenObtainium"
+                >Ajouter dans Obtainium</a>
+                <button type="button" class="btn btn-ghost" id="btn-copy-obtainium-json" data-i18n="btnCopyObtJson">Copier JSON Obtainium</button>
+                <a href="obtainium.json" target="_blank" rel="noopener noreferrer" class="text-link mono" id="link-obtainium-json">obtainium.json</a>
+              </div>
+              <p class="channel-footnote">
+                <span data-i18n="chObtFootnote">Filtre APK configuré :</span>
+                <code class="mono">prisma-2048-.*-universal-release\.apk$</code> ·
+                <a
+                  href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.hdgagent.prisma2048%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fhdg-agent%2F2048%22%2C%22author%22%3A%22hdg-agent%22%2C%22name%22%3A%22PRISMA%202048%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22prisma-2048-.*-universal-release%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Afalse%2C%5C%22appName%5C%22%3A%5C%22PRISMA%202048%5C%22%7D%22%2C%22overrideSource%22%3A%22GitHub%22%7D"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link"
+                  id="link-obtainium-redirect"
+                  data-obtainium-redirect
+                  data-i18n="chObtRedirect"
+                >Redirection HTTPS</a>
+              </p>
+            </article>
+
+            <!-- Channel 3: Google Play Store AAB -->
+            <article class="channel-row">
+              <div class="channel-head">
+                <div>
+                  <h3 class="channel-title" data-i18n="chPlayTitle">Paquet Google Play Store (.aab)</h3>
+                  <p class="channel-desc" data-i18n="chPlayDesc">
+                    Android App Bundle signé et prêt pour Google Play Console (pistes interne, fermée ou production) avec réduction R8 et ressources compressées.
+                  </p>
+                </div>
+                <span class="channel-size mono" id="aab-size-label">AAB</span>
+              </div>
+              <div class="channel-actions">
+                <a
+                  href="https://github.com/hdg-agent/2048/releases/download/v1.0.0/prisma-2048-v1.0.0-playstore.aab"
+                  class="btn btn-secondary"
+                  id="btn-download-aab"
+                  data-aab-link
+                >
+                  <span data-i18n="btnDownloadAab">Télécharger le .aab</span>
+                </a>
+                <a
+                  href="#docs"
+                  class="btn btn-ghost"
+                  id="btn-play-guide-jump"
+                  data-open-doc="playstore"
+                  data-i18n="btnPlayGuide"
+                >Guide Play Console</a>
+              </div>
+              <p class="channel-footnote mono" id="aab-filename-note">prisma-2048-v1.0.0-playstore.aab</p>
+            </article>
+          </div>
+
+          <!-- Offline Vector QR Code Station -->
+          <aside class="qr-station" aria-labelledby="qr-station-title">
+            <h3 id="qr-station-title" data-i18n="qrTitle">Scanner depuis votre Android</h3>
+
+            <div class="qr-toggle" role="group" aria-label="Type de QR code">
+              <button type="button" class="qr-tab-btn" id="qr-tab-apk" data-qr-mode="apk" aria-pressed="true" data-i18n="qrTabApk">APK Direct</button>
+              <button type="button" class="qr-tab-btn" id="qr-tab-obtainium" data-qr-mode="obtainium" aria-pressed="false" data-i18n="qrTabObt">Obtainium 1-Clic</button>
+            </div>
+
+            <div class="qr-plate" id="qr-container" aria-live="polite"></div>
+
+            <p class="qr-caption" id="qr-caption" data-i18n="qrCaptionApk">
+              Scannez avec l’appareil photo Android pour télécharger directement l’APK signé.
+            </p>
+            <div class="qr-meta-line mono" id="qr-meta-line">QR 100% hors-ligne · SVG vectoriel</div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-qr-target" data-i18n="qrCopyBtn">Copier le lien encodé</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 5 Handcrafted Color Worlds -->
+    <section class="section reveal" id="worlds" aria-labelledby="worlds-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="worldsKicker">Direction Artistique · 5 Mondes Chromatiques</p>
+          <h2 class="section-title" id="worlds-heading" data-i18n="worldsTitle">Chaque partie a sa propre lumière.</h2>
+          <p class="section-desc" data-i18n="worldsDesc">
+            Cliquez sur n’importe quel monde pour transformer instantanément tout le site ainsi que la démo interactive ci-dessus.
+          </p>
+        </div>
+
+        <div class="worlds-grid" role="group" aria-label="Aperçu des 5 mondes chromatiques">
+          <button type="button" class="world-card" id="world-card-coral" data-set-theme="coral-sun" aria-pressed="true">
+            <div class="world-swatch" style="background:#E2CFC0;">
+              <span class="swatch-tile" style="background:#FBEBD9;color:#5A4131;">2</span>
+              <span class="swatch-tile" style="background:#F3A265;color:#FFFDF9;">8</span>
+              <span class="swatch-tile" style="background:#E2563C;color:#FFFDF9;">32</span>
+              <span class="swatch-tile" style="background:#EAB247;color:#FFFDF9;">128</span>
+              <span class="swatch-tile" style="background:#208F8A;color:#FFFDF9;">1K</span>
+              <span class="swatch-tile" style="background:linear-gradient(135deg,#F8CD54,#D43E3B);color:#FFFDF9;">2K</span>
+            </div>
+            <div>
+              <h3 class="world-name" data-i18n="wCoralName">Soleil Corail</h3>
+              <p class="world-desc" data-i18n="wCoralDesc">Albâtre ensoleillé, céramique chaude, abricot, vermillon et or prismatique.</p>
+            </div>
+            <span class="world-active-label" data-world-status="coral-sun">● Actif</span>
+          </button>
+
+          <button type="button" class="world-card" id="world-card-aurora" data-set-theme="aurora-glass" aria-pressed="false">
+            <div class="world-swatch" style="background:#123145;">
+              <span class="swatch-tile" style="background:#1A465C;color:#D8F5FA;">2</span>
+              <span class="swatch-tile" style="background:#1D8287;color:#F4FFFD;">8</span>
+              <span class="swatch-tile" style="background:#2AC6A1;color:#041F1C;">32</span>
+              <span class="swatch-tile" style="background:#32B3E6;color:#041824;">64</span>
+              <span class="swatch-tile" style="background:#E5AE44;color:#1F1403;">128</span>
+              <span class="swatch-tile" style="background:linear-gradient(135deg,#6EEAD8,#F2B84B);color:#041821;">2K</span>
+            </div>
+            <div>
+              <h3 class="world-name" data-i18n="wAuroraName">Aurore Boréale</h3>
+              <p class="world-desc" data-i18n="wAuroraDesc">Fjord ardoise profond, verre givré, menthe bioluminescente et cyan glaciaire.</p>
+            </div>
+            <span class="world-active-label" data-world-status="aurora-glass"></span>
+          </button>
+
+          <button type="button" class="world-card" id="world-card-kyoto" data-set-theme="kyoto-sakura" aria-pressed="false">
+            <div class="world-swatch" style="background:#E5D7D2;">
+              <span class="swatch-tile" style="background:#F9E9ED;color:#543943;">2</span>
+              <span class="swatch-tile" style="background:#DF8CA1;color:#FFFDFB;">8</span>
+              <span class="swatch-tile" style="background:#DE6F48;color:#FFFDFB;">32</span>
+              <span class="swatch-tile" style="background:#5F8D6B;color:#FFFDFB;">128</span>
+              <span class="swatch-tile" style="background:#3B4F7A;color:#FFFDFB;">256</span>
+              <span class="swatch-tile" style="background:linear-gradient(135deg,#E8BD54,#D96B84);color:#FFFDFB;">2K</span>
+            </div>
+            <div>
+              <h3 class="world-name" data-i18n="wKyotoName">Kyoto Sakura</h3>
+              <p class="world-desc" data-i18n="wKyotoDesc">Papier washi crème, fleur de cerisier, thé matcha, kaki et laque indigo.</p>
+            </div>
+            <span class="world-active-label" data-world-status="kyoto-sakura"></span>
+          </button>
+
+          <button type="button" class="world-card" id="world-card-neon" data-set-theme="neon-arcade" aria-pressed="false">
+            <div class="world-swatch" style="background:#1B232F;">
+              <span class="swatch-tile" style="background:#232E3E;color:#E6F0FA;">2</span>
+              <span class="swatch-tile" style="background:#147E8C;color:#F2FEFF;">8</span>
+              <span class="swatch-tile" style="background:#B4F03C;color:#0E1704;">64</span>
+              <span class="swatch-tile" style="background:#FFD03B;color:#1C1402;">128</span>
+              <span class="swatch-tile" style="background:#FF4E6A;color:#FFFFFF;">512</span>
+              <span class="swatch-tile" style="background:linear-gradient(135deg,#B4F03C,#29E3F5);color:#0B1014;">2K</span>
+            </div>
+            <div>
+              <h3 class="world-name" data-i18n="wNeonName">Néon Arcade</h3>
+              <p class="world-desc" data-i18n="wNeonDesc">Anthracite minuit net, vert agrume, cyan électrique et corail incandescent.</p>
+            </div>
+            <span class="world-active-label" data-world-status="neon-arcade"></span>
+          </button>
+
+          <button type="button" class="world-card" id="world-card-contrast" data-set-theme="high-contrast" aria-pressed="false">
+            <div class="world-swatch" style="background:#D5DCE4;">
+              <span class="swatch-tile" style="background:#F0E442;color:#0D0D0D;border:1.5px solid #0D0D0D;">2</span>
+              <span class="swatch-tile" style="background:#56B4E9;color:#0D0D0D;border:1.5px solid #0D0D0D;">4</span>
+              <span class="swatch-tile" style="background:#E69F00;color:#0D0D0D;border:1.5px solid #0D0D0D;">8</span>
+              <span class="swatch-tile" style="background:#009E73;color:#FFFFFF;border:1.5px solid #0D0D0D;">16</span>
+              <span class="swatch-tile" style="background:#0072B2;color:#FFFFFF;border:1.5px solid #0D0D0D;">32</span>
+              <span class="swatch-tile" style="background:#D55E00;color:#FFFFFF;border:1.5px solid #0D0D0D;">64</span>
+            </div>
+            <div>
+              <h3 class="world-name" data-i18n="wContrastName">Contraste Élevé</h3>
+              <p class="world-desc" data-i18n="wContrastDesc">Palette Okabe-Ito daltonisme + motifs géométriques gravés dans chaque tuile.</p>
+            </div>
+            <span class="world-active-label" data-world-status="high-contrast"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: 7 Game Modes & Studio Craftsmanship -->
+    <section class="section reveal" id="modes" aria-labelledby="modes-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="modesKicker">Profondeur de Jeu · 7 Modes Distincts</p>
+          <h2 class="section-title" id="modes-heading" data-i18n="modesTitle">Du classique pur aux tactiques prismatiques.</h2>
+          <p class="section-desc" data-i18n="modesDesc">
+            Chaque mode conserve sa propre partie en cours et son meilleur score indépendamment sur votre appareil.
+          </p>
+        </div>
+
+        <div class="modes-list">
+          <article class="mode-item">
+            <div class="mode-top">
+              <h3 class="mode-title" data-i18n="mPrismaTitle">Prisme</h3>
+              <span class="mode-grid-tag">4×4 · ⚡</span>
+            </div>
+            <p class="mode-desc" data-i18n="mPrismaDesc">L’expérience signature : multiplicateurs de combos jusqu’à 3×, jauge de Fièvre ×2 et pouvoirs Annuler, Échanger et Éclair 2.</p>
+          </article>
+
+          <article class="mode-item">
+            <div class="mode-top">
+              <h3 class="mode-title" data-i18n="mClassicTitle">Classique</h3>
+              <span class="mode-grid-tag">4×4 · Pur</span>
+            </div>
+            <p class="mode-desc" data-i18n="mClassicDesc">Les règles originelles intemporelles, sans pouvoirs tactiques : votre logique pure face à la grille 4×4.</p>
+          </article>
+
+          <article class="mode-item">
+            <div class="mode-top">
+              <h3 class="mode-title" data-i18n="mDailyTitle">Défi Quotidien</h3>
+              <span class="mode-grid-tag">4×4 · UTC</span>
+            </div>
+            <p class="mode-desc" data-i18n="mDailyDesc">Une graine déterministe partagée chaque jour (AAAA-MM-JJ) pour comparer votre score et bâtir une série quotidienne.</p>
+          </article>
+
+          <article class="mode-item">
+            <div class="mode-top">
+              <h3 class="mode-title" data-i18n="mBlitzTitle">Blitz 2 min</h3>
+              <span class="mode-grid-tag">4×4 · 120s</span>
+            </div>
+            <p class="mode-desc" data-i18n="mBlitzDesc">Course contre la montre haletante : chaque fusion ajoute des secondes bonus (+1 s à +2 s, jusqu’à 180 s max).</p>
+          </article>
+
+          <article class="mode-item">
+            <div class="mode-top">
+              <h3 class="mode-title" data-i18n="mMegaTitle">Méga 5×5</h3>
+              <span class="mode-grid-tag">5×5 · Infini</span>
+            </div>
+            <p class="mode-desc" data-i18n="mMegaDesc">Vingt-cinq cases pour des combos colossaux et viser sereinement les sommets 4096, 8192 et au-delà.</p>
+          </article>
+
+          <article class="mode-item">
+            <div class="mode-top">
+              <h3 class="mode-title" data-i18n="mMiniTitle">Mini 3×3</h3>
+              <span class="mode-grid-tag">3×3 · Express</span>
+            </div>
+            <p class="mode-desc" data-i18n="mMiniDesc">Tension maximale sur neuf cases : chaque glissement compte dans des manches éclairs ultra-stratégiques.</p>
+          </article>
+
+          <article class="mode-item">
+            <div class="mode-top">
+              <h3 class="mode-title" data-i18n="mFrostTitle">Blocs de Glace</h3>
+              <span class="mode-grid-tag">4×4 · Givre</span>
+            </div>
+            <p class="mode-desc" data-i18n="mFrostDesc">Des tuiles cristallisées se figent sur le plateau : déclenchez une fusion adjacente pour les dégeler et rafler un bonus.</p>
+          </article>
+        </div>
+
+        <!-- 4 Studio Craft Pillars -->
+        <div class="craft-strip">
+          <div class="craft-pillar">
+            <span class="craft-stat tnum">18</span>
+            <h3 data-i18n="crAchTitle">Succès à débloquer</h3>
+            <p data-i18n="crAchDesc">De la Première Étincelle à Transcendance 8192, en passant par Triple Fusion, Maître Fièvre et Explorateur des 5 mondes.</p>
+          </div>
+
+          <div class="craft-pillar">
+            <span class="craft-stat tnum">PCM</span>
+            <h3 data-i18n="crAudioTitle">Audio synthétisé</h3>
+            <p data-i18n="crAudioDesc">Zéro fichier MP3 : un moteur PCM génère en temps réel des harmonies pentatoniques qui grimpent avec vos fusions.</p>
+          </div>
+
+          <div class="craft-pillar">
+            <span class="craft-stat tnum">120 Hz</span>
+            <h3 data-i18n="crHapticTitle">Haptique &amp; VFX natifs</h3>
+            <p data-i18n="crHapticDesc">VibrationEffect hiérarchisé (API 24–35), particules sur Canvas Compose et respect automatique du mode mouvements réduits.</p>
+          </div>
+
+          <div class="craft-pillar">
+            <span class="craft-stat tnum">0 Ko</span>
+            <h3 data-i18n="crPrivacyTitle">Zéro traceur, 100 % local</h3>
+            <p data-i18n="crPrivacyDesc">Aucune permission réseau, aucune publicité, aucune télémétrie. Uniquement la permission VIBRATE, code source ouvert MIT.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Integrated Tabbed Documentation Portal -->
+    <section class="section reveal" id="docs" aria-labelledby="docs-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="docsKicker">Documentation Intégrée</p>
+          <h2 class="section-title" id="docs-heading" data-i18n="docsTitle">Tout pour jouer, installer, compiler et vérifier.</h2>
+          <p class="section-desc" data-i18n="docsDesc">
+            Guides complets directement accessibles sur cette page et synchronisés avec les documents du dépôt GitHub.
+          </p>
+        </div>
+
+        <div class="docs-shell">
+          <div class="docs-tablist" role="tablist" aria-label="Sections de documentation">
+            <button type="button" class="docs-tab" role="tab" id="tab-quickstart" aria-selected="true" aria-controls="panel-quickstart" data-doc-tab="quickstart" data-i18n="docTabQuick">Démarrage &amp; Contrôles</button>
+            <button type="button" class="docs-tab" role="tab" id="tab-obtainium" aria-selected="false" aria-controls="panel-obtainium" data-doc-tab="obtainium" data-i18n="docTabObt">Obtainium &amp; Auto-MàJ</button>
+            <button type="button" class="docs-tab" role="tab" id="tab-playstore" aria-selected="false" aria-controls="panel-playstore" data-doc-tab="playstore" data-i18n="docTabPlay">Play Store (.aab) &amp; Signature</button>
+            <button type="button" class="docs-tab" role="tab" id="tab-build" aria-selected="false" aria-controls="panel-build" data-doc-tab="build" data-i18n="docTabBuild">Compilation Locale</button>
+            <button type="button" class="docs-tab" role="tab" id="tab-security" aria-selected="false" aria-controls="panel-security" data-doc-tab="security" data-i18n="docTabSec">Sécurité &amp; Vérification</button>
+          </div>
+
+          <!-- Panel 1: Quick Start & Controls -->
+          <div class="docs-panel" role="tabpanel" id="panel-quickstart" aria-labelledby="tab-quickstart" data-doc-panel="quickstart">
+            <h3 data-i18n="dqTitle">Démarrage rapide &amp; mécaniques PRISMA</h3>
+            <p data-i18n="dqIntro">
+              Glissez dans l’une des quatre directions pour déplacer toutes les tuiles simultanément. Deux tuiles identiques fusionnent en une tuile de valeur double, au plus une fois par coup.
+            </p>
+            <h4 data-i18n="dqMechTitle">Combos, Mode Prisme (Fièvre) &amp; Pouvoirs</h4>
+            <ul>
+              <li data-i18n="dqMech1"><strong>Multiplicateur de Combo :</strong> enchaîner des coups contenant au moins une fusion fait grimper le bonus de +0,25× par coup consécutif (plafonné à 3,0×).</li>
+              <li data-i18n="dqMech2"><strong>Mode Prisme ×2 :</strong> chaque fusion remplit la jauge lumineuse. Une fois pleine, vos 5 prochains coups doublent tous les points gagnés (cumulable avec les combos !).</li>
+              <li data-i18n="dqMech3"><strong>Énergie Prisme (0–100) :</strong> alimente les deux pouvoirs tactiques : <em>Échanger</em> (30 ⚡, intervertit 2 tuiles non gelées) et <em>Éclair 2</em> (45 ⚡, dissipe toutes les tuiles « 2 »).</li>
+              <li data-i18n="dqMech4"><strong>Annuler :</strong> 5 charges par partie permettant de remonter jusqu’à 5 coups en arrière sans dépenser d’énergie.</li>
+            </ul>
+            <h4 data-i18n="dqCtrlTitle">Raccourcis sur cette démo Web</h4>
+            <p data-i18n="dqCtrlBody">
+              Utilisez les touches fléchées, <code class="mono">WASD</code>, le glisser-déposer à la souris ou le balayage tactile. Appuyez sur <code class="mono">U</code> ou <code class="mono">Z</code> pour annuler le dernier coup.
+            </p>
+          </div>
+
+          <!-- Panel 2: Obtainium Setup -->
+          <div class="docs-panel" role="tabpanel" id="panel-obtainium" aria-labelledby="tab-obtainium" data-doc-panel="obtainium" hidden>
+            <h3 data-i18n="doTitle">Installer et maintenir PRISMA 2048 à jour via Obtainium</h3>
+            <p data-i18n="doIntro">
+              Obtainium suit directement les GitHub Releases officielles de <code class="mono">hdg-agent/2048</code> et installe l’APK signé universel dès qu’une nouvelle balise est publiée.
+            </p>
+            <ol>
+              <li data-i18n="doStep1">Installez <strong>Obtainium</strong> sur votre téléphone Android depuis son dépôt officiel GitHub.</li>
+              <li data-i18n="doStep2">Appuyez sur <strong>« Ajouter dans Obtainium »</strong> (ou scannez le QR code <em>Obtainium 1-Clic</em>) pour importer la configuration pré-remplie via le lien profond <code class="mono">obtainium://app/...</code>.</li>
+              <li data-i18n="doStep3">Vous pouvez aussi coller l’URL simple <code class="mono">https://github.com/hdg-agent/2048</code> (ou importer le JSON ci-dessous dans <em>Importer/Exporter → Importer JSON</em>).</li>
+            </ol>
+            <h4 data-i18n="doJsonTitle">Configuration JSON canonique (site/obtainium.json)</h4>
+            <div class="code-block-wrap">
+              <pre class="code-block" id="docs-obtainium-json"></pre>
+              <button type="button" class="copy-inline-btn" data-copy-target="docs-obtainium-json" data-i18n="copyBtn">Copier</button>
+            </div>
+          </div>
+
+          <!-- Panel 3: Play Store .aab & Signing Architecture -->
+          <div class="docs-panel" role="tabpanel" id="panel-playstore" aria-labelledby="tab-playstore" data-doc-panel="playstore" hidden>
+            <h3 data-i18n="dpTitle">Architecture de publication Play Store (.aab) &amp; CI/CD</h3>
+            <p data-i18n="dpIntro">
+              Chaque balise Git <code class="mono">v*.*.*</code> déclenche le workflow <code class="mono">.github/workflows/release.yml</code> qui exécute tous les tests unitaires, compile simultanément l’APK universel et l’Android App Bundle (<code class="mono">.aab</code>), les signe avec le certificat de production et vérifie chaque binaire avant publication.
+            </p>
+            <ul>
+              <li data-i18n="dpItem1"><strong>Identifiant d’application :</strong> <code class="mono">com.hdgagent.prisma2048</code> (minSdk 24, targetSdk 35, compileSdk 35).</li>
+              <li data-i18n="dpItem2"><strong>Optimisation Release :</strong> R8 activé (<code class="mono">isMinifyEnabled = true</code>, <code class="mono">isShrinkResources = true</code>) avec règles ProGuard dédiées.</li>
+              <li data-i18n="dpItem3"><strong>Play App Signing :</strong> téléversez directement <code class="mono">prisma-2048-vX.Y.Z-playstore.aab</code> dans Google Play Console ; votre clé locale reste en sécurité dans les GitHub Secrets chiffrés (<code class="mono">ANDROID_KEYSTORE_BASE64</code>) et n’est jamais commise dans le dépôt.</li>
+              <li data-i18n="dpItem4"><strong>Zéro coût hébergement :</strong> 100 % compatible offre gratuite GitHub (Actions publiques, GitHub Releases, GitHub Pages sans Git LFS).</li>
+            </ul>
+          </div>
+
+          <!-- Panel 4: Local Build Instructions -->
+          <div class="docs-panel" role="tabpanel" id="panel-build" aria-labelledby="tab-build" data-doc-panel="build" hidden>
+            <h3 data-i18n="dbTitle">Compiler PRISMA 2048 en local</h3>
+            <p data-i18n="dbIntro">
+              Prérequis : <strong>JDK 21</strong> et <strong>Android SDK Platform 35</strong> (build-tools 35.0.0). Le projet embarque le Gradle Wrapper officiel dans <code class="mono">android/</code>.
+            </p>
+            <div class="code-block-wrap">
+              <pre class="code-block" id="docs-build-cmds">git clone https://github.com/hdg-agent/2048.git
+cd 2048/android
+
+# Tests unitaires + lint + APK Debug
+./gradlew testDebugUnitTest lintDebug assembleDebug
+
+# Compilation Release signée (APK universel + Play Store AAB)
+export PRISMA_KEYSTORE_PATH="/chemin/vers/prisma2048-release.jks"
+export PRISMA_KEY_ALIAS="prisma2048"
+export PRISMA_KEYSTORE_PASSWORD="***"
+export PRISMA_KEY_PASSWORD="***"
+./gradlew assembleRelease bundleRelease</pre>
+              <button type="button" class="copy-inline-btn" data-copy-target="docs-build-cmds" data-i18n="copyBtn">Copier</button>
+            </div>
+            <p data-i18n="dbOut">
+              Les sorties signées sont générées dans <code class="mono">android/app/build/outputs/apk/release/</code> et <code class="mono">android/app/build/outputs/bundle/release/</code>.
+            </p>
+          </div>
+
+          <!-- Panel 5: Security & Verification -->
+          <div class="docs-panel" role="tabpanel" id="panel-security" aria-labelledby="tab-security" data-doc-panel="security" hidden>
+            <h3 data-i18n="dsTitle">Vérification cryptographique &amp; empreinte du certificat</h3>
+            <p data-i18n="dsIntro">
+              Avant d’installer un APK téléchargé manuellement, vous pouvez vérifier son intégrité SHA-256 et contrôler que sa signature correspond exactement au certificat officiel de PRISMA 2048 :
+            </p>
+
+            <table class="cert-table">
+              <tbody>
+                <tr>
+                  <th data-i18n="certSubjectLabel">Sujet / Émetteur</th>
+                  <td class="mono">CN=PRISMA 2048, OU=Mobile, O=hdg-agent, L=Paris, C=FR</td>
+                </tr>
+                <tr>
+                  <th data-i18n="certAlgoLabel">Clé &amp; Validité</th>
+                  <td class="mono">RSA 4096 bits · SHA384withRSA · 2026-12-29 → 2054-05-16</td>
+                </tr>
+                <tr>
+                  <th>SHA-256 (apksigner)</th>
+                  <td class="mono" id="cert-sha256-hex">050d50e166ab61bf00c9b4bc6bc07ad5272a6870aef29cdad9c312fd4fed1f4e</td>
+                </tr>
+                <tr>
+                  <th>SHA-256 (keytool)</th>
+                  <td class="mono">05:0D:50:E1:66:AB:61:BF:00:C9:B4:BC:6B:C0:7A:D5:27:2A:68:70:AE:F2:9C:DA:D9:C3:12:FD:4F:ED:1F:4E</td>
+                </tr>
+                <tr>
+                  <th>SHA-1</th>
+                  <td class="mono">0E:48:28:03:54:99:F2:A7:0F:C7:FD:68:60:AC:5B:91:5D:96:43:64</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h4 data-i18n="dsCmdTitle">Commandes de vérification</h4>
+            <div class="code-block-wrap">
+              <pre class="code-block" id="docs-verify-cmds"># 1. Vérifier l'empreinte SHA-256 du fichier téléchargé
+sha256sum -c SHA256SUMS.txt --ignore-missing
+
+# 2. Vérifier la signature APK v2/v3 et l'empreinte du certificat
+apksigner verify --verbose --print-certs prisma-2048-v1.0.0-universal-release.apk</pre>
+              <button type="button" class="copy-inline-btn" data-copy-target="docs-verify-cmds" data-i18n="copyBtn">Copier</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>PRISMA 2048</strong> ·
+        <span data-i18n="footerLicense">Open source sous licence MIT · Conçu par hdg-agent</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/hdg-agent/2048" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/hdg-agent/2048/releases" target="_blank" rel="noopener noreferrer" data-i18n="footerReleases">Releases</a>
+        <a href="obtainium.json" target="_blank" rel="noopener noreferrer">obtainium.json</a>
+        <a href="https://github.com/hdg-agent/2048/issues" target="_blank" rel="noopener noreferrer" data-i18n="footerIssues">Signaler un bug</a>
+        <a href="#play" data-i18n="footerTop">Haut de page ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
+
+  <script src="qr.js"></script>
+  <script src="audio-synth.js"></script>
+  <script src="game-demo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

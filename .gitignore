@@ -1,0 +1,67 @@
+# ==============================================================================
+# PRISMA 2048 — .gitignore
+# Strictly excludes Android signing keystores, secrets, and build artifacts.
+# ==============================================================================
+
+# --- Signing & Secrets (NEVER commit!) ---
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.pk8
+keystore.properties
+android/keystore.properties
+keystore.env
+.keys/
+*.env
+.env.*
+local.properties
+android/local.properties
+
+# --- Android & Gradle Build Artifacts ---
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/captures/
+android/.cxx/
+android/.externalNativeBuild/
+.gradle/
+build/
+**/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.hprof
+
+# --- Kotlin & JVM ---
+.kotlin/
+hs_err_pid*.log
+replay_pid*.log
+
+# --- IDEs & Editors ---
+.idea/
+android/.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- OS Metadata ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+._*
+
+# --- Temporary & Logs ---
+*.log
+*.tmp
+tmp/
+dist/
+coverage/

@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android Test, Lint & Debug Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify offline privacy manifest (no INTERNET permission)
+        run: |
+          if grep -q "android.permission.INTERNET" android/app/src/main/AndroidManifest.xml; then
+            echo "::error::PRISMA 2048 must stay 100% offline — remove INTERNET permission!"
+            exit 1
+          fi
+          echo "Manifest privacy check passed: zero network permissions."
+
+      - name: Run unit tests, Android Lint & debug build
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace
+
+  site-and-config:
+    name: Site JS, Obtainium Config & Hygiene Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check site JavaScript syntax
+        run: |
+          shopt -s nullglob
+          js_files=(site/*.js)
+          if [ "${#js_files[@]}" -eq 0 ]; then
+            echo "::error::No JavaScript files found in site/"
+            exit 1
+          fi
+          for f in "${js_files[@]}"; do
+            echo "Checking $f..."
+            node --check "$f"
+          done
+
+      - name: Validate obtainium.json and site/obtainium.json
+        run: |
+          python3 - <<'PY'
+          import json, re, pathlib
+
+          root_cfg = json.loads(pathlib.Path("obtainium.json").read_text(encoding="utf-8"))
+          site_cfg = json.loads(pathlib.Path("site/obtainium.json").read_text(encoding="utf-8"))
+
+          assert root_cfg == site_cfg, "obtainium.json and site/obtainium.json must match identically!"
+          assert root_cfg["id"] == "com.hdgagent.prisma2048"
+          assert root_cfg["url"] == "https://github.com/hdg-agent/2048"
+          assert root_cfg["author"] == "hdg-agent"
+          assert root_cfg["name"] == "PRISMA 2048"
+
+          settings = json.loads(root_cfg["additionalSettings"])
+          rx = settings["apkFilterRegEx"]
+          assert re.search(rx, "prisma-2048-v1.0.0-universal-release.apk"), f"Regex {rx} did not match APK"
+          assert not re.search(rx, "prisma-2048-v1.0.0-playstore.aab"), f"Regex {rx} must not match AAB"
+          assert not re.search(rx, "SHA256SUMS.txt"), f"Regex {rx} must not match checksums"
+          print("Obtainium JSON validation passed:", rx)
+          PY
+
+      - name: Check repository secret hygiene
+        run: |
+          if git ls-files | grep -E '\.(jks|keystore|p12|pfx|pk8)$|keystore\.properties$|keystore\.env$'; then
+            echo "::error::Secret or keystore file detected in git index!"
+            exit 1
+          fi
+          echo "Repository hygiene check passed: zero keystore or secret files tracked."

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="prisma_alabaster">#FBF4EC</color>
+    <color name="prisma_board_warm">#E6D5C3</color>
+    <color name="prisma_coral">#F25C54</color>
+    <color name="prisma_amber">#F7B24B</color>
+    <color name="prisma_crimson">#C83E4D</color>
+    <color name="prisma_ink">#2B1E1A</color>
+    <color name="ic_launcher_background">#F26A4B</color>
+</resources>

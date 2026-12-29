@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Crisp monochrome 2x2 prism tile emblem sized cleanly within 66dp safe circle -->
+    <!-- Top-Left outlined prism tile -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M37.5,33.5 L48.8,33.5 Q52,33.5 52,36.7 L52,48.8 Q52,52 48.8,52 L37.5,52 Q34,52 34,48.8 L34,36.7 Q34,33.5 37.5,33.5 Z M38.5,37.2 L47.5,37.2 Q48.3,37.2 48.3,38 L48.3,47.5 Q48.3,48.3 47.5,48.3 L38.5,48.3 Q37.7,48.3 37.7,47.5 L37.7,38 Q37.7,37.2 38.5,37.2 Z" />
+
+    <!-- Top-Right solid tile -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M59.2,33.5 L70.5,33.5 Q74,33.5 74,36.7 L74,48.8 Q74,52 70.5,52 L59.2,52 Q56,52 56,48.8 L56,36.7 Q56,33.5 59.2,33.5 Z" />
+
+    <!-- Bottom-Left solid tile -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37.5,56 L48.8,56 Q52,56 52,59.2 L52,70.5 Q52,74 48.8,74 L37.5,74 Q34,74 34,70.5 L34,59.2 Q34,56 37.5,56 Z" />
+
+    <!-- Bottom-Right hero tile with punched 4-point prism star -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M59.2,56 L70.5,56 Q74,56 74,59.2 L74,70.5 Q74,74 70.5,74 L59.2,74 Q56,74 56,70.5 L56,59.2 Q56,56 59.2,56 Z M65,58.8 L66.8,63.2 L71.2,65 L66.8,66.8 L65,71.2 L63.2,66.8 L58.8,65 L63.2,63.2 Z" />
+</vector>

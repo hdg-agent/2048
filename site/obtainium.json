@@ -1,0 +1,9 @@
+{
+  "id": "com.hdgagent.prisma2048",
+  "url": "https://github.com/hdg-agent/2048",
+  "author": "hdg-agent",
+  "name": "PRISMA 2048",
+  "preferredApkIndex": 0,
+  "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"verifyLatestTag\":false,\"versionDetection\":true,\"apkFilterRegEx\":\"prisma-2048-.*-universal-release\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":false,\"appName\":\"PRISMA 2048\"}",
+  "overrideSource": "GitHub"
+}

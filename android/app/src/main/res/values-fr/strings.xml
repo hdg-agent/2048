@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PRISMA 2048</string>
+    <string name="app_tagline">2048 Lumineux et Tactile</string>
+    <string name="cd_game_board">Plateau de jeu PRISMA 2048</string>
+    <string name="cd_new_game">Nouvelle partie</string>
+    <string name="cd_undo">Annuler le coup</string>
+    <string name="cd_swap">Échanger deux tuiles</string>
+    <string name="cd_zap_low">Pulvériser toutes les tuiles 2</string>
+    <string name="cd_modes">Modes de jeu</string>
+    <string name="cd_themes">Mondes chromatiques</string>
+    <string name="cd_achievements">Succès et statistiques</string>
+    <string name="cd_settings">Paramètres</string>
+</resources>

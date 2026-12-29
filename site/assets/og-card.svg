@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="PRISMA 2048 — Native Android 2048 Game">
+  <defs>
+    <linearGradient id="canvasBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBF4EC"/>
+      <stop offset="60%" stop-color="#F5E8D8"/>
+      <stop offset="100%" stop-color="#EEDAC6"/>
+    </linearGradient>
+    <radialGradient id="warmGlow" cx="76%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#F39A58" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#E8724A" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FBF4EC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="prismTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF8EE"/>
+      <stop offset="100%" stop-color="#FFD48A"/>
+    </linearGradient>
+    <linearGradient id="prismLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F28A48"/>
+      <stop offset="100%" stop-color="#C83E2B"/>
+    </linearGradient>
+    <linearGradient id="prismRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD36B"/>
+      <stop offset="100%" stop-color="#A82C28"/>
+    </linearGradient>
+    <linearGradient id="tile2048" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD86B"/>
+      <stop offset="50%" stop-color="#F48A3B"/>
+      <stop offset="100%" stop-color="#D9453B"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#59351E" flood-opacity="0.16"/>
+    </filter>
+    <filter id="tileShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#522C16" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#canvasBg)"/>
+  <rect width="1200" height="630" fill="url(#warmGlow)"/>
+
+  <!-- Left editorial column -->
+  <g transform="translate(86, 118)">
+    <!-- Prism emblem -->
+    <g transform="translate(0, 0)">
+      <rect width="64" height="64" rx="16" fill="#D95338"/>
+      <polygon points="32,10 53,27 32,34 11,27" fill="url(#prismTop)"/>
+      <polygon points="11,27 32,34 32,55 17,45" fill="url(#prismLeft)"/>
+      <polygon points="53,27 47,45 32,55 32,34" fill="url(#prismRight)"/>
+      <polygon points="32,18 42,28 32,42 22,28" fill="#FFF9F0"/>
+    </g>
+    <text x="82" y="42" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700" letter-spacing="2.4" fill="#8C4E34">PRISMA 2048</text>
+
+    <text x="0" y="156" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="800" letter-spacing="-2" fill="#231A14">Le 2048 tactile,</text>
+    <text x="0" y="232" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="800" letter-spacing="-2" fill="#D14930">réinventé.</text>
+
+    <text x="0" y="294" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500" fill="#5D4A3D">Android natif · Kotlin &amp; Jetpack Compose</text>
+    <text x="0" y="330" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" fill="#7D6758">7 modes · 5 mondes chromatiques · Mode Fièvre · 0 traceur</text>
+
+    <!-- Swatch bar of 5 worlds -->
+    <g transform="translate(0, 382)">
+      <circle cx="14" cy="14" r="14" fill="#D95338"/>
+      <circle cx="52" cy="14" r="14" fill="#1C97A8"/>
+      <circle cx="90" cy="14" r="14" fill="#D96B84"/>
+      <circle cx="128" cy="14" r="14" fill="#1B222C"/>
+      <circle cx="128" cy="14" r="6" fill="#B4F03C"/>
+      <circle cx="166" cy="14" r="14" fill="#0072B2"/>
+      <text x="200" y="21" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" font-weight="600" fill="#5D4A3D">hdg-agent.github.io/2048</text>
+    </g>
+  </g>
+
+  <!-- Right tactile ceramic 4x4 board preview -->
+  <g transform="translate(714, 98)" filter="url(#cardShadow)">
+    <rect width="414" height="434" rx="34" fill="#FFFDF9" stroke="#E8D6C3" stroke-width="2"/>
+    <rect x="20" y="20" width="374" height="374" rx="22" fill="#E3D0BC"/>
+
+    <!-- Row 0 -->
+    <rect x="34" y="34" width="79" height="79" rx="14" fill="#EFE2D3"/>
+    <g filter="url(#tileShadow)">
+      <rect x="123" y="34" width="79" height="79" rx="14" fill="#FBEADB"/>
+      <text x="162.5" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="30" font-weight="800" fill="#5A4232">2</text>
+    </g>
+    <g filter="url(#tileShadow)">
+      <rect x="212" y="34" width="79" height="79" rx="14" fill="#F8D2B0"/>
+      <text x="251.5" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="30" font-weight="800" fill="#5A3924">4</text>
+    </g>
+    <g filter="url(#tileShadow)">
+      <rect x="301" y="34" width="79" height="79" rx="14" fill="#F4A366"/>
+      <text x="340.5" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="30" font-weight="800" fill="#FFFDF9">8</text>
+    </g>
+
+    <!-- Row 1 -->
+    <g filter="url(#tileShadow)">
+      <rect x="34" y="123" width="79" height="79" rx="14" fill="#EF7C4D"/>
+      <text x="73.5" y="173" text-anchor="middle" font-family="system-ui, sans-serif" font-size="28" font-weight="800" fill="#FFFDF9">16</text>
+    </g>
+    <g filter="url(#tileShadow)">
+      <rect x="123" y="123" width="79" height="79" rx="14" fill="#E45A3E"/>
+      <text x="162.5" y="173" text-anchor="middle" font-family="system-ui, sans-serif" font-size="28" font-weight="800" fill="#FFFDF9">32</text>
+    </g>
+    <g filter="url(#tileShadow)">
+      <rect x="212" y="123" width="79" height="79" rx="14" fill="#CC393C"/>
+      <text x="251.5" y="173" text-anchor="middle" font-family="system-ui, sans-serif" font-size="28" font-weight="800" fill="#FFFDF9">64</text>
+    </g>
+    <rect x="301" y="123" width="79" height="79" rx="14" fill="#EFE2D3"/>
+
+    <!-- Row 2 -->
+    <g filter="url(#tileShadow)">
+      <rect x="34" y="212" width="79" height="79" rx="14" fill="#EBB44A"/>
+      <text x="73.5" y="261" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="800" fill="#FFFDF9">128</text>
+    </g>
+    <g filter="url(#tileShadow)">
+      <rect x="123" y="212" width="79" height="79" rx="14" fill="#E7942E"/>
+      <text x="162.5" y="261" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="800" fill="#FFFDF9">256</text>
+    </g>
+    <g filter="url(#tileShadow)">
+      <rect x="212" y="212" width="79" height="79" rx="14" fill="#E07323"/>
+      <text x="251.5" y="261" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="800" fill="#FFFDF9">512</text>
+    </g>
+    <g filter="url(#tileShadow)">
+      <rect x="301" y="212" width="79" height="79" rx="14" fill="#23908B"/>
+      <text x="340.5" y="260" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#FFFDF9">1024</text>
+    </g>
+
+    <!-- Row 3 -->
+    <rect x="34" y="301" width="79" height="79" rx="14" fill="#EFE2D3"/>
+    <rect x="123" y="301" width="79" height="79" rx="14" fill="#EFE2D3"/>
+    <g filter="url(#tileShadow)">
+      <rect x="212" y="301" width="79" height="79" rx="14" fill="#F4A366"/>
+      <text x="251.5" y="351" text-anchor="middle" font-family="system-ui, sans-serif" font-size="30" font-weight="800" fill="#FFFDF9">8</text>
+    </g>
+    <g filter="url(#tileShadow)">
+      <rect x="301" y="301" width="79" height="79" rx="14" fill="url(#tile2048)"/>
+      <text x="340.5" y="349" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#FFFDF9">2048</text>
+    </g>
+
+    <!-- Subtle footer bar inside card -->
+    <text x="207" y="418" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" letter-spacing="1.8" fill="#8C6D58">SIGNED APK · OBTAINIUM · PLAY STORE AAB</text>
+  </g>
+</svg>

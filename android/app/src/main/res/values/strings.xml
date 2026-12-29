@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PRISMA 2048</string>
+    <string name="app_tagline">Luminous Tactile 2048</string>
+    <string name="cd_game_board">PRISMA 2048 game board</string>
+    <string name="cd_new_game">New game</string>
+    <string name="cd_undo">Undo move</string>
+    <string name="cd_swap">Swap two tiles</string>
+    <string name="cd_zap_low">Shatter all 2 tiles</string>
+    <string name="cd_modes">Game modes</string>
+    <string name="cd_themes">Color worlds</string>
+    <string name="cd_achievements">Achievements and stats</string>
+    <string name="cd_settings">Settings</string>
+</resources>

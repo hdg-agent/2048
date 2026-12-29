@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft warm ambient drop shadow under ceramic board badge -->
+    <path
+        android:fillColor="#404E151C"
+        android:pathData="M38,31 L70,31 Q78,31 78,39 L78,71 Q78,79 70,79 L38,79 Q30,79 30,71 L30,39 Q30,31 38,31 Z" />
+
+    <!-- Outer rounded ceramic prism bezel (48x48dp centered at 54,54 — generous safe-zone breathing room) -->
+    <path android:pathData="M38,30 L70,30 Q78,30 78,38 L78,70 Q78,78 70,78 L38,78 Q30,78 30,70 L30,38 Q30,30 38,30 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="30"
+                android:startY="30"
+                android:endX="78"
+                android:endY="78"
+                android:type="linear">
+                <item android:color="#FFFBF5" android:offset="0.0" />
+                <item android:color="#F4E2CE" android:offset="0.58" />
+                <item android:color="#E2C3A6" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crisp top specular highlight along ceramic bezel -->
+    <path
+        android:fillColor="#75FFFFFF"
+        android:pathData="M38,30.6 L70,30.6 Q76.8,30.6 77.3,36.8 L77.3,38.4 Q76.4,32.6 70,32.6 L38,32.6 Q31.6,32.6 30.7,38.4 L30.7,36.8 Q31.2,30.6 38,30.6 Z" />
+
+    <!-- 2x2 Tactile Prism Tiles (geometric 2048 motif) -->
+
+    <!-- Tile 1 (Top-Left: Ivory Pearl "2") -->
+    <path android:pathData="M38,34.5 L49,34.5 Q52.2,34.5 52.2,37.7 L52.2,49 Q52.2,52.2 49,52.2 L38,52.2 Q34.5,52.2 34.5,49 L34.5,37.7 Q34.5,34.5 38,34.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="34.5"
+                android:startY="34.5"
+                android:endX="52.2"
+                android:endY="52.2"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#FCE9D8" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Subtle apricot prism facet on Tile 1 -->
+    <path
+        android:fillColor="#4DF28C5C"
+        android:pathData="M43.35,38.2 L48.5,43.35 L43.35,48.5 L38.2,43.35 Z" />
+
+    <!-- Tile 2 (Top-Right: Solar Apricot "8") -->
+    <path android:pathData="M59,34.5 L70,34.5 Q73.5,34.5 73.5,37.7 L73.5,49 Q73.5,52.2 70,52.2 L59,52.2 Q55.8,52.2 55.8,49 L55.8,37.7 Q55.8,34.5 59,34.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="55.8"
+                android:startY="34.5"
+                android:endX="73.5"
+                android:endY="52.2"
+                android:type="linear">
+                <item android:color="#FFC36B" android:offset="0.0" />
+                <item android:color="#F4863C" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Diagonal sheen on Tile 2 -->
+    <path
+        android:fillColor="#48FFF8E8"
+        android:pathData="M59,34.5 L70,34.5 Q73.5,34.5 73.5,37.7 L73.5,39.5 L55.8,47.5 L55.8,37.7 Q55.8,34.5 59,34.5 Z" />
+
+    <!-- Tile 3 (Bottom-Left: Vibrant Coral Crimson "64") -->
+    <path android:pathData="M38,55.8 L49,55.8 Q52.2,55.8 52.2,59 L52.2,70 Q52.2,73.5 49,73.5 L38,73.5 Q34.5,73.5 34.5,70 L34.5,59 Q34.5,55.8 38,55.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="34.5"
+                android:startY="55.8"
+                android:endX="52.2"
+                android:endY="73.5"
+                android:type="linear">
+                <item android:color="#F76455" android:offset="0.0" />
+                <item android:color="#C62B45" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Diagonal sheen on Tile 3 -->
+    <path
+        android:fillColor="#38FFFFFF"
+        android:pathData="M38,55.8 L49,55.8 Q52.2,55.8 52.2,59 L52.2,60.8 L34.5,68.8 L34.5,59 Q34.5,55.8 38,55.8 Z" />
+
+    <!-- Tile 4 (Bottom-Right: Hero Prismatic Gold Jewel "2048") -->
+    <path android:pathData="M59,55.8 L70,55.8 Q73.5,55.8 73.5,59 L73.5,70 Q73.5,73.5 70,73.5 L59,73.5 Q55.8,73.5 55.8,70 L55.8,59 Q55.8,55.8 59,55.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="55.8"
+                android:startY="55.8"
+                android:endX="73.5"
+                android:endY="73.5"
+                android:type="linear">
+                <item android:color="#FFF5A8" android:offset="0.0" />
+                <item android:color="#FFBF3C" android:offset="0.52" />
+                <item android:color="#EF7A2A" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Faceted 4-point prism star sparkle in Hero Tile 4 -->
+    <path
+        android:fillColor="#F0FFFFFF"
+        android:pathData="M64.65,58.6 L66.4,62.9 L70.7,64.65 L66.4,66.4 L64.65,70.7 L62.9,66.4 L58.6,64.65 L62.9,62.9 Z" />
+
+    <!-- Center jewel nexus uniting all 4 tiles -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,49.4 L58.6,54 L54,58.6 L49.4,54 Z" />
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M54,51.6 L56.4,54 L54,56.4 L51.6,54 Z" />
+</vector>
