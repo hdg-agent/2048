@@ -10,7 +10,7 @@
   const REPO_NAME = '2048';
   const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
   const LATEST_RELEASE_API = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
-  const FALLBACK_TAG = 'v1.0.0';
+  const FALLBACK_TAG = 'v1.0.1';
 
   // Canonical Obtainium configuration — mirrored byte-for-byte with /obtainium.json & site/obtainium.json
   const OBTAINIUM_CONFIG = {

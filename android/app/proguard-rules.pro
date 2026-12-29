@@ -6,8 +6,8 @@
     public static ** valueOf(java.lang.String);
 }
 
-# Preserve ViewModel constructors invoked by AndroidViewModelFactory
--keepclassmembers class * extends androidx.lifecycle.AndroidViewModel {
+# Preserve ViewModel class and constructors invoked by AndroidViewModelFactory
+-keep class * extends androidx.lifecycle.AndroidViewModel {
     public <init>(android.app.Application);
 }
 

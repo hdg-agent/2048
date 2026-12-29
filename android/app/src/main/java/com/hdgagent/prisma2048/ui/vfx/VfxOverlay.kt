@@ -92,6 +92,7 @@ fun AmbientLivingBackdrop(
 
         val w = size.width
         val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
         val baseAlpha = if (palette.isDark) 0.17f else 0.22f
         val extraAlpha = feverBoost * (if (palette.isDark) 0.12f else 0.10f)
         val orbColors = palette.ambientOrbColors
@@ -103,6 +104,7 @@ fun AmbientLivingBackdrop(
             color: Color,
             alpha: Float
         ) {
+            if (radius <= 0.5f) return
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
@@ -328,7 +330,8 @@ fun VfxCanvasOverlay(
 
         // 1. Supernova radiant radial halo on 2048 victory
         val glowAlpha = engine.supernovaGlowAlpha
-        if (glowAlpha > 0.005f) {
+        val haloRadius = size.maxDimension * 0.72f
+        if (glowAlpha > 0.005f && haloRadius > 0.5f) {
             val haloCenter = if (engine.boardMetrics.isValid) engine.boardMetrics.boardCenter else center
             drawCircle(
                 brush = Brush.radialGradient(
@@ -338,9 +341,9 @@ fun VfxCanvasOverlay(
                         Color.Transparent
                     ),
                     center = haloCenter,
-                    radius = size.maxDimension * 0.72f
+                    radius = haloRadius
                 ),
-                radius = size.maxDimension * 0.72f,
+                radius = haloRadius,
                 center = haloCenter
             )
         }
@@ -460,19 +463,22 @@ private fun DrawScope.drawVfxParticle(
 
     when (pt.shape) {
         ParticleShape.MOTE -> {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        pt.color.copy(alpha = alpha),
-                        pt.color.copy(alpha = alpha * 0.35f),
-                        Color.Transparent
+            val moteRadius = s * 1.6f
+            if (moteRadius > 0.5f) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            pt.color.copy(alpha = alpha),
+                            pt.color.copy(alpha = alpha * 0.35f),
+                            Color.Transparent
+                        ),
+                        center = pos,
+                        radius = moteRadius
                     ),
-                    center = pos,
-                    radius = s * 1.6f
-                ),
-                radius = s * 1.6f,
-                center = pos
-            )
+                    radius = moteRadius,
+                    center = pos
+                )
+            }
         }
 
         ParticleShape.SPARK -> {

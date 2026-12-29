@@ -5,6 +5,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ---
 
+## [1.0.1] — 2026-12-29
+
+### Corrigé / Fixed
+- **Activité de lancement Android (`AndroidManifest.xml`)** : correction de la catégorie d'intent `android.intent.category.CATEGORY_LAUNCHER` en `android.intent.category.LAUNCHER`, permettant l'apparition immédiate de l'icône **PRISMA 2048** dans le lanceur Android et l'activation du bouton **Ouvrir** après installation.
+- **Sécurité rendu Canvas (`VfxOverlay.kt`)** : garde-fous contre les rayons nuls dans `Brush.radialGradient` lors des premières passes de mise en page ou du redimensionnement multi-fenêtre.
+- **Règles R8 (`proguard-rules.pro`)** : conservation explicite des classes `AndroidViewModel` et de leur constructeur `(Application)`.
+- **CI / Release (`ci.yml`, `release.yml`)** : ajout d'une vérification automatique `aapt2 dump badging` validant que `com.hdgagent.prisma2048.MainActivity` est bien déclarée comme `launchable-activity`.
+
+---
+
 ## [1.0.0] — 2026-12-29
 
 ### Ajouté / Added

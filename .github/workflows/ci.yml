@@ -48,6 +48,18 @@ jobs:
           chmod +x ./gradlew
           ./gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace
 
+      - name: Verify APK exposes launchable MainActivity
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          AAPT2="$(find "${SDK_ROOT}/build-tools" -maxdepth 2 -name aapt2 -type f | sort -V | tail -n 1)"
+          BADGING="$("$AAPT2" dump badging android/app/build/outputs/apk/debug/app-debug.apk)"
+          if [[ "$BADGING" != *"launchable-activity: name='com.hdgagent.prisma2048.MainActivity'"* ]]; then
+            echo "::error::APK is missing launchable-activity for com.hdgagent.prisma2048.MainActivity!"
+            exit 1
+          fi
+          echo "Launchable activity verified: com.hdgagent.prisma2048.MainActivity"
+
   site-and-config:
     name: Site JS, Obtainium Config & Hygiene Check
     runs-on: ubuntu-latest

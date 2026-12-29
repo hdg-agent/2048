@@ -108,6 +108,19 @@ jobs:
           cp "$RAW_APK" "${STAGE}/${APK_NAME}"
           cp "$RAW_AAB" "${STAGE}/${AAB_NAME}"
 
+          echo "=== Verifying APK launchable activity (aapt2) ==="
+          AAPT2="$(find "${SDK_ROOT}/build-tools" -maxdepth 2 -name aapt2 -type f | sort -V | tail -n 1)"
+          if [ -z "$AAPT2" ] || [ ! -x "$AAPT2" ]; then
+            echo "::error::Could not locate aapt2 under ${SDK_ROOT}/build-tools"
+            exit 1
+          fi
+          BADGING="$("$AAPT2" dump badging "${STAGE}/${APK_NAME}")"
+          if [[ "$BADGING" != *"launchable-activity: name='com.hdgagent.prisma2048.MainActivity'"* ]]; then
+            echo "::error::Release APK is missing launchable-activity for com.hdgagent.prisma2048.MainActivity!"
+            exit 1
+          fi
+          echo "Launchable activity verified: com.hdgagent.prisma2048.MainActivity"
+
           echo "=== Verifying APK signature (${APKSIGNER}) ==="
           CERT_INFO="$("$APKSIGNER" verify --verbose --print-certs "${STAGE}/${APK_NAME}")"
           echo "$CERT_INFO"
