@@ -38,7 +38,7 @@
         <span class="brand-name">PRISMA <span class="brand-num">2048</span></span>
       </a>
 
-      <nav class="site-nav" aria-label="Navigation principale">
+      <nav class="site-nav" aria-label="Navigation principale" data-i18n-aria="ariaMainNav">
         <a href="#play" id="nav-play" data-i18n="navPlay">Jouer</a>
         <a href="#download" id="nav-download" data-i18n="navDownload">Télécharger</a>
         <a href="#worlds" id="nav-worlds" data-i18n="navWorlds">Mondes</a>
@@ -58,6 +58,7 @@
           class="repo-icon-link"
           id="nav-github"
           aria-label="Dépôt GitHub hdg-agent/2048"
+          data-i18n-aria="ariaGithubRepo"
           title="GitHub · hdg-agent/2048"
         >
           <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -141,7 +142,7 @@
 
         <!-- Tactile Android Playable PRISMA 2048 Demo -->
         <div class="demo-column">
-          <div class="device-frame" aria-label="Démo interactive PRISMA 2048">
+          <div class="device-frame" aria-label="Démo interactive PRISMA 2048" data-i18n-aria="ariaDemoFrame">
             <div class="device-screen">
               <div class="demo-topbar">
                 <div class="demo-title-group">
@@ -182,13 +183,13 @@
                 <span class="fever-label" id="demo-fever-label">Jauge Prisme · 0%</span>
                 <span class="combo-badge tnum" id="demo-combo-badge" aria-live="polite"></span>
               </div>
-              <div class="fever-track" id="demo-fever-track" role="progressbar" aria-label="Mode Prisme">
+              <div class="fever-track" id="demo-fever-track" role="progressbar" aria-label="Progression Mode Prisme" data-i18n-aria="ariaFeverProgress">
                 <div class="fever-fill" id="demo-fever-fill"></div>
               </div>
 
               <!-- Square Board + Canvas VFX + Overlays -->
               <div class="demo-board-shell" id="demo-board-shell">
-                <div class="demo-board" id="demo-board" tabindex="0" role="application" aria-label="Grille interactive PRISMA 2048 4 par 4">
+                <div class="demo-board" id="demo-board" tabindex="0" role="application" aria-label="Grille interactive PRISMA 2048 4 par 4" data-i18n-aria="ariaDemoBoard">
                   <div class="demo-grid-bg" id="demo-grid-bg" aria-hidden="true"></div>
                   <div class="demo-tile-layer" id="demo-tile-layer"></div>
                   <canvas class="demo-vfx-canvas" id="demo-vfx-canvas" aria-hidden="true"></canvas>
@@ -244,7 +245,7 @@
           </div>
 
           <!-- Live 5-World Palette Switcher right beneath playable board -->
-          <div class="theme-dock" role="group" aria-label="Choisir un monde chromatique">
+          <div class="theme-dock" role="group" aria-label="Choisir un monde chromatique" data-i18n-aria="ariaThemeDock">
             <button type="button" class="theme-pill" id="dock-theme-coral" data-set-theme="coral-sun" aria-pressed="true">
               <span class="theme-dot theme-dot-coral" aria-hidden="true"></span>
               <span data-i18n="themeCoralShort">Corail</span>
@@ -343,7 +344,7 @@
                     Recevez automatiquement chaque nouvelle version depuis GitHub Releases sans compte Google ni boutique intermédiaire.
                   </p>
                 </div>
-                <span class="channel-size mono">1-Clic</span>
+                <span class="channel-size mono" data-i18n="chObtBadge">1-Clic</span>
               </div>
               <div class="channel-actions">
                 <a
@@ -407,7 +408,7 @@
           <aside class="qr-station" aria-labelledby="qr-station-title">
             <h3 id="qr-station-title" data-i18n="qrTitle">Scanner depuis votre Android</h3>
 
-            <div class="qr-toggle" role="group" aria-label="Type de QR code">
+            <div class="qr-toggle" role="group" aria-label="Type de QR code" data-i18n-aria="ariaQrType">
               <button type="button" class="qr-tab-btn" id="qr-tab-apk" data-qr-mode="apk" aria-pressed="true" data-i18n="qrTabApk">APK Direct</button>
               <button type="button" class="qr-tab-btn" id="qr-tab-obtainium" data-qr-mode="obtainium" aria-pressed="false" data-i18n="qrTabObt">Obtainium 1-Clic</button>
             </div>
@@ -435,7 +436,7 @@
           </p>
         </div>
 
-        <div class="worlds-grid" role="group" aria-label="Aperçu des 5 mondes chromatiques">
+        <div class="worlds-grid" role="group" aria-label="Aperçu des 5 mondes chromatiques" data-i18n-aria="ariaWorldsGallery">
           <button type="button" class="world-card" id="world-card-coral" data-set-theme="coral-sun" aria-pressed="true">
             <div class="world-swatch" style="background:#E2CFC0;">
               <span class="swatch-tile" style="background:#FBEBD9;color:#5A4131;">2</span>
@@ -542,7 +543,7 @@
           <article class="mode-item">
             <div class="mode-top">
               <h3 class="mode-title" data-i18n="mClassicTitle">Classique</h3>
-              <span class="mode-grid-tag">4×4 · Pur</span>
+              <span class="mode-grid-tag" data-i18n="mClassicTag">4×4 · Pur</span>
             </div>
             <p class="mode-desc" data-i18n="mClassicDesc">Les règles originelles intemporelles, sans pouvoirs tactiques : votre logique pure face à la grille 4×4.</p>
           </article>
@@ -566,7 +567,7 @@
           <article class="mode-item">
             <div class="mode-top">
               <h3 class="mode-title" data-i18n="mMegaTitle">Méga 5×5</h3>
-              <span class="mode-grid-tag">5×5 · Infini</span>
+              <span class="mode-grid-tag" data-i18n="mMegaTag">5×5 · Infini</span>
             </div>
             <p class="mode-desc" data-i18n="mMegaDesc">Vingt-cinq cases pour des combos colossaux et viser sereinement les sommets 4096, 8192 et au-delà.</p>
           </article>
@@ -582,7 +583,7 @@
           <article class="mode-item">
             <div class="mode-top">
               <h3 class="mode-title" data-i18n="mFrostTitle">Blocs de Glace</h3>
-              <span class="mode-grid-tag">4×4 · Givre</span>
+              <span class="mode-grid-tag" data-i18n="mFrostTag">4×4 · Givre</span>
             </div>
             <p class="mode-desc" data-i18n="mFrostDesc">Des tuiles cristallisées se figent sur le plateau : déclenchez une fusion adjacente pour les dégeler et rafler un bonus.</p>
           </article>
@@ -609,7 +610,7 @@
           </div>
 
           <div class="craft-pillar">
-            <span class="craft-stat tnum">0 Ko</span>
+            <span class="craft-stat tnum" data-i18n="crPrivacyStat">0 Ko</span>
             <h3 data-i18n="crPrivacyTitle">Zéro traceur, 100 % local</h3>
             <p data-i18n="crPrivacyDesc">Aucune permission réseau, aucune publicité, aucune télémétrie. Uniquement la permission VIBRATE, code source ouvert MIT.</p>
           </div>
@@ -629,7 +630,7 @@
         </div>
 
         <div class="docs-shell">
-          <div class="docs-tablist" role="tablist" aria-label="Sections de documentation">
+          <div class="docs-tablist" role="tablist" aria-label="Sections de documentation" data-i18n-aria="ariaDocsTabs">
             <button type="button" class="docs-tab" role="tab" id="tab-quickstart" aria-selected="true" aria-controls="panel-quickstart" data-doc-tab="quickstart" data-i18n="docTabQuick">Démarrage &amp; Contrôles</button>
             <button type="button" class="docs-tab" role="tab" id="tab-obtainium" aria-selected="false" aria-controls="panel-obtainium" data-doc-tab="obtainium" data-i18n="docTabObt">Obtainium &amp; Auto-MàJ</button>
             <button type="button" class="docs-tab" role="tab" id="tab-playstore" aria-selected="false" aria-controls="panel-playstore" data-doc-tab="playstore" data-i18n="docTabPlay">Play Store (.aab) &amp; Signature</button>

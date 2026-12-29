@@ -193,7 +193,26 @@
       footerLicense: 'Open source sous licence MIT · Conçu par hdg-agent',
       footerReleases: 'Releases',
       footerIssues: 'Signaler un bug',
-      footerTop: 'Haut de page ↑'
+      footerTop: 'Haut de page ↑',
+      chObtBadge: '1-Clic',
+      mClassicTag: '4×4 · Pur',
+      mMegaTag: '5×5 · Infini',
+      mFrostTag: '4×4 · Givre',
+      crPrivacyStat: '0 Ko',
+      ariaMainNav: 'Navigation principale',
+      ariaGithubRepo: 'Dépôt GitHub hdg-agent/2048',
+      ariaDemoFrame: 'Démo interactive PRISMA 2048',
+      ariaFeverProgress: 'Progression Mode Prisme',
+      ariaDemoBoard: 'Grille interactive PRISMA 2048 4 par 4',
+      ariaThemeDock: 'Choisir un monde chromatique',
+      ariaQrType: 'Type de QR code',
+      ariaWorldsGallery: 'Aperçu des 5 mondes chromatiques',
+      ariaDocsTabs: 'Sections de documentation',
+      buildCmdDebugComment: '# Tests unitaires + lint + APK Debug',
+      buildCmdReleaseComment: '# Compilation Release signée (APK universel + Play Store AAB)',
+      buildCmdKeystorePath: '/chemin/vers/prisma2048-release.jks',
+      verifyCmdStep1: '# 1. Vérifier l’empreinte SHA-256 du fichier téléchargé',
+      verifyCmdStep2: '# 2. Vérifier la signature APK v2/v3 et l’empreinte du certificat'
     },
     en: {
       pageTitle: 'PRISMA 2048 — Tactile Native Android 2048 Game',
@@ -343,7 +362,26 @@
       footerLicense: 'Open source under MIT License · Crafted by hdg-agent',
       footerReleases: 'Releases',
       footerIssues: 'Report an issue',
-      footerTop: 'Back to top ↑'
+      footerTop: 'Back to top ↑',
+      chObtBadge: '1-Tap',
+      mClassicTag: '4×4 · Pure',
+      mMegaTag: '5×5 · Endless',
+      mFrostTag: '4×4 · Frost',
+      crPrivacyStat: '0 KB',
+      ariaMainNav: 'Main navigation',
+      ariaGithubRepo: 'GitHub repository hdg-agent/2048',
+      ariaDemoFrame: 'PRISMA 2048 interactive demo',
+      ariaFeverProgress: 'Prism Fever progress',
+      ariaDemoBoard: 'Interactive PRISMA 2048 4 by 4 board',
+      ariaThemeDock: 'Choose a color world',
+      ariaQrType: 'QR code type',
+      ariaWorldsGallery: 'Preview of the 5 color worlds',
+      ariaDocsTabs: 'Documentation sections',
+      buildCmdDebugComment: '# Unit tests + lint + Debug APK',
+      buildCmdReleaseComment: '# Signed Release build (universal APK + Play Store AAB)',
+      buildCmdKeystorePath: '/path/to/prisma2048-release.jks',
+      verifyCmdStep1: '# 1. Verify SHA-256 checksum of the downloaded file',
+      verifyCmdStep2: '# 2. Verify APK v2/v3 signature and signing certificate fingerprint'
     }
   };
 
@@ -417,8 +455,9 @@
 
   function formatBytes(bytes) {
     if (!Number.isFinite(bytes) || bytes <= 0) return '';
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    const isFr = state.lang === 'fr';
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} ${isFr ? 'Ko' : 'KB'}`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} ${isFr ? 'Mo' : 'MB'}`;
   }
 
   function applyLanguage(lang) {
@@ -505,6 +544,7 @@
     const apkSizeEl = document.getElementById('apk-size-label');
     const aabSizeEl = document.getElementById('aab-size-label');
     const dateEl = document.getElementById('release-date-label');
+    const buildCmds = document.getElementById('docs-build-cmds');
     const verifyCmds = document.getElementById('docs-verify-cmds');
 
     if (heroTag) heroTag.textContent = rel.tag;
@@ -527,11 +567,25 @@
       }
     }
 
+    if (buildCmds) {
+      buildCmds.textContent =
+        `git clone https://github.com/hdg-agent/2048.git\n` +
+        `cd 2048/android\n\n` +
+        `${dict.buildCmdDebugComment}\n` +
+        `./gradlew testDebugUnitTest lintDebug assembleDebug\n\n` +
+        `${dict.buildCmdReleaseComment}\n` +
+        `export PRISMA_KEYSTORE_PATH="${dict.buildCmdKeystorePath}"\n` +
+        `export PRISMA_KEY_ALIAS="prisma2048"\n` +
+        `export PRISMA_KEYSTORE_PASSWORD="***"\n` +
+        `export PRISMA_KEY_PASSWORD="***"\n` +
+        `./gradlew assembleRelease bundleRelease`;
+    }
+
     if (verifyCmds) {
       verifyCmds.textContent =
-        `# 1. SHA-256 checksum verification\n` +
+        `${dict.verifyCmdStep1}\n` +
         `sha256sum -c SHA256SUMS.txt --ignore-missing\n\n` +
-        `# 2. APK v2/v3 signing certificate verification\n` +
+        `${dict.verifyCmdStep2}\n` +
         `apksigner verify --verbose --print-certs ${rel.apkName}`;
     }
   }
