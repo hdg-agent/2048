@@ -49,20 +49,20 @@
 
 ## 4. Énergie Prisme & Pouvoirs tactiques
 
-Dans les modes avec pouvoirs (`hasPowerUps = true`), vous démarrez avec **40 / 100 Énergie Prisme** et **5 charges d'Annulation**.
+Dans les modes avec pouvoirs (`hasPowerUps = true`), vous démarrez à **0 / 100 Énergie Prisme** et **3 charges d'Annulation** afin que chaque pouvoir soit mérité et réellement tactique.
 
 ### Gain d'Énergie Prisme
-- Chaque fusion rapporte : `4 + max(0, log2(valeur) - 2)` énergie.
-- Bonus combo (`combo > 1`) : `+2 × (combo - 1)` énergie.
-- Bonus dégel (mode Blocs de Glace) : `+5` énergie par tuile dégelée.
+- Barème progressif par tuile forgée : `4` (+1), `8` (+2), `16` (+3), `32` (+5), `64` (+7), `128` (+10), `256` (+14), `512+` (+18).
+- Bonus combo (`combo >= 3`) : `+1` à ×3, `+2` à ×4, `+3` à ×5, plafonné à `+4`.
+- Bonus dégel (mode Blocs de Glace) : `+4` énergie par tuile dégelée.
 
 ### Les 3 Pouvoirs
 
 | Pouvoir | Coût | Effet |
 | --- | --- | --- |
-| **Annuler** (`UNDO`) | `0` énergie (1 charge · 5 par partie) | Revient à l'état exact du coup précédent (pile de 5 sauvegardes : grille, score, combo, Fièvre, énergie). |
-| **Échanger** (`SWAP`) | `30` énergie | Active le mode Échange : touchez deux tuiles non gelées pour inverser leurs positions et débloquer une fusion décisive. |
-| **Zap 2** (`ZAP_LOW`) | `45` énergie | Pulvérise instantanément **toutes les tuiles de valeur `2`** présentes sur le plateau avec éclats de particules (requiert au moins un `2`). |
+| **Annuler** (`UNDO`) | `0` énergie (1 charge · 3 par partie) | Revient à l'état exact du coup précédent (pile jusqu'à 5 sauvegardes : grille, score, combo, Fièvre, énergie). |
+| **Échanger** (`SWAP`) | `60` énergie | Active le mode Échange : touchez deux tuiles non gelées pour inverser leurs positions et débloquer une fusion décisive. |
+| **Zap 2** (`ZAP_LOW`) | `85` énergie | Pulvérise instantanément **toutes les tuiles de valeur `2`** présentes sur le plateau avec éclats de particules (requiert au moins un `2`). |
 
 ---
 

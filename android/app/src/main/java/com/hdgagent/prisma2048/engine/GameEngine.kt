@@ -18,17 +18,17 @@ import kotlin.random.Random
 
 object GameConstants {
     const val MAX_UNDO_HISTORY = 5
-    const val INITIAL_UNDO_CHARGES = 5
-    const val INITIAL_PRISM_ENERGY = 40
+    const val INITIAL_UNDO_CHARGES = 3
+    const val INITIAL_PRISM_ENERGY = 0
     const val MAX_PRISM_ENERGY = 100
-    const val SWAP_ENERGY_COST = 30
-    const val ZAP_LOW_ENERGY_COST = 45
+    const val SWAP_ENERGY_COST = 60
+    const val ZAP_LOW_ENERGY_COST = 85
     const val FEVER_DURATION_MOVES = 5
     const val BLITZ_MAX_SECONDS = 180
     const val FROST_SPAWN_INTERVAL = 6
     const val MAX_FROZEN_TILES = 3
     const val THAW_BONUS_BASE_POINTS = 50
-    const val THAW_ENERGY_BONUS = 5
+    const val THAW_ENERGY_BONUS = 4
     const val BLITZ_ACHIEVEMENT_SCORE = 3000
     const val WIN_TILE_VALUE = 2048
 }
@@ -279,12 +279,12 @@ class GameEngine(
         } else if (hadMerge) {
             var chargeDelta = 0f
             for (m in rawMerges) {
-                chargeDelta += 0.08f + 0.02f * log2Int(m.value)
+                chargeDelta += 0.035f + 0.014f * log2Int(m.value)
             }
             if (rawMerges.size > 1) {
-                chargeDelta += 0.05f * (rawMerges.size - 1)
+                chargeDelta += 0.03f * (rawMerges.size - 1)
             }
-            chargeDelta += 0.02f * min(newCombo, 5)
+            chargeDelta += 0.012f * min(newCombo, 5)
 
             val candidateCharge = session.feverCharge + chargeDelta
             if (candidateCharge >= 1.0f) {
@@ -298,7 +298,7 @@ class GameEngine(
             }
         } else {
             newFeverMovesRemaining = 0
-            newFeverCharge = (session.feverCharge - 0.02f).coerceAtLeast(0f)
+            newFeverCharge = (session.feverCharge - 0.025f).coerceAtLeast(0f)
         }
 
         val isFeverScoringMove = wasFeverActive || triggeredFever
@@ -326,14 +326,14 @@ class GameEngine(
         val newScore = session.score + totalPointsGained
         val newMoveCount = session.moveCount + 1
 
-        // Prism energy gain
+        // Balanced Prism energy gain: small merges trickle slowly; big tiles & chains earn real power
         val newPrismEnergy = if (session.mode.hasPowerUps) {
             var energyGain = 0
             for (raw in rawMerges) {
-                energyGain += 4 + (log2Int(raw.value) - 2).coerceAtLeast(0)
+                energyGain += prismEnergyForMerge(raw.value)
             }
-            if (newCombo > 1 && hadMerge) {
-                energyGain += 2 * (newCombo - 1)
+            if (newCombo >= 3 && hadMerge) {
+                energyGain += (newCombo - 2).coerceAtMost(4)
             }
             energyGain += thawedCount * GameConstants.THAW_ENERGY_BONUS
             (session.prismEnergy + energyGain).coerceIn(0, GameConstants.MAX_PRISM_ENERGY)
@@ -919,6 +919,17 @@ class GameEngine(
         fun comboMultiplierFor(comboCount: Int): Double {
             if (comboCount <= 1) return 1.0
             return min(3.0, 1.0 + 0.25 * (comboCount - 1))
+        }
+
+        fun prismEnergyForMerge(mergedValue: Int): Int = when {
+            mergedValue >= 512 -> 18
+            mergedValue >= 256 -> 14
+            mergedValue >= 128 -> 10
+            mergedValue >= 64 -> 7
+            mergedValue >= 32 -> 5
+            mergedValue >= 16 -> 3
+            mergedValue >= 8 -> 2
+            else -> 1
         }
 
         fun log2Int(value: Int): Int {

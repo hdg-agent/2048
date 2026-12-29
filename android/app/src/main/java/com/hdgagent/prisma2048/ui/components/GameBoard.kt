@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -265,28 +266,70 @@ fun PrismaGameBoard(
             val cellSizeDp = with(density) { cellSizePx.toDp() }
             val tileCornerPx = with(density) { tileCorner.toPx() }
 
-            // 1. Recessed tactile empty cell sockets
+            // 1. Carved sculptural board interior & recessed tactile empty cell sockets
             Canvas(modifier = Modifier.fillMaxSize()) {
+                val boardCr = CornerRadius(boardCorner.toPx(), boardCorner.toPx())
+                // Subtle top-to-bottom sculptural depth wash on board tray
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = if (palette.isDark) 0.16f else 0.05f),
+                            Color.Transparent,
+                            Color.White.copy(alpha = if (palette.isDark) 0.04f else 0.10f)
+                        )
+                    ),
+                    cornerRadius = boardCr
+                )
+
                 val cr = CornerRadius(tileCornerPx, tileCornerPx)
+                val insetLip = 2.dp.toPx()
                 for (r in 0 until gridSize) {
                     for (c in 0 until gridSize) {
                         val x = paddingPx + c * (cellSizePx + gapPx)
                         val y = paddingPx + r * (cellSizePx + gapPx)
-                        // Subtle recessed inner socket
+                        // Recessed empty well
                         drawRoundRect(
                             color = palette.emptyCellColor,
                             topLeft = Offset(x, y),
                             size = Size(cellSizePx, cellSizePx),
                             cornerRadius = cr
                         )
+                        // Soft top inner groove shadow inside each well
                         drawRoundRect(
-                            color = palette.emptyCellBorder.copy(alpha = 0.65f),
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Black.copy(alpha = if (palette.isDark) 0.24f else 0.09f),
+                                    Color.Transparent
+                                ),
+                                startY = y,
+                                endY = y + cellSizePx * 0.26f
+                            ),
+                            topLeft = Offset(x, y),
+                            size = Size(cellSizePx, cellSizePx),
+                            cornerRadius = cr
+                        )
+                        // Subtle bottom catch-light rim inside well
+                        drawRoundRect(
+                            color = palette.emptyCellBorder.copy(alpha = 0.55f),
                             topLeft = Offset(x + 0.5f, y + 0.5f),
                             size = Size(cellSizePx - 1f, cellSizePx - 1f),
                             cornerRadius = cr,
-                            style = Stroke(width = 1.2f)
+                            style = Stroke(width = 1.1f)
                         )
                     }
+                }
+
+                // Delicate carved corner jewel accents on the board bezel
+                val dotR = insetLip * 0.72f
+                val cornerInset = paddingPx * 0.45f
+                val accentDot = if (feverActive) palette.accentSecondary else palette.boardBorder
+                listOf(
+                    Offset(cornerInset, cornerInset),
+                    Offset(size.width - cornerInset, cornerInset),
+                    Offset(cornerInset, size.height - cornerInset),
+                    Offset(size.width - cornerInset, size.height - cornerInset)
+                ).forEach { pt ->
+                    drawCircle(accentDot.copy(alpha = 0.55f), radius = dotR, center = pt)
                 }
             }
 
@@ -493,67 +536,227 @@ private fun TileSurfaceContent(
             .clip(tileShape),
         contentAlignment = Alignment.Center
     ) {
-        // Glazed ceramic / glass surface + specular highlight + optional high-contrast watermark + frost crystal
+        // Sculpted 3D glazed ceramic / cut gemstone tile model with progressive tier craftsmanship
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val cr = CornerRadius(cornerRadius.toPx(), cornerRadius.toPx())
+            val w = size.width
+            val h = size.height
+            if (w <= 0f || h <= 0f) return@Canvas
+            val crPx = cornerRadius.toPx()
+            val cr = CornerRadius(crPx, crPx)
+            val baseLipPx = (h * 0.062f).coerceIn(2.2.dp.toPx(), 4.2.dp.toPx())
+            val faceH = (h - baseLipPx).coerceAtLeast(1f)
+            val faceCr = CornerRadius((crPx * 0.94f).coerceAtLeast(2f), (crPx * 0.94f).coerceAtLeast(2f))
 
-            // Base vertical/diagonal luminous gradient
+            // 1. Physical 3D ceramic underside base edge
             drawRoundRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(style.topColor, style.bottomColor),
-                    start = Offset(0f, 0f),
-                    end = Offset(size.width * 0.35f, size.height)
-                ),
+                color = style.bottomColor,
+                cornerRadius = cr
+            )
+            drawRoundRect(
+                color = Color.Black.copy(alpha = if (palette.isDark) 0.34f else 0.20f),
                 cornerRadius = cr
             )
 
-            // Iridescent animated prismatic sweep on 2048+ tiles
+            // 2. Sculpted glazed upper tile face
+            drawRoundRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(style.topColor, style.bottomColor),
+                    start = Offset(w * 0.12f, 0f),
+                    end = Offset(w * 0.85f, faceH)
+                ),
+                topLeft = Offset.Zero,
+                size = Size(w, faceH),
+                cornerRadius = faceCr
+            )
+
+            // 3. Evolving visual personality as tile tiers ascend!
+            if (!palette.highContrastWatermarks) {
+                when {
+                    // 2 & 4: Quiet artisan ceramic micro-pip(s)
+                    value <= 4 -> {
+                        val pipR = (w * 0.036f).coerceAtLeast(1.8f)
+                        val inset = w * 0.15f
+                        drawCircle(
+                            color = style.textColor.copy(alpha = 0.16f),
+                            radius = pipR,
+                            center = Offset(inset, inset)
+                        )
+                        if (value == 4) {
+                            drawCircle(
+                                color = style.textColor.copy(alpha = 0.16f),
+                                radius = pipR,
+                                center = Offset(w - inset, faceH - inset)
+                            )
+                        }
+                    }
+
+                    // 8 & 16: Glossy diagonal prism light-slice sheen
+                    value <= 16 -> {
+                        val slice = Path().apply {
+                            moveTo(w * 0.10f, 0f)
+                            lineTo(w * 0.56f, 0f)
+                            lineTo(0f, faceH * 0.58f)
+                            lineTo(0f, faceH * 0.14f)
+                            close()
+                        }
+                        drawPath(slice, Color.White.copy(alpha = if (palette.isDark) 0.12f else 0.18f))
+                    }
+
+                    // 32 & 64: Deep jewel lacquer with upper-right & lower-left prism facet glints
+                    value <= 64 -> {
+                        val facet = Path().apply {
+                            moveTo(w * 0.68f, faceH * 0.10f)
+                            lineTo(w * 0.89f, faceH * 0.10f)
+                            lineTo(w * 0.89f, faceH * 0.32f)
+                            close()
+                        }
+                        drawPath(facet, Color.White.copy(alpha = 0.18f))
+                        val cornerDiamond = Path().apply {
+                            val cx = w * 0.17f
+                            val cy = faceH * 0.81f
+                            val r = w * 0.065f
+                            moveTo(cx, cy - r)
+                            lineTo(cx + r, cy)
+                            lineTo(cx, cy + r)
+                            lineTo(cx - r, cy)
+                            close()
+                        }
+                        drawPath(cornerDiamond, Color.White.copy(alpha = 0.16f))
+                    }
+
+                    // 128 & 256: Solar Crown — warm inner radial core + sculpted corner brackets
+                    value <= 256 -> {
+                        val coreR = w * 0.58f
+                        if (coreR > 0.5f) {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(Color.White.copy(alpha = 0.24f), Color.Transparent),
+                                    center = Offset(w * 0.5f, faceH * 0.42f),
+                                    radius = coreR
+                                ),
+                                radius = coreR,
+                                center = Offset(w * 0.5f, faceH * 0.42f)
+                            )
+                        }
+                        val b = w * 0.13f
+                        val l = w * 0.16f
+                        val sw = (w * 0.025f).coerceAtLeast(1.5f)
+                        val bracketColor = Color.White.copy(alpha = 0.30f)
+                        // Top-left & bottom-right fine gold brackets
+                        drawLine(bracketColor, Offset(b, b + l), Offset(b, b), strokeWidth = sw, cap = StrokeCap.Round)
+                        drawLine(bracketColor, Offset(b, b), Offset(b + l, b), strokeWidth = sw, cap = StrokeCap.Round)
+                        drawLine(bracketColor, Offset(w - b - l, faceH - b), Offset(w - b, faceH - b), strokeWidth = sw, cap = StrokeCap.Round)
+                        drawLine(bracketColor, Offset(w - b, faceH - b - l), Offset(w - b, faceH - b), strokeWidth = sw, cap = StrokeCap.Round)
+                    }
+
+                    // 512 & 1024: Cut Gemstone — octagonal prism table behind numeral + inner brilliance
+                    value <= 1024 -> {
+                        val coreR = w * 0.62f
+                        if (coreR > 0.5f) {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(Color.White.copy(alpha = 0.26f), Color.Transparent),
+                                    center = Offset(w * 0.5f, faceH * 0.45f),
+                                    radius = coreR
+                                ),
+                                radius = coreR,
+                                center = Offset(w * 0.5f, faceH * 0.45f)
+                            )
+                        }
+                        val oct = Path().apply {
+                            val r = w * 0.41f
+                            val cx = w * 0.5f
+                            val cy = faceH * 0.5f
+                            for (i in 0 until 8) {
+                                val a = i * (PI / 4.0) + PI / 8.0
+                                val px = cx + r * cos(a).toFloat()
+                                val py = cy + r * sin(a).toFloat()
+                                if (i == 0) moveTo(px, py) else lineTo(px, py)
+                            }
+                            close()
+                        }
+                        drawPath(oct, Color.White.copy(alpha = 0.22f), style = Stroke(width = (w * 0.022f).coerceAtLeast(1.4f)))
+                    }
+
+                    // 2048+: Living Iridescent Prism Crystal with twinkling corner star glints
+                    else -> {
+                        val coreR = w * 0.68f
+                        if (coreR > 0.5f) {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(Color.White.copy(alpha = 0.34f), Color.Transparent),
+                                    center = Offset(w * 0.5f, faceH * 0.42f),
+                                    radius = coreR
+                                ),
+                                radius = coreR,
+                                center = Offset(w * 0.5f, faceH * 0.42f)
+                            )
+                        }
+                        val twinkleA = 0.55f + 0.45f * sin(shimmerPhase * 2f * PI.toFloat())
+                        val twinkleB = 0.55f + 0.45f * cos(shimmerPhase * 2f * PI.toFloat())
+                        fun drawStarGlint(cx: Float, cy: Float, r: Float, alpha: Float) {
+                            val p = Path().apply {
+                                moveTo(cx, cy - r)
+                                quadraticTo(cx, cy, cx + r, cy)
+                                quadraticTo(cx, cy, cx, cy + r)
+                                quadraticTo(cx, cy, cx - r, cy)
+                                quadraticTo(cx, cy, cx, cy - r)
+                                close()
+                            }
+                            drawPath(p, Color.White.copy(alpha = alpha))
+                        }
+                        drawStarGlint(w * 0.80f, faceH * 0.20f, w * 0.095f, twinkleA * 0.90f)
+                        drawStarGlint(w * 0.20f, faceH * 0.80f, w * 0.075f, twinkleB * 0.78f)
+                    }
+                }
+            }
+
+            // 4. Iridescent animated prismatic sweep on 2048+ tiles
             if (style.isPrismatic) {
-                val shift = (shimmerPhase * 2.4f - 0.7f) * size.width
+                val shift = (shimmerPhase * 2.4f - 0.7f) * w
                 drawRoundRect(
                     brush = Brush.linearGradient(
                         colors = listOf(
                             Color.Transparent,
-                            palette.feverSpectrum[0].copy(alpha = 0.28f),
-                            Color.White.copy(alpha = 0.45f),
-                            palette.feverSpectrum[2].copy(alpha = 0.28f),
+                            palette.feverSpectrum[0].copy(alpha = 0.30f),
+                            Color.White.copy(alpha = 0.50f),
+                            palette.feverSpectrum[2].copy(alpha = 0.30f),
                             Color.Transparent
                         ),
-                        start = Offset(shift - size.width * 0.4f, 0f),
-                        end = Offset(shift + size.width * 0.6f, size.height)
+                        start = Offset(shift - w * 0.4f, 0f),
+                        end = Offset(shift + w * 0.6f, faceH)
                     ),
-                    cornerRadius = cr
+                    topLeft = Offset.Zero,
+                    size = Size(w, faceH),
+                    cornerRadius = faceCr
                 )
             }
 
-            // Inner top-edge specular ceramic/glass sheen
+            // 5. Curved top-edge glass specular cushion + crisp 1px top light catch rim
             drawRoundRect(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color.White.copy(alpha = if (palette.isDark) 0.22f else 0.34f),
-                        Color.White.copy(alpha = 0.04f),
+                        Color.White.copy(alpha = if (palette.isDark) 0.24f else 0.38f),
+                        Color.White.copy(alpha = 0.05f),
                         Color.Transparent
                     ),
                     startY = 0f,
-                    endY = size.height * 0.46f
+                    endY = faceH * 0.44f
                 ),
-                cornerRadius = cr
+                topLeft = Offset(1.dp.toPx(), 0.8.dp.toPx()),
+                size = Size((w - 2.dp.toPx()).coerceAtLeast(1f), faceH * 0.44f),
+                cornerRadius = faceCr
+            )
+            // Crisp top inner bevel rim line
+            drawLine(
+                color = Color.White.copy(alpha = if (palette.isDark) 0.32f else 0.55f),
+                start = Offset(crPx * 0.85f, 1.dp.toPx()),
+                end = Offset(w - crPx * 0.85f, 1.dp.toPx()),
+                strokeWidth = 1.2.dp.toPx(),
+                cap = StrokeCap.Round
             )
 
-            // Subtle bottom depth rim
-            drawRoundRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color.Transparent,
-                        Color.Black.copy(alpha = if (palette.isDark) 0.22f else 0.08f)
-                    ),
-                    startY = size.height * 0.65f,
-                    endY = size.height
-                ),
-                cornerRadius = cr
-            )
-
-            // High-Contrast geometric vector watermark for colorblind accessibility
+            // 6. High-Contrast geometric vector watermark for colorblind accessibility
             if (palette.highContrastWatermarks && style.watermark != TileWatermarkPattern.NONE) {
                 drawTileWatermark(
                     pattern = style.watermark,
@@ -561,30 +764,30 @@ private fun TileSurfaceContent(
                 )
             }
 
-            // Luminous inner halo glow for high-value tiles >= 128
+            // 7. Luminous inner halo glow for high-value tiles >= 128
             if (style.glowColor != null) {
                 drawRoundRect(
-                    color = style.glowColor.copy(alpha = 0.35f),
+                    color = style.glowColor.copy(alpha = 0.38f),
                     topLeft = Offset(1.5f, 1.5f),
-                    size = Size(size.width - 3f, size.height - 3f),
-                    cornerRadius = cr,
+                    size = Size((w - 3f).coerceAtLeast(1f), (faceH - 3f).coerceAtLeast(1f)),
+                    cornerRadius = faceCr,
                     style = Stroke(width = 3f)
                 )
             }
 
-            // Crisp border bevel
+            // 8. Crisp border bevel
             if (style.borderColor != Color.Transparent) {
                 val borderW = if (palette.highContrastWatermarks) 2.6.dp.toPx() else 1.2.dp.toPx()
                 drawRoundRect(
                     color = style.borderColor.copy(alpha = if (palette.highContrastWatermarks) 0.92f else 0.55f),
                     topLeft = Offset(borderW / 2f, borderW / 2f),
-                    size = Size(size.width - borderW, size.height - borderW),
+                    size = Size((w - borderW).coerceAtLeast(1f), (h - borderW).coerceAtLeast(1f)),
                     cornerRadius = cr,
                     style = Stroke(width = borderW)
                 )
             }
 
-            // Frozen tile crystalline frost sheet + faceted ice glints
+            // 9. Frozen tile crystalline frost sheet + faceted ice glints
             if (isFrozen) {
                 drawRoundRect(
                     brush = Brush.linearGradient(
@@ -594,35 +797,34 @@ private fun TileSurfaceContent(
                             palette.frostTint.copy(alpha = 0.52f)
                         ),
                         start = Offset.Zero,
-                        end = Offset(size.width, size.height)
+                        end = Offset(w, h)
                     ),
                     cornerRadius = cr
                 )
-                // Diagonal frost crystal facets
                 drawLine(
                     color = Color.White.copy(alpha = 0.52f),
-                    start = Offset(size.width * 0.12f, size.height * 0.24f),
-                    end = Offset(size.width * 0.34f, size.height * 0.08f),
+                    start = Offset(w * 0.12f, h * 0.24f),
+                    end = Offset(w * 0.34f, h * 0.08f),
                     strokeWidth = 2.2f,
                     cap = StrokeCap.Round
                 )
                 drawLine(
                     color = Color.White.copy(alpha = 0.42f),
-                    start = Offset(size.width * 0.68f, size.height * 0.90f),
-                    end = Offset(size.width * 0.92f, size.height * 0.72f),
+                    start = Offset(w * 0.68f, h * 0.90f),
+                    end = Offset(w * 0.92f, h * 0.72f),
                     strokeWidth = 2.2f,
                     cap = StrokeCap.Round
                 )
                 drawRoundRect(
                     color = palette.frostBorder.copy(alpha = 0.92f),
                     topLeft = Offset(2f, 2f),
-                    size = Size(size.width - 4f, size.height - 4f),
+                    size = Size((w - 4f).coerceAtLeast(1f), (h - 4f).coerceAtLeast(1f)),
                     cornerRadius = cr,
                     style = Stroke(width = 3.2f)
                 )
             }
 
-            // Merge specular flash burst
+            // 10. Merge specular flash burst
             if (mergeFlashAlpha > 0.01f) {
                 drawRoundRect(
                     color = Color.White.copy(alpha = mergeFlashAlpha * 0.55f),
@@ -630,12 +832,12 @@ private fun TileSurfaceContent(
                 )
             }
 
-            // Swap mode selection / candidate indicator
+            // 11. Swap mode selection / candidate indicator
             if (isSelectedForSwap) {
                 drawRoundRect(
                     color = palette.accentTertiary.copy(alpha = swapPulse),
                     topLeft = Offset(2.5f, 2.5f),
-                    size = Size(size.width - 5f, size.height - 5f),
+                    size = Size((w - 5f).coerceAtLeast(1f), (h - 5f).coerceAtLeast(1f)),
                     cornerRadius = cr,
                     style = Stroke(width = 4.dp.toPx())
                 )
@@ -643,25 +845,36 @@ private fun TileSurfaceContent(
                 drawRoundRect(
                     color = Color.White.copy(alpha = 0.35f * swapPulse),
                     topLeft = Offset(2f, 2f),
-                    size = Size(size.width - 4f, size.height - 4f),
+                    size = Size((w - 4f).coerceAtLeast(1f), (h - 4f).coerceAtLeast(1f)),
                     cornerRadius = cr,
                     style = Stroke(width = 2.dp.toPx())
                 )
             }
         }
 
-        // Dynamic auto-scaling crisp tabular numeral
+        // Dynamic auto-scaling crisp tabular numeral lifted slightly onto the 3D upper face
         val label = value.toString()
         val fontSizeSp = computeTileFontSizeSp(cellSizeDp.value, label.length)
+        val numeralShadow = if (value >= 8) {
+            Shadow(
+                color = Color.Black.copy(alpha = 0.24f),
+                offset = Offset(0f, 2.2f),
+                blurRadius = 4f
+            )
+        } else {
+            null
+        }
         Text(
             text = label,
+            modifier = Modifier.padding(bottom = 2.dp),
             style = TextStyle(
                 color = style.textColor,
                 fontSize = fontSizeSp.sp,
                 fontWeight = FontWeight.Black,
                 fontFeatureSettings = "tnum",
                 letterSpacing = if (label.length >= 4) (-0.6).sp else (-0.2).sp,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                shadow = numeralShadow
             ),
             maxLines = 1,
             softWrap = false
@@ -841,38 +1054,54 @@ fun MiniTilePreview(
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val cr = CornerRadius(cornerRadius.toPx(), cornerRadius.toPx())
+            val w = this.size.width
+            val h = this.size.height
+            if (w <= 0f || h <= 0f) return@Canvas
+            val crPx = cornerRadius.toPx()
+            val cr = CornerRadius(crPx, crPx)
+            val lipPx = (h * 0.08f).coerceIn(1.5.dp.toPx(), 3.dp.toPx())
+            val faceH = (h - lipPx).coerceAtLeast(1f)
+            val faceCr = CornerRadius((crPx * 0.92f).coerceAtLeast(2f), (crPx * 0.92f).coerceAtLeast(2f))
+
+            drawRoundRect(color = style.bottomColor, cornerRadius = cr)
+            drawRoundRect(color = Color.Black.copy(alpha = if (palette.isDark) 0.34f else 0.20f), cornerRadius = cr)
             drawRoundRect(
-                brush = Brush.verticalGradient(listOf(style.topColor, style.bottomColor)),
-                cornerRadius = cr
+                brush = Brush.linearGradient(listOf(style.topColor, style.bottomColor), Offset(0f, 0f), Offset(w, faceH)),
+                topLeft = Offset.Zero,
+                size = Size(w, faceH),
+                cornerRadius = faceCr
             )
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.28f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = 0.34f), Color.Transparent),
                     startY = 0f,
-                    endY = this.size.height * 0.5f
+                    endY = faceH * 0.48f
                 ),
-                cornerRadius = cr
+                topLeft = Offset.Zero,
+                size = Size(w, faceH * 0.48f),
+                cornerRadius = faceCr
             )
             if (palette.highContrastWatermarks && style.watermark != TileWatermarkPattern.NONE) {
                 drawTileWatermark(style.watermark, style.textColor.copy(alpha = 0.18f))
             }
             if (style.borderColor != Color.Transparent) {
                 drawRoundRect(
-                    color = style.borderColor.copy(alpha = 0.75f),
+                    color = style.borderColor.copy(alpha = 0.72f),
                     cornerRadius = cr,
-                    style = Stroke(width = 1.5.dp.toPx())
+                    style = Stroke(width = 1.3.dp.toPx())
                 )
             }
         }
         val label = value.toString()
         Text(
             text = label,
+            modifier = Modifier.padding(bottom = 1.5.dp),
             style = TextStyle(
                 color = style.textColor,
                 fontSize = computeTileFontSizeSp(size.value, label.length).sp,
                 fontWeight = FontWeight.Black,
-                fontFeatureSettings = "tnum"
+                fontFeatureSettings = "tnum",
+                shadow = if (value >= 8) Shadow(Color.Black.copy(alpha = 0.22f), Offset(0f, 1.5f), 3f) else null
             ),
             maxLines = 1
         )

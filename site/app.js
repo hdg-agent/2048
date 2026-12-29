@@ -10,7 +10,7 @@
   const REPO_NAME = '2048';
   const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
   const LATEST_RELEASE_API = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
-  const FALLBACK_TAG = 'v1.0.1';
+  const FALLBACK_TAG = 'v1.1.0';
 
   // Canonical Obtainium configuration — mirrored byte-for-byte with /obtainium.json & site/obtainium.json
   const OBTAINIUM_CONFIG = {
@@ -161,8 +161,8 @@
       dqMechTitle: 'Combos, Mode Prisme (Fièvre) & Pouvoirs',
       dqMech1: '<strong>Multiplicateur de Combo :</strong> enchaîner des coups contenant au moins une fusion fait grimper le bonus de +0,25× par coup consécutif (plafonné à 3,0×).',
       dqMech2: '<strong>Mode Prisme ×2 :</strong> chaque fusion remplit la jauge lumineuse. Une fois pleine, vos 5 prochains coups doublent tous les points gagnés (cumulable avec les combos !).',
-      dqMech3: '<strong>Énergie Prisme (0–100) :</strong> alimente les deux pouvoirs tactiques : <em>Échanger</em> (30 ⚡, intervertit 2 tuiles non gelées) et <em>Éclair 2</em> (45 ⚡, dissipe toutes les tuiles « 2 »).',
-      dqMech4: '<strong>Annuler :</strong> 5 charges par partie permettant de remonter jusqu’à 5 coups en arrière sans dépenser d’énergie.',
+      dqMech3: '<strong>Énergie Prisme (0–100) :</strong> gagnée progressivement sur les fusions et gros paliers pour alimenter <em>Échanger</em> (60) et <em>Éclair 2</em> (85), en plus de 3 charges <em>Annuler</em>.',
+      dqMech4: '<strong>Annuler :</strong> 3 charges par partie permettant de remonter en arrière sans dépenser d’énergie.',
       dqCtrlTitle: 'Raccourcis sur cette démo Web',
       dqCtrlBody: 'Utilisez les touches fléchées, <code class="mono">WASD</code>, le glisser-déposer à la souris ou le balayage tactile. Appuyez sur <code class="mono">U</code> ou <code class="mono">Z</code> pour annuler le dernier coup.',
       doTitle: 'Installer et maintenir PRISMA 2048 à jour via Obtainium',
@@ -330,8 +330,8 @@
       dqMechTitle: 'Combos, Prism Fever & Power-Ups',
       dqMech1: '<strong>Combo Multiplier:</strong> consecutive moves containing at least one merge raise your score multiplier by +0.25× per turn (capped at 3.0×).',
       dqMech2: '<strong>2× Prism Fever:</strong> every merge charges the Fever meter. Once full, your next 5 moves earn double points — stacking with combos!',
-      dqMech3: '<strong>Prism Energy (0–100):</strong> fuels two tactical abilities: <em>Swap</em> (30 ⚡, swaps any 2 unfrozen tiles) and <em>Zap 2s</em> (45 ⚡, shatters every 2-tile on the board).',
-      dqMech4: '<strong>Undo:</strong> 5 charges per run allowing you to step back up to 5 moves at zero energy cost.',
+      dqMech3: '<strong>Prism Energy (0–100):</strong> earned progressively from merges and high tiers to fuel <em>Swap</em> (60) and <em>Zap 2s</em> (85), alongside 3 <em>Undo</em> charges.',
+      dqMech4: '<strong>Undo:</strong> 3 charges per run allowing you to step back at zero energy cost.',
       dqCtrlTitle: 'Shortcuts in this Web Demo',
       dqCtrlBody: 'Play with arrow keys, <code class="mono">WASD</code>, mouse drag, or touch swipes. Press <code class="mono">U</code> or <code class="mono">Z</code> to undo the previous move.',
       doTitle: 'Install & auto-update PRISMA 2048 with Obtainium',

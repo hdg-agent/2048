@@ -955,7 +955,7 @@ private fun SheetHeader(
                     fontWeight = FontWeight.Black
                 )
             )
-            if (subtitle != null) {
+            if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
                     style = TextStyle(

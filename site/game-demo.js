@@ -8,9 +8,10 @@
   'use strict';
 
   const GRID_SIZE = 4;
-  const MAX_UNDO = 5;
-  const SWAP_COST = 30;
-  const ZAP_COST = 45;
+  const MAX_UNDO = 3;
+  const INITIAL_ENERGY = 0;
+  const SWAP_COST = 60;
+  const ZAP_COST = 85;
   const FEVER_DURATION = 5;
   const BEST_STORAGE_KEY = 'prisma2048_demo_best';
 
@@ -131,7 +132,7 @@
       this.combo = 0;
       this.feverCharge = 0;
       this.feverMoves = 0;
-      this.prismEnergy = 45;
+      this.prismEnergy = INITIAL_ENERGY;
       this.undoCharges = MAX_UNDO;
       this.history = [];
       this.swapMode = false;
@@ -373,7 +374,7 @@
       this.combo = 0;
       this.feverCharge = 0;
       this.feverMoves = 0;
-      this.prismEnergy = 45;
+      this.prismEnergy = INITIAL_ENERGY;
       this.undoCharges = MAX_UNDO;
       this.history = [];
       this.swapMode = false;
@@ -579,13 +580,23 @@
           m.points = pts;
           this.score += pts;
           if (m.value > highestMerge) highestMerge = m.value;
-          energyGain += Math.min(14, 5 + Math.floor(Math.log2(m.value) - 1));
-          chargeGain += 0.14 + 0.035 * Math.max(0, Math.log2(m.value) - 2);
+          const tierEnergy = m.value >= 512 ? 18
+            : m.value >= 256 ? 14
+            : m.value >= 128 ? 10
+            : m.value >= 64 ? 7
+            : m.value >= 32 ? 5
+            : m.value >= 16 ? 3
+            : m.value >= 8 ? 2 : 1;
+          energyGain += tierEnergy;
+          chargeGain += 0.035 + 0.014 * Math.log2(m.value);
           if (m.value >= 2048 && !this.hasWon2048) {
             this.hasWon2048 = true;
             reached2048Now = true;
           }
         }
+        if (merges.length > 1) chargeGain += 0.03 * (merges.length - 1);
+        chargeGain += 0.012 * Math.min(this.combo, 5);
+        if (this.combo >= 3) energyGain += Math.min(4, this.combo - 2);
 
         this.prismEnergy = Math.min(100, this.prismEnergy + energyGain);
 

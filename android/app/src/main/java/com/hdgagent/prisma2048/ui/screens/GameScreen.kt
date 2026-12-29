@@ -245,7 +245,7 @@ private fun PrismaGameContent(
                 }
             } else {
                 // Ergonomic one-handed portrait layout (phones & portrait tablets)
-                val reservedVertical = if (uiState.mode.hasPowerUps) 275.dp else 235.dp
+                val reservedVertical = if (uiState.mode.hasPowerUps) 215.dp else 175.dp
                 val boardSide = min(
                     min(maxWidth, 480.dp),
                     (maxHeight - reservedVertical).coerceAtLeast(240.dp)

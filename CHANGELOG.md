@@ -5,6 +5,26 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ---
 
+## [1.1.0] — 2026-12-29
+
+### Amélioré / Changed
+- **Interface épurée & lisible (`GameHud.kt`, `GameScreen.kt`, `PrismaStrings.kt`)** :
+  - Barre supérieure condensée sur une ligne (cristal PRISMA + sélecteur de mode unique + 3 boutons icônes *Univers*, *Trophées*, *Réglages* — suppression du bouton *Modes* en doublon et du texte superflu).
+  - Bandeau de score allégé (score chiffré pur + icône Couronne dorée pour le record, badges contextuels affichés uniquement quand actifs — zéro texte `SCORE` / `RECORD` / `COUPS`).
+  - Jauge *Prisme / Fièvre* réduite à un ruban cristallin silencieux de `8 dp` au repos qui s'illumine en `×2` à l'activation.
+  - Dock de pouvoirs 100 % iconique : 4 médaillons circulaires sculptés avec anneau radial de charge (zéro texte sous les boutons) et plateau de jeu agrandi.
+  - Micro-textes raccourcis dans tous les panneaux (*Modes*, *Univers*, *Réglages*, *Guide*).
+- **Économie Prisme rééquilibrée (`GameEngine.kt`, `site/game-demo.js`)** :
+  - Départ à `0 / 100` d'énergie Prisme et `3` charges *Annuler* (au lieu de `40` et `5`).
+  - Coûts tactiques rehaussés : *Échanger* à `60` et *Éclair 2* à `85`.
+  - Gain progressif récompensant les vraies fusions et gros paliers (`4` → +1, `8` → +2, `16` → +3, `32` → +5, `64` → +7, `128` → +10, `256` → +14, `512+` → +18, bonus combo à partir de ×3) et montée en Fièvre plus progressive.
+- **Identité visuelle, icônes & modèles 3D (`PrismaIcons.kt`, `GameBoard.kt`, `VfxOverlay.kt`)** :
+  - Refonte complète des icônes en style duotone/cristal facetté (nouveaux *Prisme 6 facettes*, *Gemme Prisme*, *Couronne*, *Nuancier 3 cartes*, *Calice doré*, *Flèche chrono*, *Arcs de téléportation*, *Éclair facetté*).
+  - Tuiles 3D en céramique émaillée avec tranche inférieure sculptée, reflets bombés, ombres incrustées et ornements évolutifs par palier (`2/4` points discrets, `8/16` éclat diagonal, `32/64` facettes laque, `128/256` aura & angles dorés, `512/1024` octogone taillé, `2048+` prisme irisé étoilé).
+  - Plateau sculpté à puits creusés avec micro-gemmes d'angle et poussières de prisme flottantes en arrière-plan.
+
+---
+
 ## [1.0.1] — 2026-12-29
 
 ### Corrigé / Fixed

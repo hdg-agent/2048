@@ -168,6 +168,33 @@ fun AmbientLivingBackdrop(
                 alpha = 0.16f * feverBoost
             )
         }
+
+        // Subtle floating translucent prism diamond motes giving the world calm living depth
+        if (!reducedMotion) {
+            val normPhase = (phase / (2f * PI.toFloat())).coerceIn(0f, 1f)
+            val moteAlphaBase = if (palette.isDark) 0.16f else 0.14f
+            val moteColors = palette.feverSpectrum
+            for (i in 0 until 7) {
+                val seedX = ((i * 0.37f + 0.11f) % 0.88f) + 0.06f
+                val driftY = (1.12f - ((normPhase * (0.55f + (i % 3) * 0.18f) + i * 0.17f) % 1.24f))
+                val swayX = sin(phase + i * 1.4f) * 0.025f
+                val mx = w * (seedX + swayX)
+                val my = h * driftY
+                val ms = (4.5f + (i % 3) * 2.5f).dp.toPx() * (1f + feverBoost * 0.25f)
+                val mc = moteColors[i % moteColors.size]
+                val fade = (1f - abs(driftY - 0.5f) * 1.7f).coerceIn(0f, 1f)
+                if (fade > 0.02f) {
+                    val diamond = Path().apply {
+                        moveTo(mx, my - ms)
+                        lineTo(mx + ms * 0.65f, my)
+                        lineTo(mx, my + ms)
+                        lineTo(mx - ms * 0.65f, my)
+                        close()
+                    }
+                    drawPath(diamond, mc.copy(alpha = (moteAlphaBase + feverBoost * 0.10f) * fade))
+                }
+            }
+        }
     }
 }
 

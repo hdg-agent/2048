@@ -12,7 +12,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hdgagent.prisma2048.model.GameMode
@@ -21,10 +23,32 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Custom jewel-crafted geometric vector icons for PRISMA 2048.
- * Zero dependency on material-icons-extended and visually cohesive across all 5 themes.
+ * Handcrafted duotone & jewel-faceted game iconography for PRISMA 2048.
+ * Built with layered gradients, inner specular catch-lights, and bold silhouettes
+ * so the interface communicates visually without text clutter.
  */
 
+private fun DrawScope.drawFourPointStar(
+    cx: Float,
+    cy: Float,
+    radius: Float,
+    color: Color
+) {
+    if (radius <= 0.2f) return
+    val p = Path().apply {
+        moveTo(cx, cy - radius)
+        quadraticTo(cx, cy, cx + radius, cy)
+        quadraticTo(cx, cy, cx, cy + radius)
+        quadraticTo(cx, cy, cx - radius, cy)
+        quadraticTo(cx, cy, cx, cy - radius)
+        close()
+    }
+    drawPath(p, color)
+}
+
+/**
+ * Signature 6-facet cut crystal emblem of PRISMA 2048 with luminous inner refraction.
+ */
 @Composable
 fun PrismLogoMark(
     colors: List<Color>,
@@ -33,114 +57,304 @@ fun PrismLogoMark(
     val c0 = colors.getOrElse(0) { Color(0xFFFF6B4A) }
     val c1 = colors.getOrElse(1) { Color(0xFFF59E0B) }
     val c2 = colors.getOrElse(2) { Color(0xFF14B8A6) }
+    val c3 = colors.getOrElse(3) { Color(0xFFF43F5E) }
 
-    Canvas(modifier = modifier.size(28.dp)) {
+    Canvas(modifier = modifier.size(30.dp)) {
         val w = size.width
         val h = size.height
-        val cx = w / 2f
-        val cy = h / 2f
+        if (w <= 0f || h <= 0f) return@Canvas
+        val cx = w * 0.5f
+        val cy = h * 0.5f
 
-        val top = Offset(cx, h * 0.06f)
-        val right = Offset(w * 0.94f, cy)
-        val bottom = Offset(cx, h * 0.94f)
-        val left = Offset(w * 0.06f, cy)
-        val center = Offset(cx, cy * 0.92f)
+        // Subtle warm radiant halo behind crystal
+        val glowR = w * 0.56f
+        if (glowR > 0.5f) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(c1.copy(alpha = 0.28f), Color.Transparent),
+                    center = Offset(cx, cy),
+                    radius = glowR
+                ),
+                radius = glowR,
+                center = Offset(cx, cy)
+            )
+        }
 
-        // Top-left facet
-        val tlPath = Path().apply {
-            moveTo(top.x, top.y)
-            lineTo(center.x, center.y)
-            lineTo(left.x, left.y)
+        // Hexagonal cut gem vertices
+        val top = Offset(cx, h * 0.05f)
+        val topRight = Offset(w * 0.89f, h * 0.29f)
+        val botRight = Offset(w * 0.89f, h * 0.71f)
+        val bottom = Offset(cx, h * 0.95f)
+        val botLeft = Offset(w * 0.11f, h * 0.71f)
+        val topLeft = Offset(w * 0.11f, h * 0.29f)
+        val crownCenter = Offset(cx, cy * 0.90f)
+
+        // 6 sculpted facets with distinct directional lighting
+        fun facet(a: Offset, b: Offset, c: Offset, brush: Brush) {
+            val path = Path().apply {
+                moveTo(a.x, a.y)
+                lineTo(b.x, b.y)
+                lineTo(c.x, c.y)
+                close()
+            }
+            drawPath(path, brush)
+        }
+
+        facet(top, crownCenter, topLeft, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), c0), top, topLeft))
+        facet(top, topRight, crownCenter, Brush.linearGradient(listOf(c1, c0), top, topRight))
+        facet(topRight, botRight, crownCenter, Brush.linearGradient(listOf(c1, c2), topRight, botRight))
+        facet(botRight, bottom, crownCenter, Brush.linearGradient(listOf(c2, c3), botRight, bottom))
+        facet(bottom, botLeft, crownCenter, Brush.linearGradient(listOf(c3, c0), bottom, botLeft))
+        facet(botLeft, topLeft, crownCenter, Brush.linearGradient(listOf(c0, c1), botLeft, topLeft))
+
+        // Inner table polygon glint
+        val table = Path().apply {
+            moveTo(cx, h * 0.22f)
+            lineTo(w * 0.67f, h * 0.39f)
+            lineTo(cx, h * 0.67f)
+            lineTo(w * 0.33f, h * 0.39f)
             close()
         }
-        drawPath(tlPath, Brush.linearGradient(listOf(c0, c1), top, left))
+        drawPath(
+            table,
+            Brush.verticalGradient(
+                colors = listOf(Color.White.copy(alpha = 0.50f), Color.White.copy(alpha = 0.08f)),
+                startY = h * 0.22f,
+                endY = h * 0.67f
+            )
+        )
 
-        // Top-right facet
-        val trPath = Path().apply {
-            moveTo(top.x, top.y)
-            lineTo(right.x, right.y)
-            lineTo(center.x, center.y)
-            close()
-        }
-        drawPath(trPath, Brush.linearGradient(listOf(c1, c2), top, right))
-
-        // Bottom-left facet
-        val blPath = Path().apply {
-            moveTo(left.x, left.y)
-            lineTo(center.x, center.y)
-            lineTo(bottom.x, bottom.y)
-            close()
-        }
-        drawPath(blPath, Brush.linearGradient(listOf(c0.copy(alpha = 0.85f), c2), left, bottom))
-
-        // Bottom-right facet
-        val brPath = Path().apply {
-            moveTo(right.x, right.y)
-            lineTo(bottom.x, bottom.y)
-            lineTo(center.x, center.y)
-            close()
-        }
-        drawPath(brPath, Brush.linearGradient(listOf(c2, c1.copy(alpha = 0.9f)), right, bottom))
-
-        // Crisp specular ridge lines
+        // Crisp bevel contour & ridge catch-lights
         val outline = Path().apply {
             moveTo(top.x, top.y)
-            lineTo(right.x, right.y)
+            lineTo(topRight.x, topRight.y)
+            lineTo(botRight.x, botRight.y)
             lineTo(bottom.x, bottom.y)
-            lineTo(left.x, left.y)
+            lineTo(botLeft.x, botLeft.y)
+            lineTo(topLeft.x, topLeft.y)
             close()
         }
         drawPath(
             outline,
-            color = Color.White.copy(alpha = 0.55f),
-            style = Stroke(width = w * 0.055f, join = StrokeJoin.Round)
+            color = Color.White.copy(alpha = 0.62f),
+            style = Stroke(width = w * 0.045f, join = StrokeJoin.Round)
         )
-        drawLine(Color.White.copy(alpha = 0.45f), top, center, strokeWidth = w * 0.045f)
-        drawLine(Color.White.copy(alpha = 0.3f), left, center, strokeWidth = w * 0.04f)
-        drawLine(Color.White.copy(alpha = 0.35f), right, center, strokeWidth = w * 0.04f)
+        drawLine(Color.White.copy(alpha = 0.55f), top, crownCenter, strokeWidth = w * 0.035f)
+        drawLine(Color.White.copy(alpha = 0.35f), topLeft, crownCenter, strokeWidth = w * 0.03f)
+        drawLine(Color.White.copy(alpha = 0.42f), topRight, crownCenter, strokeWidth = w * 0.03f)
+
+        // Crisp star glint on upper-left facet
+        drawFourPointStar(w * 0.38f, h * 0.31f, w * 0.11f, Color.White.copy(alpha = 0.95f))
     }
 }
 
+/**
+ * Faceted hexagonal Prism Energy crystal — the recognizable currency icon for Prism skills.
+ */
+@Composable
+fun IconPrismGem(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    highlight: Color = Color.White
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val cx = w * 0.5f
+
+        val top = Offset(cx, h * 0.06f)
+        val rightTop = Offset(w * 0.86f, h * 0.34f)
+        val rightBot = Offset(w * 0.78f, h * 0.74f)
+        val bottom = Offset(cx, h * 0.95f)
+        val leftBot = Offset(w * 0.22f, h * 0.74f)
+        val leftTop = Offset(w * 0.14f, h * 0.34f)
+        val core = Offset(cx, h * 0.46f)
+
+        val body = Path().apply {
+            moveTo(top.x, top.y)
+            lineTo(rightTop.x, rightTop.y)
+            lineTo(rightBot.x, rightBot.y)
+            lineTo(bottom.x, bottom.y)
+            lineTo(leftBot.x, leftBot.y)
+            lineTo(leftTop.x, leftTop.y)
+            close()
+        }
+        drawPath(
+            body,
+            Brush.linearGradient(
+                colors = listOf(highlight.copy(alpha = 0.35f), tint, tint.copy(alpha = 0.78f)),
+                start = top,
+                end = bottom
+            )
+        )
+        // Bright upper-left crystal facet
+        val topLeftFacet = Path().apply {
+            moveTo(top.x, top.y)
+            lineTo(core.x, core.y)
+            lineTo(leftTop.x, leftTop.y)
+            close()
+        }
+        drawPath(topLeftFacet, highlight.copy(alpha = 0.46f))
+
+        // Deeper lower-right shade facet
+        val botRightFacet = Path().apply {
+            moveTo(core.x, core.y)
+            lineTo(rightTop.x, rightTop.y)
+            lineTo(rightBot.x, rightBot.y)
+            lineTo(bottom.x, bottom.y)
+            close()
+        }
+        drawPath(botRightFacet, Color.Black.copy(alpha = 0.16f))
+
+        // Crisp luminous outline & glint
+        drawPath(body, highlight.copy(alpha = 0.55f), style = Stroke(width = w * 0.05f, join = StrokeJoin.Round))
+        drawFourPointStar(w * 0.38f, h * 0.30f, w * 0.12f, highlight.copy(alpha = 0.92f))
+    }
+}
+
+/**
+ * Sculpted golden crown icon for Best Score (replaces text labels with instant recognition).
+ */
+@Composable
+fun IconCrown(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+
+        val crown = Path().apply {
+            moveTo(w * 0.12f, h * 0.76f)
+            lineTo(w * 0.08f, h * 0.32f)
+            lineTo(w * 0.34f, h * 0.52f)
+            lineTo(w * 0.50f, h * 0.18f)
+            lineTo(w * 0.66f, h * 0.52f)
+            lineTo(w * 0.92f, h * 0.32f)
+            lineTo(w * 0.88f, h * 0.76f)
+            close()
+        }
+        drawPath(
+            crown,
+            Brush.verticalGradient(
+                colors = listOf(tint, tint.copy(alpha = 0.76f)),
+                startY = h * 0.18f,
+                endY = h * 0.80f
+            )
+        )
+        // Crown rim highlight & base bar
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.14f, h * 0.80f),
+            size = Size(w * 0.72f, h * 0.12f),
+            cornerRadius = CornerRadius(h * 0.06f)
+        )
+        // Center jewel glint
+        drawCircle(Color.White.copy(alpha = 0.88f), radius = w * 0.065f, center = Offset(w * 0.50f, h * 0.60f))
+        drawCircle(tint, radius = w * 0.055f, center = Offset(w * 0.50f, h * 0.15f))
+    }
+}
+
+/**
+ * Tactile 2x2 glazed ceramic mini-tiles icon for Modes.
+ */
 @Composable
 fun IconModes(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
-        val gap = size.width * 0.14f
+        val gap = size.width * 0.13f
         val cell = (size.width - gap * 3f) / 2f
-        val cr = CornerRadius(cell * 0.28f)
-        val stroke = Stroke(width = size.width * 0.095f)
-        drawRoundRect(tint, Offset(gap, gap), Size(cell, cell), cr)
-        drawRoundRect(tint.copy(alpha = 0.85f), Offset(gap * 2 + cell, gap), Size(cell, cell), cr, style = stroke)
-        drawRoundRect(tint.copy(alpha = 0.85f), Offset(gap, gap * 2 + cell), Size(cell, cell), cr, style = stroke)
-        drawRoundRect(tint, Offset(gap * 2 + cell, gap * 2 + cell), Size(cell, cell), cr)
+        val cr = CornerRadius(cell * 0.30f)
+
+        val positions = listOf(
+            Offset(gap, gap) to 1f,
+            Offset(gap * 2 + cell, gap) to 0.55f,
+            Offset(gap, gap * 2 + cell) to 0.55f,
+            Offset(gap * 2 + cell, gap * 2 + cell) to 0.92f
+        )
+        for ((pos, alpha) in positions) {
+            drawRoundRect(
+                color = tint.copy(alpha = alpha),
+                topLeft = pos,
+                size = Size(cell, cell),
+                cornerRadius = cr
+            )
+            // Specular micro-sheen
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.28f * alpha),
+                topLeft = Offset(pos.x + cell * 0.12f, pos.y + cell * 0.10f),
+                size = Size(cell * 0.76f, cell * 0.28f),
+                cornerRadius = CornerRadius(cell * 0.14f)
+            )
+        }
     }
 }
 
+/**
+ * 3 fanned jewel color swatches for the Theme Studio — full of vibrant identity.
+ */
 @Composable
 fun IconPalette(
     tint: Color,
     modifier: Modifier = Modifier,
-    accent: Color = tint
+    accent: Color = tint,
+    tertiary: Color = tint.copy(alpha = 0.55f)
 ) {
     Canvas(modifier = modifier) {
-        val r = size.minDimension * 0.42f
-        val c = Offset(size.width / 2f, size.height / 2f)
-        drawCircle(
-            color = tint,
-            radius = r,
-            center = c,
-            style = Stroke(width = size.minDimension * 0.095f)
+        val w = size.width
+        val h = size.height
+        val cardW = w * 0.42f
+        val cardH = h * 0.62f
+        val cr = CornerRadius(cardW * 0.34f)
+        val pivot = Offset(w * 0.50f, h * 0.78f)
+
+        // Left fanned swatch
+        rotate(degrees = -26f, pivot = pivot) {
+            drawRoundRect(
+                color = tertiary,
+                topLeft = Offset(w * 0.29f, h * 0.18f),
+                size = Size(cardW, cardH),
+                cornerRadius = cr
+            )
+        }
+        // Right fanned swatch
+        rotate(degrees = 26f, pivot = pivot) {
+            drawRoundRect(
+                color = tint.copy(alpha = 0.78f),
+                topLeft = Offset(w * 0.29f, h * 0.18f),
+                size = Size(cardW, cardH),
+                cornerRadius = cr
+            )
+        }
+        // Center hero jewel swatch
+        drawRoundRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(accent, accent.copy(alpha = 0.80f)),
+                startY = h * 0.12f,
+                endY = h * 0.78f
+            ),
+            topLeft = Offset(w * 0.29f, h * 0.14f),
+            size = Size(cardW, cardH),
+            cornerRadius = cr
         )
-        val dotR = size.minDimension * 0.095f
-        drawCircle(accent, dotR, Offset(c.x - r * 0.42f, c.y - r * 0.25f))
-        drawCircle(tint, dotR, Offset(c.x + r * 0.08f, c.y - r * 0.45f))
-        drawCircle(tint.copy(alpha = 0.7f), dotR, Offset(c.x + r * 0.46f, c.y - r * 0.05f))
-        drawCircle(accent.copy(alpha = 0.8f), dotR * 1.15f, Offset(c.x - r * 0.12f, c.y + r * 0.38f))
+        // Specular catch highlight & brass pin
+        drawRoundRect(
+            color = Color.White.copy(alpha = 0.38f),
+            topLeft = Offset(w * 0.33f, h * 0.18f),
+            size = Size(cardW * 0.80f, cardH * 0.22f),
+            cornerRadius = CornerRadius(cardW * 0.18f)
+        )
+        drawCircle(Color.White.copy(alpha = 0.92f), radius = w * 0.065f, center = Offset(w * 0.50f, h * 0.64f))
     }
 }
 
+/**
+ * Solid sculpted golden chalice Trophy icon with specular gleam & sparkle star.
+ */
 @Composable
 fun IconTrophy(
     tint: Color,
@@ -149,63 +363,110 @@ fun IconTrophy(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val sw = w * 0.095f
+        val sw = w * 0.085f
         val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-        // Cup body
+        // Handles behind cup
+        val leftHandle = Path().apply {
+            moveTo(w * 0.28f, h * 0.24f)
+            cubicTo(w * 0.07f, h * 0.24f, w * 0.09f, h * 0.52f, w * 0.32f, h * 0.50f)
+        }
+        drawPath(leftHandle, tint.copy(alpha = 0.85f), style = stroke)
+
+        val rightHandle = Path().apply {
+            moveTo(w * 0.72f, h * 0.24f)
+            cubicTo(w * 0.93f, h * 0.24f, w * 0.91f, h * 0.52f, w * 0.68f, h * 0.50f)
+        }
+        drawPath(rightHandle, tint.copy(alpha = 0.85f), style = stroke)
+
+        // Solid sculpted cup body
         val cup = Path().apply {
-            moveTo(w * 0.28f, h * 0.16f)
-            lineTo(w * 0.72f, h * 0.16f)
-            lineTo(w * 0.67f, h * 0.48f)
-            quadraticTo(w * 0.5f, h * 0.68f, w * 0.33f, h * 0.48f)
+            moveTo(w * 0.24f, h * 0.15f)
+            lineTo(w * 0.76f, h * 0.15f)
+            lineTo(w * 0.71f, h * 0.48f)
+            cubicTo(w * 0.68f, h * 0.64f, w * 0.32f, h * 0.64f, w * 0.29f, h * 0.48f)
             close()
         }
-        drawPath(cup, tint, style = stroke)
+        drawPath(
+            cup,
+            Brush.verticalGradient(
+                colors = listOf(tint, tint.copy(alpha = 0.80f)),
+                startY = h * 0.15f,
+                endY = h * 0.65f
+            )
+        )
 
-        // Left handle
-        val leftHandle = Path().apply {
-            moveTo(w * 0.28f, h * 0.22f)
-            quadraticTo(w * 0.08f, h * 0.24f, w * 0.16f, h * 0.42f)
-            quadraticTo(w * 0.22f, h * 0.49f, w * 0.32f, h * 0.46f)
+        // Curved white metallic gleam on left side of cup
+        val gleam = Path().apply {
+            moveTo(w * 0.33f, h * 0.22f)
+            lineTo(w * 0.41f, h * 0.22f)
+            lineTo(w * 0.39f, h * 0.47f)
+            lineTo(w * 0.33f, h * 0.45f)
+            close()
         }
-        drawPath(leftHandle, tint, style = stroke)
+        drawPath(gleam, Color.White.copy(alpha = 0.45f))
 
-        // Right handle
-        val rightHandle = Path().apply {
-            moveTo(w * 0.72f, h * 0.22f)
-            quadraticTo(w * 0.92f, h * 0.24f, w * 0.84f, h * 0.42f)
-            quadraticTo(w * 0.78f, h * 0.49f, w * 0.68f, h * 0.46f)
-        }
-        drawPath(rightHandle, tint, style = stroke)
+        // Stem & sculpted pedestal
+        drawRoundRect(
+            color = tint.copy(alpha = 0.90f),
+            topLeft = Offset(w * 0.44f, h * 0.58f),
+            size = Size(w * 0.12f, h * 0.18f),
+            cornerRadius = CornerRadius(w * 0.05f)
+        )
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.27f, h * 0.75f),
+            size = Size(w * 0.46f, h * 0.13f),
+            cornerRadius = CornerRadius(h * 0.06f)
+        )
 
-        // Stem & pedestal
-        drawLine(tint, Offset(w * 0.5f, h * 0.58f), Offset(w * 0.5f, h * 0.79f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawLine(tint, Offset(w * 0.30f, h * 0.83f), Offset(w * 0.70f, h * 0.83f), strokeWidth = sw * 1.15f, cap = StrokeCap.Round)
+        // Tiny celebration glint on upper-right rim
+        drawFourPointStar(w * 0.75f, h * 0.17f, w * 0.11f, Color.White.copy(alpha = 0.92f))
     }
 }
 
+/**
+ * Duotone sculpted equalizer/sliders control icon for Settings (sleeker & more studio than a raw gear).
+ */
 @Composable
 fun IconSettings(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
-        val cx = size.width / 2f
-        val cy = size.height / 2f
-        val sw = size.minDimension * 0.095f
-        val outerR = size.minDimension * 0.34f
-        val teethR = size.minDimension * 0.44f
-        drawCircle(tint, radius = size.minDimension * 0.15f, center = Offset(cx, cy), style = Stroke(sw))
-        drawCircle(tint, radius = outerR, center = Offset(cx, cy), style = Stroke(sw))
-        for (i in 0 until 8) {
-            val angle = i * (PI / 4.0)
-            val start = Offset(cx + (outerR * 0.92f) * cos(angle).toFloat(), cy + (outerR * 0.92f) * sin(angle).toFloat())
-            val end = Offset(cx + teethR * cos(angle).toFloat(), cy + teethR * sin(angle).toFloat())
-            drawLine(tint, start, end, strokeWidth = sw * 1.1f, cap = StrokeCap.Round)
+        val w = size.width
+        val h = size.height
+        val trackH = h * 0.105f
+        val knobR = h * 0.13f
+
+        fun sliderRow(y: Float, knobX: Float) {
+            drawLine(
+                color = tint.copy(alpha = 0.35f),
+                start = Offset(w * 0.14f, y),
+                end = Offset(w * 0.86f, y),
+                strokeWidth = trackH,
+                cap = StrokeCap.Round
+            )
+            drawLine(
+                color = tint,
+                start = Offset(w * 0.14f, y),
+                end = Offset(knobX, y),
+                strokeWidth = trackH,
+                cap = StrokeCap.Round
+            )
+            drawCircle(tint, radius = knobR, center = Offset(knobX, y))
+            drawCircle(Color.White.copy(alpha = 0.65f), radius = knobR * 0.42f, center = Offset(knobX, y))
         }
+
+        sliderRow(h * 0.26f, w * 0.66f)
+        sliderRow(h * 0.50f, w * 0.34f)
+        sliderRow(h * 0.74f, w * 0.58f)
     }
 }
 
+/**
+ * Sculpted magical time-rewind ribbon arrow with trailing chrono sparks for Undo.
+ */
 @Composable
 fun IconUndo(
     tint: Color,
@@ -214,24 +475,37 @@ fun IconUndo(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val sw = w * 0.105f
+        val sw = w * 0.13f
         val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+        // Soft glowing trail echo behind arc
         val arc = Path().apply {
-            moveTo(w * 0.24f, h * 0.36f)
-            lineTo(w * 0.56f, h * 0.36f)
-            cubicTo(w * 0.86f, h * 0.36f, w * 0.86f, h * 0.78f, w * 0.54f, h * 0.78f)
-            lineTo(w * 0.32f, h * 0.78f)
+            moveTo(w * 0.26f, h * 0.37f)
+            lineTo(w * 0.56f, h * 0.37f)
+            cubicTo(w * 0.88f, h * 0.37f, w * 0.88f, h * 0.79f, w * 0.55f, h * 0.79f)
+            lineTo(w * 0.38f, h * 0.79f)
         }
+        drawPath(arc, tint.copy(alpha = 0.22f), style = Stroke(width = sw * 1.7f, cap = StrokeCap.Round))
         drawPath(arc, tint, style = stroke)
-        val arrow = Path().apply {
-            moveTo(w * 0.38f, h * 0.20f)
-            lineTo(w * 0.20f, h * 0.36f)
-            lineTo(w * 0.38f, h * 0.52f)
+
+        // Bold filled arrowhead pointing left
+        val head = Path().apply {
+            moveTo(w * 0.12f, h * 0.37f)
+            lineTo(w * 0.39f, h * 0.17f)
+            lineTo(w * 0.39f, h * 0.57f)
+            close()
         }
-        drawPath(arrow, tint, style = stroke)
+        drawPath(head, tint)
+
+        // Trailing time spark dots
+        drawCircle(tint.copy(alpha = 0.65f), radius = w * 0.055f, center = Offset(w * 0.23f, h * 0.79f))
+        drawCircle(tint.copy(alpha = 0.35f), radius = w * 0.038f, center = Offset(w * 0.13f, h * 0.74f))
     }
 }
 
+/**
+ * Twin orbital teleport arcs around a central prism diamond for Swap power-up.
+ */
 @Composable
 fun IconSwap(
     tint: Color,
@@ -240,27 +514,45 @@ fun IconSwap(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val sw = w * 0.10f
+        val sw = w * 0.115f
         val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        // Top arrow -> right
-        drawLine(tint, Offset(w * 0.18f, h * 0.34f), Offset(w * 0.80f, h * 0.34f), strokeWidth = sw, cap = StrokeCap.Round)
+
+        // Upper curved teleport arc -> right
+        val topArc = Path().apply {
+            moveTo(w * 0.18f, h * 0.42f)
+            cubicTo(w * 0.26f, h * 0.14f, w * 0.66f, h * 0.14f, w * 0.78f, h * 0.34f)
+        }
+        drawPath(topArc, tint, style = stroke)
         val topHead = Path().apply {
-            moveTo(w * 0.64f, h * 0.18f)
-            lineTo(w * 0.82f, h * 0.34f)
-            lineTo(w * 0.64f, h * 0.50f)
+            moveTo(w * 0.86f, h * 0.40f)
+            lineTo(w * 0.63f, h * 0.37f)
+            lineTo(w * 0.78f, h * 0.17f)
+            close()
         }
-        drawPath(topHead, tint, style = stroke)
-        // Bottom arrow -> left
-        drawLine(tint, Offset(w * 0.82f, h * 0.68f), Offset(w * 0.20f, h * 0.68f), strokeWidth = sw, cap = StrokeCap.Round)
+        drawPath(topHead, tint)
+
+        // Lower curved teleport arc -> left
+        val botArc = Path().apply {
+            moveTo(w * 0.82f, h * 0.58f)
+            cubicTo(w * 0.74f, h * 0.86f, w * 0.34f, h * 0.86f, w * 0.22f, h * 0.66f)
+        }
+        drawPath(botArc, tint.copy(alpha = 0.82f), style = stroke)
         val botHead = Path().apply {
-            moveTo(w * 0.36f, h * 0.52f)
-            lineTo(w * 0.18f, h * 0.68f)
-            lineTo(w * 0.36f, h * 0.84f)
+            moveTo(w * 0.14f, h * 0.60f)
+            lineTo(w * 0.37f, h * 0.63f)
+            lineTo(w * 0.22f, h * 0.83f)
+            close()
         }
-        drawPath(botHead, tint, style = stroke)
+        drawPath(botHead, tint.copy(alpha = 0.82f))
+
+        // Central teleport prism sparkle
+        drawFourPointStar(w * 0.50f, h * 0.50f, w * 0.15f, tint)
     }
 }
 
+/**
+ * Layered duotone crystalline lightning bolt with spark flecks for Zap-2s power-up.
+ */
 @Composable
 fun IconZap(
     tint: Color,
@@ -271,22 +563,43 @@ fun IconZap(
         val w = size.width
         val h = size.height
         val bolt = Path().apply {
-            moveTo(w * 0.58f, h * 0.08f)
-            lineTo(w * 0.20f, h * 0.54f)
+            moveTo(w * 0.60f, h * 0.06f)
+            lineTo(w * 0.18f, h * 0.54f)
             lineTo(w * 0.48f, h * 0.54f)
-            lineTo(w * 0.40f, h * 0.92f)
-            lineTo(w * 0.82f, h * 0.44f)
+            lineTo(w * 0.38f, h * 0.94f)
+            lineTo(w * 0.84f, h * 0.44f)
             lineTo(w * 0.54f, h * 0.44f)
             close()
         }
         if (filled) {
-            drawPath(bolt, tint)
+            drawPath(
+                bolt,
+                Brush.linearGradient(
+                    colors = listOf(tint, tint.copy(alpha = 0.78f)),
+                    start = Offset(w * 0.5f, 0f),
+                    end = Offset(w * 0.5f, h)
+                )
+            )
+            // Inner bright specular highlight slice
+            val core = Path().apply {
+                moveTo(w * 0.55f, h * 0.17f)
+                lineTo(w * 0.32f, h * 0.49f)
+                lineTo(w * 0.49f, h * 0.49f)
+                close()
+            }
+            drawPath(core, Color.White.copy(alpha = 0.45f))
+            // Crisp energy spark dots
+            drawFourPointStar(w * 0.82f, h * 0.20f, w * 0.09f, tint.copy(alpha = 0.85f))
+            drawCircle(tint.copy(alpha = 0.60f), radius = w * 0.042f, center = Offset(w * 0.18f, h * 0.78f))
         } else {
-            drawPath(bolt, tint, style = Stroke(width = w * 0.09f, join = StrokeJoin.Round))
+            drawPath(bolt, tint, style = Stroke(width = w * 0.095f, join = StrokeJoin.Round))
         }
     }
 }
 
+/**
+ * Bold sculpted circular restart icon with inner center dot.
+ */
 @Composable
 fun IconRefresh(
     tint: Color,
@@ -295,26 +608,31 @@ fun IconRefresh(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val sw = w * 0.105f
+        val sw = w * 0.125f
         val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
         drawArc(
             color = tint,
-            startAngle = -55f,
-            sweepAngle = 295f,
+            startAngle = -45f,
+            sweepAngle = 285f,
             useCenter = false,
-            topLeft = Offset(w * 0.18f, h * 0.18f),
-            size = Size(w * 0.64f, h * 0.64f),
+            topLeft = Offset(w * 0.17f, h * 0.17f),
+            size = Size(w * 0.66f, h * 0.66f),
             style = stroke
         )
         val head = Path().apply {
-            moveTo(w * 0.68f, h * 0.14f)
-            lineTo(w * 0.78f, h * 0.34f)
-            lineTo(w * 0.56f, h * 0.34f)
+            moveTo(w * 0.83f, h * 0.36f)
+            lineTo(w * 0.78f, h * 0.11f)
+            lineTo(w * 0.56f, h * 0.30f)
+            close()
         }
-        drawPath(head, tint, style = stroke)
+        drawPath(head, tint)
+        drawCircle(tint.copy(alpha = 0.32f), radius = w * 0.09f, center = Offset(w * 0.5f, h * 0.5f))
     }
 }
 
+/**
+ * Layered duotone ember flame for Fever mode.
+ */
 @Composable
 fun IconFlame(
     tint: Color,
@@ -323,19 +641,31 @@ fun IconFlame(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val flame = Path().apply {
-            moveTo(w * 0.52f, h * 0.08f)
-            cubicTo(w * 0.78f, h * 0.32f, w * 0.86f, h * 0.56f, w * 0.76f, h * 0.76f)
-            cubicTo(w * 0.68f, h * 0.92f, w * 0.32f, h * 0.94f, w * 0.24f, h * 0.76f)
-            cubicTo(w * 0.16f, h * 0.58f, w * 0.28f, h * 0.42f, w * 0.38f, h * 0.36f)
-            cubicTo(w * 0.35f, h * 0.48f, w * 0.44f, h * 0.52f, w * 0.48f, h * 0.44f)
-            cubicTo(w * 0.54f, h * 0.32f, w * 0.50f, h * 0.18f, w * 0.52f, h * 0.08f)
+        val outer = Path().apply {
+            moveTo(w * 0.52f, h * 0.06f)
+            cubicTo(w * 0.82f, h * 0.32f, w * 0.88f, h * 0.58f, w * 0.76f, h * 0.78f)
+            cubicTo(w * 0.67f, h * 0.94f, w * 0.33f, h * 0.95f, w * 0.24f, h * 0.78f)
+            cubicTo(w * 0.14f, h * 0.58f, w * 0.26f, h * 0.40f, w * 0.38f, h * 0.34f)
+            cubicTo(w * 0.34f, h * 0.47f, w * 0.43f, h * 0.52f, w * 0.48f, h * 0.43f)
+            cubicTo(w * 0.54f, h * 0.31f, w * 0.50f, h * 0.17f, w * 0.52f, h * 0.06f)
             close()
         }
-        drawPath(flame, tint)
+        drawPath(outer, tint)
+
+        // Bright inner ember core
+        val inner = Path().apply {
+            moveTo(w * 0.52f, h * 0.45f)
+            cubicTo(w * 0.66f, h * 0.58f, w * 0.66f, h * 0.78f, w * 0.50f, h * 0.84f)
+            cubicTo(w * 0.36f, h * 0.78f, w * 0.38f, h * 0.60f, w * 0.52f, h * 0.45f)
+            close()
+        }
+        drawPath(inner, Color.White.copy(alpha = 0.52f))
     }
 }
 
+/**
+ * Crystalline 6-point ice star with faceted core for Frost mode.
+ */
 @Composable
 fun IconSnowflake(
     tint: Color,
@@ -344,25 +674,42 @@ fun IconSnowflake(
     Canvas(modifier = modifier) {
         val cx = size.width / 2f
         val cy = size.height / 2f
-        val r = size.minDimension * 0.42f
+        val r = size.minDimension * 0.43f
         val sw = size.minDimension * 0.095f
+
+        // Soft crystalline hexagon core
+        val corePath = Path().apply {
+            val cr = r * 0.34f
+            for (i in 0 until 6) {
+                val a = i * (PI / 3.0)
+                val px = cx + cr * cos(a).toFloat()
+                val py = cy + cr * sin(a).toFloat()
+                if (i == 0) moveTo(px, py) else lineTo(px, py)
+            }
+            close()
+        }
+        drawPath(corePath, tint.copy(alpha = 0.32f))
+
         for (i in 0 until 6) {
             val angle = i * (PI / 3.0)
             val dx = cos(angle).toFloat()
             val dy = sin(angle).toFloat()
             val end = Offset(cx + r * dx, cy + r * dy)
             drawLine(tint, Offset(cx, cy), end, strokeWidth = sw, cap = StrokeCap.Round)
-            // Small side crystal twigs
             val mid = Offset(cx + r * 0.62f * dx, cy + r * 0.62f * dy)
             val a1 = angle + PI / 4.0
             val a2 = angle - PI / 4.0
-            val twig = r * 0.26f
+            val twig = r * 0.27f
             drawLine(tint, mid, Offset(mid.x + twig * cos(a1).toFloat(), mid.y + twig * sin(a1).toFloat()), strokeWidth = sw * 0.8f, cap = StrokeCap.Round)
             drawLine(tint, mid, Offset(mid.x + twig * cos(a2).toFloat(), mid.y + twig * sin(a2).toFloat()), strokeWidth = sw * 0.8f, cap = StrokeCap.Round)
         }
+        drawCircle(Color.White.copy(alpha = 0.85f), radius = r * 0.14f, center = Offset(cx, cy))
     }
 }
 
+/**
+ * Duotone chronograph icon with active sweep wedge for Blitz mode.
+ */
 @Composable
 fun IconTimer(
     tint: Color,
@@ -372,13 +719,37 @@ fun IconTimer(
         val w = size.width
         val h = size.height
         val sw = w * 0.10f
-        drawLine(tint, Offset(w * 0.38f, h * 0.12f), Offset(w * 0.62f, h * 0.12f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawCircle(tint, radius = w * 0.34f, center = Offset(w * 0.5f, h * 0.56f), style = Stroke(sw))
-        drawLine(tint, Offset(w * 0.5f, h * 0.56f), Offset(w * 0.5f, h * 0.36f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawLine(tint, Offset(w * 0.5f, h * 0.56f), Offset(w * 0.66f, h * 0.56f), strokeWidth = sw * 0.9f, cap = StrokeCap.Round)
+        val center = Offset(w * 0.50f, h * 0.57f)
+        val r = w * 0.35f
+
+        // Top crown button
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.37f, h * 0.08f),
+            size = Size(w * 0.26f, h * 0.10f),
+            cornerRadius = CornerRadius(h * 0.05f)
+        )
+        // Soft filled dial face + energized quadrant wedge
+        drawCircle(tint.copy(alpha = 0.16f), radius = r, center = center)
+        drawArc(
+            color = tint.copy(alpha = 0.36f),
+            startAngle = -90f,
+            sweepAngle = 110f,
+            useCenter = true,
+            topLeft = Offset(center.x - r, center.y - r),
+            size = Size(r * 2f, r * 2f)
+        )
+        drawCircle(tint, radius = r, center = center, style = Stroke(sw))
+        // Crisp hands
+        drawLine(tint, center, Offset(center.x, center.y - r * 0.62f), strokeWidth = sw, cap = StrokeCap.Round)
+        drawLine(tint, center, Offset(center.x + r * 0.48f, center.y + r * 0.12f), strokeWidth = sw * 0.85f, cap = StrokeCap.Round)
+        drawCircle(tint, radius = w * 0.065f, center = center)
     }
 }
 
+/**
+ * Sculpted Daily Challenge emblem with top banner and central star.
+ */
 @Composable
 fun IconCalendar(
     tint: Color,
@@ -387,18 +758,33 @@ fun IconCalendar(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val sw = w * 0.095f
+        val sw = w * 0.09f
+
+        // Soft tinted body + solid header strip
+        drawRoundRect(
+            color = tint.copy(alpha = 0.16f),
+            topLeft = Offset(w * 0.14f, h * 0.23f),
+            size = Size(w * 0.72f, h * 0.64f),
+            cornerRadius = CornerRadius(w * 0.16f)
+        )
         drawRoundRect(
             color = tint,
-            topLeft = Offset(w * 0.15f, h * 0.24f),
-            size = Size(w * 0.70f, h * 0.62f),
-            cornerRadius = CornerRadius(w * 0.14f),
+            topLeft = Offset(w * 0.14f, h * 0.23f),
+            size = Size(w * 0.72f, h * 0.22f),
+            cornerRadius = CornerRadius(w * 0.14f)
+        )
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.14f, h * 0.23f),
+            size = Size(w * 0.72f, h * 0.64f),
+            cornerRadius = CornerRadius(w * 0.16f),
             style = Stroke(sw)
         )
-        drawLine(tint, Offset(w * 0.15f, h * 0.44f), Offset(w * 0.85f, h * 0.44f), strokeWidth = sw * 0.9f)
-        drawLine(tint, Offset(w * 0.34f, h * 0.14f), Offset(w * 0.34f, h * 0.30f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawLine(tint, Offset(w * 0.66f, h * 0.14f), Offset(w * 0.66f, h * 0.30f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawCircle(tint, radius = w * 0.08f, center = Offset(w * 0.50f, h * 0.64f))
+        drawLine(tint, Offset(w * 0.34f, h * 0.12f), Offset(w * 0.34f, h * 0.30f), strokeWidth = sw * 1.1f, cap = StrokeCap.Round)
+        drawLine(tint, Offset(w * 0.66f, h * 0.12f), Offset(w * 0.66f, h * 0.30f), strokeWidth = sw * 1.1f, cap = StrokeCap.Round)
+
+        // Central daily challenge star
+        drawFourPointStar(w * 0.50f, h * 0.65f, w * 0.16f, tint)
     }
 }
 
@@ -410,20 +796,10 @@ fun IconSparkles(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        fun drawStar(cx: Float, cy: Float, r: Float) {
-            val p = Path().apply {
-                moveTo(cx, cy - r)
-                quadraticTo(cx, cy, cx + r, cy)
-                quadraticTo(cx, cy, cx, cy + r)
-                quadraticTo(cx, cy, cx - r, cy)
-                quadraticTo(cx, cy, cx, cy - r)
-                close()
-            }
-            drawPath(p, tint)
-        }
-        drawStar(w * 0.46f, h * 0.50f, w * 0.36f)
-        drawStar(w * 0.80f, h * 0.22f, w * 0.15f)
-        drawStar(w * 0.80f, h * 0.78f, w * 0.12f)
+        drawFourPointStar(w * 0.46f, h * 0.52f, w * 0.38f, tint)
+        drawFourPointStar(w * 0.46f, h * 0.52f, w * 0.17f, Color.White.copy(alpha = 0.55f))
+        drawFourPointStar(w * 0.80f, h * 0.22f, w * 0.16f, tint.copy(alpha = 0.85f))
+        drawFourPointStar(w * 0.80f, h * 0.78f, w * 0.12f, tint.copy(alpha = 0.65f))
     }
 }
 
@@ -436,11 +812,11 @@ fun IconCheck(
         val w = size.width
         val h = size.height
         val p = Path().apply {
-            moveTo(w * 0.20f, h * 0.52f)
-            lineTo(w * 0.42f, h * 0.74f)
-            lineTo(w * 0.82f, h * 0.28f)
+            moveTo(w * 0.20f, h * 0.53f)
+            lineTo(w * 0.42f, h * 0.75f)
+            lineTo(w * 0.82f, h * 0.27f)
         }
-        drawPath(p, tint, style = Stroke(width = w * 0.12f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(p, tint, style = Stroke(width = w * 0.14f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
@@ -452,9 +828,9 @@ fun IconClose(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val sw = w * 0.11f
-        drawLine(tint, Offset(w * 0.24f, h * 0.24f), Offset(w * 0.76f, h * 0.76f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawLine(tint, Offset(w * 0.76f, h * 0.24f), Offset(w * 0.24f, h * 0.76f), strokeWidth = sw, cap = StrokeCap.Round)
+        val sw = w * 0.125f
+        drawLine(tint, Offset(w * 0.25f, h * 0.25f), Offset(w * 0.75f, h * 0.75f), strokeWidth = sw, cap = StrokeCap.Round)
+        drawLine(tint, Offset(w * 0.75f, h * 0.25f), Offset(w * 0.25f, h * 0.75f), strokeWidth = sw, cap = StrokeCap.Round)
     }
 }
 
@@ -466,24 +842,30 @@ fun IconLock(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val sw = w * 0.10f
+        val sw = w * 0.105f
         drawArc(
             color = tint,
             startAngle = 180f,
             sweepAngle = 180f,
             useCenter = false,
-            topLeft = Offset(w * 0.31f, h * 0.15f),
-            size = Size(w * 0.38f, h * 0.36f),
+            topLeft = Offset(w * 0.30f, h * 0.14f),
+            size = Size(w * 0.40f, h * 0.38f),
             style = Stroke(sw, cap = StrokeCap.Round)
         )
         drawRoundRect(
+            color = tint.copy(alpha = 0.22f),
+            topLeft = Offset(w * 0.21f, h * 0.44f),
+            size = Size(w * 0.58f, h * 0.44f),
+            cornerRadius = CornerRadius(w * 0.14f)
+        )
+        drawRoundRect(
             color = tint,
-            topLeft = Offset(w * 0.22f, h * 0.44f),
-            size = Size(w * 0.56f, h * 0.42f),
-            cornerRadius = CornerRadius(w * 0.12f),
+            topLeft = Offset(w * 0.21f, h * 0.44f),
+            size = Size(w * 0.58f, h * 0.44f),
+            cornerRadius = CornerRadius(w * 0.14f),
             style = Stroke(sw)
         )
-        drawCircle(tint, radius = w * 0.06f, center = Offset(w * 0.5f, h * 0.65f))
+        drawCircle(tint, radius = w * 0.07f, center = Offset(w * 0.5f, h * 0.66f))
     }
 }
 
@@ -497,13 +879,19 @@ fun IconGridSize(
         val n = gridCount.coerceIn(2, 4)
         val gap = size.width * 0.09f
         val cell = (size.width - gap * (n + 1)) / n
-        val cr = CornerRadius(cell * 0.26f)
+        val cr = CornerRadius(cell * 0.28f)
         for (r in 0 until n) {
             for (c in 0 until n) {
-                val alpha = if ((r + c) % 2 == 0) 1f else 0.55f
+                val alpha = when {
+                    r == n - 1 && c == n - 1 -> 1f
+                    (r + c) % 2 == 0 -> 0.82f
+                    else -> 0.42f
+                }
+                val left = gap + c * (cell + gap)
+                val top = gap + r * (cell + gap)
                 drawRoundRect(
                     color = tint.copy(alpha = alpha),
-                    topLeft = Offset(gap + c * (cell + gap), gap + r * (cell + gap)),
+                    topLeft = Offset(left, top),
                     size = Size(cell, cell),
                     cornerRadius = cr
                 )
@@ -520,7 +908,7 @@ fun GameModeIcon(
 ) {
     val mod = Modifier.size(size)
     when (mode) {
-        GameMode.PRISMA -> IconSparkles(tint = tint, modifier = mod)
+        GameMode.PRISMA -> IconPrismGem(tint = tint, modifier = mod)
         GameMode.CLASSIC -> IconGridSize(gridCount = 2, tint = tint, modifier = mod)
         GameMode.DAILY -> IconCalendar(tint = tint, modifier = mod)
         GameMode.BLITZ -> IconTimer(tint = tint, modifier = mod)

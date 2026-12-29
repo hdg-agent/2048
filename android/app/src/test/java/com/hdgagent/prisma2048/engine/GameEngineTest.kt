@@ -372,7 +372,7 @@ class GameEngineTest {
         assertTrue(undoRes.changed)
         assertEquals(PowerUpType.UNDO, undoRes.effect?.powerUpUsed)
         assertEquals(0, undoRes.session.score)
-        assertEquals(4, undoRes.session.undoCharges)
+        assertEquals(GameConstants.INITIAL_UNDO_CHARGES - 1, undoRes.session.undoCharges)
         assertFalse(undoRes.session.isGameOver)
         assertEquals(2, undoRes.session.tiles.size)
 
@@ -395,7 +395,7 @@ class GameEngineTest {
                 Tile(id = 2, value = 64, row = 3, col = 2, isFrozen = false),
                 Tile(id = 3, value = 8, row = 1, col = 1, isFrozen = true)
             ),
-            prismEnergy = 40
+            prismEnergy = 70
         )
 
         // Reject swapping with frozen tile
@@ -404,7 +404,7 @@ class GameEngineTest {
         // Valid swap succeeds
         val swapRes = engine.applySwap(session, 1L, 2L, PlayerStats())
         assertTrue(swapRes.changed)
-        assertEquals(10, swapRes.session.prismEnergy)
+        assertEquals(70 - GameConstants.SWAP_ENERGY_COST, swapRes.session.prismEnergy)
         assertEquals(PowerUpType.SWAP, swapRes.effect?.powerUpUsed)
         assertTrue(AchievementId.TACTICAL_SWAP in swapRes.stats.unlockedAchievements)
 
@@ -415,7 +415,7 @@ class GameEngineTest {
         assertEquals(0 to 0, t2.row to t2.col)
         assertEquals(3 to 2, t2.prevRow to t2.prevCol)
 
-        // Insufficient energy (only 10 left, needs 30)
+        // Insufficient energy (only 10 left, needs 60)
         assertFalse(engine.applySwap(swapRes.session, 1L, 2L, swapRes.stats).changed)
     }
 
@@ -428,12 +428,12 @@ class GameEngineTest {
                 Tile(id = 2, value = 2, row = 2, col = 3),
                 Tile(id = 3, value = 128, row = 1, col = 1)
             ),
-            prismEnergy = 60
+            prismEnergy = 95
         )
 
         val zapRes = engine.applyZapLow(session, PlayerStats(), Random(1))
         assertTrue(zapRes.changed)
-        assertEquals(15, zapRes.session.prismEnergy)
+        assertEquals(95 - GameConstants.ZAP_LOW_ENERGY_COST, zapRes.session.prismEnergy)
         assertEquals(1, zapRes.session.tiles.size)
         assertEquals(128, zapRes.session.tiles.first().value)
         assertEquals(PowerUpType.ZAP_LOW, zapRes.effect?.powerUpUsed)
@@ -446,12 +446,37 @@ class GameEngineTest {
                 Tile(id = 1, value = 2, row = 0, col = 0),
                 Tile(id = 2, value = 2, row = 1, col = 1)
             ),
-            prismEnergy = 50
+            prismEnergy = 90
         )
         val zapAllRes = engine.applyZapLow(allTwos, PlayerStats(), Random(2))
         assertTrue(zapAllRes.changed)
         assertEquals(1, zapAllRes.session.tiles.size)
         assertFalse(zapAllRes.session.isGameOver)
+    }
+
+    @Test
+    fun prismEnergyStartsAtZeroAndRewardsHigherTileMergesAndCombos() {
+        val engine = GameEngine(Random(77))
+        val fresh = engine.createNewSession(GameMode.PRISMA)
+        assertEquals(0, fresh.prismEnergy)
+        assertEquals(3, fresh.undoCharges)
+
+        // Small merge 2+2=4 yields +1 energy (no instant skill spam)
+        val small = customSession(
+            tiles = listOf(Tile(1, 2, 0, 0), Tile(2, 2, 0, 1)),
+            prismEnergy = 0
+        )
+        val smallRes = engine.move(small, Direction.LEFT, PlayerStats(), Random(1))
+        assertEquals(1, smallRes.session.prismEnergy)
+
+        // High merge 64+64=128 at combo 3 yields +10 (tile) + 1 (combo 3) = +11 energy
+        val big = customSession(
+            tiles = listOf(Tile(1, 64, 0, 0), Tile(2, 64, 0, 1)),
+            comboCount = 2,
+            prismEnergy = 0
+        )
+        val bigRes = engine.move(big, Direction.LEFT, PlayerStats(), Random(1))
+        assertEquals(11, bigRes.session.prismEnergy)
     }
 
     @Test

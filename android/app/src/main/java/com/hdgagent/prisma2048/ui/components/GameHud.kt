@@ -6,6 +6,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
@@ -17,6 +18,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -46,8 +49,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -66,8 +72,9 @@ import kotlinx.coroutines.delay
 import java.util.Locale
 
 /**
- * Top studio header: PRISMA 2048 wordmark, interactive active mode pill,
- * and quick tactile icon actions (Modes, Themes, Trophies, Settings).
+ * Clean, distraction-free studio top bar:
+ * Faceted Prism emblem + single clickable mode chip on the left,
+ * and 3 jewel-crafted icon medallions (Themes, Trophies, Settings) on the right.
  */
 @Composable
 fun PrismaTopBar(
@@ -89,61 +96,37 @@ fun PrismaTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        // Brand wordmark + quick mode selector pill
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        // Brand crystal mark + single compact mode switcher chip (no duplicate Modes button!)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.weight(1f)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                PrismLogoMark(
-                    colors = palette.feverSpectrum,
-                    modifier = Modifier.size(26.dp)
-                )
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        text = "PRISMA",
-                        style = TextStyle(
-                            color = palette.textPrimary,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 0.6.sp
-                        )
-                    )
-                    Spacer(Modifier.width(5.dp))
-                    Text(
-                        text = "2048",
-                        style = TextStyle(
-                            color = palette.accentPrimary,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = (-0.4).sp,
-                            fontFeatureSettings = "tnum"
-                        )
-                    )
-                }
-            }
+            PrismLogoMark(
+                colors = palette.feverSpectrum,
+                modifier = Modifier.size(32.dp)
+            )
 
-            // Clickable Mode Pill
             Row(
                 modifier = Modifier
+                    .shadow(3.dp, RoundedCornerShape(50), ambientColor = Color.Black.copy(alpha = 0.12f))
                     .clip(RoundedCornerShape(50))
-                    .background(palette.surfaceCard.copy(alpha = 0.9f))
-                    .border(1.dp, palette.surfaceBorder, RoundedCornerShape(50))
+                    .background(palette.surfaceCard)
+                    .border(1.2.dp, palette.surfaceBorder, RoundedCornerShape(50))
+                    .semantics { contentDescription = strings.cdOpenModes }
                     .clickable(role = Role.Button, onClick = onOpenModes)
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                GameModeIcon(mode = mode, tint = palette.accentPrimary, size = 14.dp)
+                GameModeIcon(mode = mode, tint = palette.accentPrimary, size = 16.dp)
                 Text(
                     text = modeCopy.title,
                     style = TextStyle(
                         color = palette.textPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 0.1.sp
                     ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -153,31 +136,26 @@ fun PrismaTopBar(
                     style = TextStyle(
                         color = palette.textMuted,
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Black
                     )
                 )
             }
         }
 
-        // Tactile action buttons
+        // 3 sculpted studio icon buttons: Themes | Trophies | Settings
         Row(
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            HudIconButton(
-                contentDesc = strings.cdOpenModes,
-                onClick = onOpenModes
-            ) {
-                IconModes(tint = palette.textPrimary, modifier = Modifier.size(18.dp))
-            }
             HudIconButton(
                 contentDesc = strings.cdOpenThemes,
                 onClick = onOpenThemes
             ) {
                 IconPalette(
-                    tint = palette.textPrimary,
+                    tint = palette.accentSecondary,
                     accent = palette.accentPrimary,
-                    modifier = Modifier.size(19.dp)
+                    tertiary = palette.accentTertiary,
+                    modifier = Modifier.size(21.dp)
                 )
             }
             Box {
@@ -185,7 +163,7 @@ fun PrismaTopBar(
                     contentDesc = strings.cdOpenStats,
                     onClick = onOpenStats
                 ) {
-                    IconTrophy(tint = palette.accentSecondary, modifier = Modifier.size(19.dp))
+                    IconTrophy(tint = palette.accentSecondary, modifier = Modifier.size(21.dp))
                 }
                 if (unlockedAchievementsCount > 0) {
                     Box(
@@ -193,7 +171,7 @@ fun PrismaTopBar(
                             .align(Alignment.TopEnd)
                             .clip(CircleShape)
                             .background(palette.accentPrimary)
-                            .padding(horizontal = 4.dp, vertical = 1.dp)
+                            .padding(horizontal = 4.5.dp, vertical = 1.dp)
                     ) {
                         Text(
                             text = if (unlockedAchievementsCount == totalAchievementsCount) "★" else "$unlockedAchievementsCount",
@@ -211,7 +189,7 @@ fun PrismaTopBar(
                 contentDesc = strings.cdOpenSettings,
                 onClick = onOpenSettings
             ) {
-                IconSettings(tint = palette.textPrimary, modifier = Modifier.size(18.dp))
+                IconSettings(tint = palette.textPrimary, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -224,14 +202,18 @@ private fun HudIconButton(
     content: @Composable () -> Unit
 ) {
     val palette = LocalPrismaPalette.current
-    val shape = RoundedCornerShape(13.dp)
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = Modifier
-            .size(39.dp)
-            .shadow(elevation = 3.dp, shape = shape, ambientColor = Color.Black.copy(alpha = 0.14f))
+            .size(41.dp)
+            .shadow(elevation = 4.dp, shape = shape, ambientColor = Color.Black.copy(alpha = 0.14f))
             .clip(shape)
-            .background(palette.surfaceCard)
-            .border(1.dp, palette.surfaceBorder, shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(palette.surfaceCardElevated, palette.surfaceCard)
+                )
+            )
+            .border(1.1.dp, palette.surfaceBorder, shape)
             .semantics { contentDescription = contentDesc }
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -241,7 +223,9 @@ private fun HudIconButton(
 }
 
 /**
- * Animated Score, Best Score, and live Mode/Combo badge strip.
+ * Calm, icon-driven score row:
+ * Crisp rolling Score + golden Crown Best Score (zero redundant text labels),
+ * plus a live contextual pill ONLY when Blitz timer, Daily date, Frost ice, or Combo is active.
  */
 @Composable
 fun ScoreAndStatusStrip(
@@ -249,7 +233,6 @@ fun ScoreAndStatusStrip(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalPrismaPalette.current
-    val strings = LocalPrismaStrings.current
 
     val animatedScore by animateIntAsState(
         targetValue = uiState.score,
@@ -262,7 +245,6 @@ fun ScoreAndStatusStrip(
         label = "rollingBest"
     )
 
-    // Subtle score pop when score increases
     var scorePulseTarget by remember { mutableFloatStateOf(1f) }
     LaunchedEffect(uiState.score) {
         if (uiState.score > 0 && !uiState.settings.reducedMotion) {
@@ -278,141 +260,123 @@ fun ScoreAndStatusStrip(
     )
 
     val isNewRecord = uiState.score > 0 && uiState.score >= uiState.bestScore
+    val frozenCount = remember(uiState.tiles) { uiState.tiles.count { it.isFrozen } }
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Score card
-        StatPillCard(
-            label = strings.scoreLabel,
-            value = formatNumber(animatedScore),
-            accentBorder = if (uiState.feverMovesRemaining > 0) palette.accentSecondary else null,
-            valueColor = palette.textPrimary,
+        // Primary Score pill — pure big legible numeral, zero word clutter
+        val scoreShape = RoundedCornerShape(18.dp)
+        val scoreBorder by animateColorAsState(
+            targetValue = if (uiState.feverMovesRemaining > 0) palette.accentSecondary else palette.surfaceBorder,
+            animationSpec = tween(250),
+            label = "scoreBorder"
+        )
+        Row(
             modifier = Modifier
-                .weight(1.15f)
+                .weight(1.1f)
                 .graphicsLayer {
                     scaleX = scoreScale
                     scaleY = scoreScale
                 }
-        )
+                .shadow(4.dp, scoreShape, ambientColor = Color.Black.copy(alpha = 0.12f))
+                .clip(scoreShape)
+                .background(
+                    Brush.verticalGradient(listOf(palette.surfaceCardElevated, palette.surfaceCard))
+                )
+                .border(if (uiState.feverMovesRemaining > 0) 1.6.dp else 1.1.dp, scoreBorder, scoreShape)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = formatNumber(animatedScore),
+                style = TextStyle(
+                    color = palette.textPrimary,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFeatureSettings = "tnum",
+                    letterSpacing = (-0.5).sp
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
 
-        // Best score card
-        StatPillCard(
-            label = strings.bestLabel,
-            value = formatNumber(animatedBest),
-            accentBorder = if (isNewRecord) palette.accentPrimary else null,
-            valueColor = if (isNewRecord) palette.accentPrimary else palette.textPrimary,
-            modifier = Modifier.weight(1.15f)
+        // Best Score pill — sculpted golden Crown icon + numeral (no "RECORD" text!)
+        val bestShape = RoundedCornerShape(18.dp)
+        val bestBorder by animateColorAsState(
+            targetValue = if (isNewRecord) palette.accentPrimary else palette.surfaceBorder,
+            animationSpec = tween(250),
+            label = "bestBorder"
         )
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .shadow(3.dp, bestShape, ambientColor = Color.Black.copy(alpha = 0.10f))
+                .clip(bestShape)
+                .background(palette.surfaceCard.copy(alpha = 0.92f))
+                .border(if (isNewRecord) 1.5.dp else 1.dp, bestBorder, bestShape)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally)
+        ) {
+            IconCrown(
+                tint = if (isNewRecord) palette.accentPrimary else palette.accentSecondary,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = formatNumber(animatedBest),
+                style = TextStyle(
+                    color = if (isNewRecord) palette.accentPrimary else palette.textSecondary,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFeatureSettings = "tnum",
+                    letterSpacing = (-0.3).sp
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
 
-        // Contextual 3rd badge: Blitz timer -> Daily date -> Combo multiplier -> Moves counter
+        // Dynamic contextual 3rd pill — appears ONLY when genuinely informative!
         when {
             uiState.mode.timedSeconds != null -> {
-                BlitzTimerCard(
+                BlitzTimerPill(
                     secondsRemaining = uiState.timeRemainingSeconds ?: 0,
-                    reducedMotion = uiState.settings.reducedMotion,
-                    modifier = Modifier.weight(0.95f)
+                    reducedMotion = uiState.settings.reducedMotion
                 )
             }
 
             uiState.mode.isDaily -> {
-                DailyStatusCard(
+                DailyStatusPill(
                     dateKey = uiState.dailyDateKey,
-                    completed = uiState.dailyCompleted,
-                    modifier = Modifier.weight(0.95f)
+                    completed = uiState.dailyCompleted
                 )
             }
 
             uiState.comboCount >= 2 -> {
-                ComboLiveCard(
+                ComboLivePill(
                     comboCount = uiState.comboCount,
-                    reducedMotion = uiState.settings.reducedMotion,
-                    modifier = Modifier.weight(0.95f)
+                    reducedMotion = uiState.settings.reducedMotion
                 )
             }
 
-            else -> {
-                val highestOnBoard = remember(uiState.tiles) {
-                    uiState.tiles.maxOfOrNull { it.value } ?: 0
-                }
-                StatPillCard(
-                    label = if (uiState.mode.hasIceBlocks) strings.frostHintBadge else strings.movesLabel,
-                    value = if (uiState.mode.hasIceBlocks) {
-                        val frozenCount = uiState.tiles.count { it.isFrozen }
-                        if (frozenCount > 0) "❄ $frozenCount" else formatNumber(uiState.moveCount)
-                    } else if (uiState.moveCount == 0 && highestOnBoard > 0) {
-                        "0"
-                    } else {
-                        formatNumber(uiState.moveCount)
-                    },
-                    accentBorder = if (uiState.mode.hasIceBlocks && uiState.tiles.any { it.isFrozen }) palette.frostTint else null,
-                    valueColor = if (uiState.mode.hasIceBlocks && uiState.tiles.any { it.isFrozen }) palette.frostTint else palette.textSecondary,
-                    modifier = Modifier.weight(0.95f)
-                )
+            uiState.mode.hasIceBlocks && frozenCount > 0 -> {
+                FrostCountPill(frozenCount = frozenCount)
             }
         }
     }
 }
 
 @Composable
-private fun StatPillCard(
-    label: String,
-    value: String,
-    accentBorder: Color?,
-    valueColor: Color,
-    modifier: Modifier = Modifier
-) {
-    val palette = LocalPrismaPalette.current
-    val shape = RoundedCornerShape(16.dp)
-    val borderColor by animateColorAsState(
-        targetValue = accentBorder ?: palette.surfaceBorder,
-        animationSpec = tween(250),
-        label = "statBorder"
-    )
-    Column(
-        modifier = modifier
-            .shadow(elevation = 3.dp, shape = shape, ambientColor = Color.Black.copy(alpha = 0.12f))
-            .clip(shape)
-            .background(palette.surfaceCard)
-            .border(if (accentBorder != null) 1.5.dp else 1.dp, borderColor, shape)
-            .padding(horizontal = 10.dp, vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = label,
-            style = TextStyle(
-                color = palette.textMuted,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 0.8.sp
-            ),
-            maxLines = 1
-        )
-        Spacer(Modifier.height(1.dp))
-        Text(
-            text = value,
-            style = TextStyle(
-                color = valueColor,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Black,
-                fontFeatureSettings = "tnum"
-            ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-private fun BlitzTimerCard(
+private fun BlitzTimerPill(
     secondsRemaining: Int,
-    reducedMotion: Boolean,
-    modifier: Modifier = Modifier
+    reducedMotion: Boolean
 ) {
     val palette = LocalPrismaPalette.current
-    val strings = LocalPrismaStrings.current
     val isUrgent = secondsRemaining in 1..15
 
     val pulseScale = if (isUrgent && !reducedMotion) {
@@ -434,45 +398,30 @@ private fun BlitzTimerCard(
     val mins = secondsRemaining / 60
     val secs = secondsRemaining % 60
     val formatted = String.format(Locale.US, "%d:%02d", mins, secs)
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(18.dp)
     val bgColor = if (isUrgent) palette.dangerColor.copy(alpha = 0.16f) else palette.surfaceCard
-    val borderColor = if (isUrgent) palette.dangerColor else palette.surfaceBorder
+    val borderColor = if (isUrgent) palette.dangerColor else palette.accentPrimary.copy(alpha = 0.55f)
     val fgColor = if (isUrgent) palette.dangerColor else palette.accentPrimary
 
-    Column(
-        modifier = modifier
+    Row(
+        modifier = Modifier
             .graphicsLayer {
                 scaleX = pulseScale
                 scaleY = pulseScale
             }
             .clip(shape)
             .background(bgColor)
-            .border(if (isUrgent) 1.8.dp else 1.dp, borderColor, shape)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .border(if (isUrgent) 1.8.dp else 1.2.dp, borderColor, shape)
+            .padding(horizontal = 11.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            IconTimer(tint = fgColor, modifier = Modifier.size(11.dp))
-            Text(
-                text = strings.blitzLabel,
-                style = TextStyle(
-                    color = fgColor,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.7.sp
-                ),
-                maxLines = 1
-            )
-        }
-        Spacer(Modifier.height(1.dp))
+        IconTimer(tint = fgColor, modifier = Modifier.size(16.dp))
         Text(
             text = formatted,
             style = TextStyle(
                 color = fgColor,
-                fontSize = 18.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Black,
                 fontFeatureSettings = "tnum"
             ),
@@ -482,51 +431,34 @@ private fun BlitzTimerCard(
 }
 
 @Composable
-private fun DailyStatusCard(
+private fun DailyStatusPill(
     dateKey: String,
-    completed: Boolean,
-    modifier: Modifier = Modifier
+    completed: Boolean
 ) {
     val palette = LocalPrismaPalette.current
-    val strings = LocalPrismaStrings.current
-    val shortDate = if (dateKey.length >= 10) dateKey.substring(5) else dateKey.ifBlank { "TODAY" }
-    val shape = RoundedCornerShape(16.dp)
+    val shortDate = if (dateKey.length >= 10) dateKey.substring(5) else dateKey.ifBlank { "•" }
+    val shape = RoundedCornerShape(18.dp)
     val accent = if (completed) palette.successColor else palette.accentTertiary
 
-    Column(
-        modifier = modifier
+    Row(
+        modifier = Modifier
             .clip(shape)
-            .background(if (completed) accent.copy(alpha = 0.14f) else palette.surfaceCard)
+            .background(if (completed) accent.copy(alpha = 0.16f) else palette.surfaceCard)
             .border(1.3.dp, accent.copy(alpha = 0.65f), shape)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            if (completed) {
-                IconCheck(tint = accent, modifier = Modifier.size(11.dp))
-            } else {
-                IconCalendar(tint = accent, modifier = Modifier.size(11.dp))
-            }
-            Text(
-                text = if (completed) strings.dailyCompletedBadge else strings.dailyLabel,
-                style = TextStyle(
-                    color = accent,
-                    fontSize = 9.5.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.5.sp
-                ),
-                maxLines = 1
-            )
+        if (completed) {
+            IconCheck(tint = accent, modifier = Modifier.size(15.dp))
+        } else {
+            IconCalendar(tint = accent, modifier = Modifier.size(15.dp))
         }
-        Spacer(Modifier.height(1.dp))
         Text(
             text = shortDate,
             style = TextStyle(
                 color = palette.textPrimary,
-                fontSize = 16.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Black,
                 fontFeatureSettings = "tnum"
             ),
@@ -536,20 +468,15 @@ private fun DailyStatusCard(
 }
 
 @Composable
-private fun ComboLiveCard(
+private fun ComboLivePill(
     comboCount: Int,
-    reducedMotion: Boolean,
-    modifier: Modifier = Modifier
+    reducedMotion: Boolean
 ) {
     val palette = LocalPrismaPalette.current
-    val strings = LocalPrismaStrings.current
-    val mult = (1.0 + 0.25 * (comboCount - 1)).coerceAtMost(3.0)
-    val multStr = if (mult == mult.toInt().toDouble()) "×${mult.toInt()}" else String.format(Locale.US, "×%.2f", mult).trimEnd('0')
-
     var targetScale by remember { mutableFloatStateOf(1f) }
     LaunchedEffect(comboCount) {
         if (!reducedMotion) {
-            targetScale = 1.13f
+            targetScale = 1.15f
             delay(130)
             targetScale = 1f
         }
@@ -560,9 +487,9 @@ private fun ComboLiveCard(
         label = "comboCardScale"
     )
 
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier = modifier
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier = Modifier
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -570,32 +497,19 @@ private fun ComboLiveCard(
             .clip(shape)
             .background(
                 Brush.linearGradient(
-                    listOf(
-                        palette.accentPrimary.copy(alpha = 0.18f),
-                        palette.accentSecondary.copy(alpha = 0.24f)
-                    )
+                    listOf(palette.accentPrimary, palette.accentSecondary)
                 )
             )
-            .border(1.6.dp, palette.accentSecondary, shape)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
+        IconFlame(tint = Color.White, modifier = Modifier.size(15.dp))
         Text(
-            text = "${strings.comboPrefix} ×$comboCount",
+            text = "×$comboCount",
             style = TextStyle(
-                color = palette.accentPrimary,
-                fontSize = 9.5.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 0.6.sp
-            ),
-            maxLines = 1
-        )
-        Spacer(Modifier.height(1.dp))
-        Text(
-            text = multStr,
-            style = TextStyle(
-                color = palette.accentSecondary,
-                fontSize = 18.sp,
+                color = Color.White,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Black,
                 fontFeatureSettings = "tnum"
             ),
@@ -604,8 +518,36 @@ private fun ComboLiveCard(
     }
 }
 
+@Composable
+private fun FrostCountPill(frozenCount: Int) {
+    val palette = LocalPrismaPalette.current
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier = Modifier
+            .clip(shape)
+            .background(palette.frostTint.copy(alpha = 0.16f))
+            .border(1.3.dp, palette.frostTint.copy(alpha = 0.7f), shape)
+            .padding(horizontal = 11.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        IconSnowflake(tint = palette.frostTint, modifier = Modifier.size(16.dp))
+        Text(
+            text = "$frozenCount",
+            style = TextStyle(
+                color = palette.frostTint,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Black,
+                fontFeatureSettings = "tnum"
+            )
+        )
+    }
+}
+
 /**
- * Sleek Fever Mode progress & active prismatic shimmer bar.
+ * Ultra-slim crystalline Fever ribbon:
+ * Silent 8dp glowing light gauge while charging (zero words!),
+ * expanding into a radiant prismatic ×2 badge only when Fever ignites!
  */
 @Composable
 fun FeverProgressBar(
@@ -617,12 +559,17 @@ fun FeverProgressBar(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalPrismaPalette.current
-    val strings = LocalPrismaStrings.current
     val isActive = feverMovesRemaining > 0
+
+    val barHeight by animateDpAsState(
+        targetValue = if (isActive || (showInlineCombo && comboCount >= 2)) 24.dp else 8.dp,
+        animationSpec = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium),
+        label = "feverRibbonHeight"
+    )
 
     val displayProgress by animateFloatAsState(
         targetValue = if (isActive) {
-            (feverMovesRemaining.toFloat() / GameConstants.FEVER_DURATION_MOVES.toFloat()).coerceIn(0.15f, 1f)
+            (feverMovesRemaining.toFloat() / GameConstants.FEVER_DURATION_MOVES.toFloat()).coerceIn(0.18f, 1f)
         } else {
             feverCharge.coerceIn(0f, 1f)
         },
@@ -650,16 +597,15 @@ fun FeverProgressBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(28.dp)
+            .height(barHeight)
             .clip(shape)
-            .background(palette.surfaceCard.copy(alpha = 0.92f))
+            .background(palette.boardSurface.copy(alpha = if (palette.isDark) 0.85f else 0.72f))
             .border(
-                width = if (isActive) 1.6.dp else 1.dp,
-                color = if (isActive) palette.accentSecondary else palette.surfaceBorder,
+                width = if (isActive) 1.4.dp else 0.8.dp,
+                color = if (isActive) palette.accentSecondary else palette.surfaceBorder.copy(alpha = 0.75f),
                 shape = shape
             )
     ) {
-        // Animated progress fill
         if (displayProgress > 0.01f) {
             val fillBrush = if (isActive) {
                 Brush.linearGradient(
@@ -681,68 +627,63 @@ fun FeverProgressBar(
             )
         }
 
-        // Foreground label & live pill
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+        // Only show compact iconic pill when Fever is burning or inline combo is live
+        if (isActive || (showInlineCombo && comboCount >= 2)) {
             Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                IconFlame(
-                    tint = if (isActive || displayProgress > 0.35f) Color.White else palette.accentPrimary,
-                    modifier = Modifier.size(14.dp)
-                )
-                Text(
-                    text = if (isActive) strings.feverActiveFormat(feverMovesRemaining) else strings.feverLabel,
-                    style = TextStyle(
-                        color = if (isActive || displayProgress > 0.45f) Color.White else palette.textPrimary,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 0.7.sp
-                    )
-                )
-            }
-
-            if (showInlineCombo && comboCount >= 2) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.Black.copy(alpha = 0.25f))
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = "${strings.comboPrefix} ×$comboCount",
-                        style = TextStyle(
-                            color = Color.White,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Black
+                if (isActive) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        IconFlame(tint = Color.White, modifier = Modifier.size(13.dp))
+                        Text(
+                            text = "×2 · $feverMovesRemaining",
+                            style = TextStyle(
+                                color = Color.White,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFeatureSettings = "tnum"
+                            )
                         )
-                    )
+                    }
+                } else {
+                    Spacer(Modifier.width(1.dp))
                 }
-            } else if (!isActive) {
-                val pct = (feverCharge * 100f).toInt().coerceIn(0, 100)
-                Text(
-                    text = "$pct%",
-                    style = TextStyle(
-                        color = if (displayProgress > 0.88f) Color.White else palette.textSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFeatureSettings = "tnum"
-                    )
-                )
+
+                if (showInlineCombo && comboCount >= 2) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.Black.copy(alpha = 0.28f))
+                            .padding(horizontal = 7.dp, vertical = 1.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        IconSparkles(tint = Color.White, modifier = Modifier.size(10.dp))
+                        Text(
+                            text = "×$comboCount",
+                            style = TextStyle(
+                                color = Color.White,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFeatureSettings = "tnum"
+                            )
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 /**
- * Contextual Swap Mode instruction banner that animates cleanly above the board.
+ * Concise contextual Swap Mode banner above the board.
  */
 @Composable
 fun SwapModeBanner(
@@ -767,7 +708,7 @@ fun SwapModeBanner(
                 .clip(shape)
                 .background(palette.accentTertiary.copy(alpha = 0.16f))
                 .border(1.5.dp, palette.accentTertiary, shape)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -791,28 +732,24 @@ fun SwapModeBanner(
             Spacer(Modifier.width(8.dp))
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50))
+                    .size(28.dp)
+                    .clip(CircleShape)
                     .background(palette.surfaceCard)
-                    .border(1.dp, palette.surfaceBorder, RoundedCornerShape(50))
-                    .clickable(role = Role.Button, onClick = onCancel)
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .border(1.dp, palette.surfaceBorder, CircleShape)
+                    .semantics { contentDescription = strings.cancelLabel }
+                    .clickable(role = Role.Button, onClick = onCancel),
+                contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = strings.cancelLabel,
-                    style = TextStyle(
-                        color = palette.textPrimary,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                )
+                IconClose(tint = palette.textPrimary, modifier = Modifier.size(14.dp))
             }
         }
     }
 }
 
 /**
- * Bottom tactile Power-Up Dock (Undo, Swap, Zap 2s, Prism Energy meter, and New Game)
- * — or sleek focused Classic footer bar when the active mode disables power-ups.
+ * Icon-first sculpted Tactile Power-Up Medallion Dock:
+ * Zero word clutter underneath buttons — radial charge progress rings communicate readiness at a glance,
+ * paired with a compact faceted Prism Gem energy pill.
  */
 @Composable
 fun PowerUpDock(
@@ -827,8 +764,8 @@ fun PowerUpDock(
     val strings = LocalPrismaStrings.current
 
     if (!uiState.mode.hasPowerUps) {
-        // Pure, focused Classic mode bottom strip
-        val highestTile = remember(uiState.tiles) { uiState.tiles.maxOfOrNull { it.value } ?: 0 }
+        // Serene, minimalist Classic footer
+        val highestTile = remember(uiState.tiles) { uiState.tiles.maxOfOrNull { it.value } ?: 2 }
         Row(
             modifier = modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -841,32 +778,31 @@ fun PowerUpDock(
                 MiniTilePreview(
                     value = highestTile.coerceAtLeast(2),
                     palette = palette,
-                    size = 36.dp,
-                    cornerRadius = 9.dp
+                    size = 38.dp,
+                    cornerRadius = 10.dp
                 )
-                Column {
-                    Text(
-                        text = strings.highestTileLabel,
-                        style = TextStyle(
-                            color = palette.textMuted,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.7.sp
-                        )
+                Text(
+                    text = "${formatNumber(uiState.moveCount)}",
+                    style = TextStyle(
+                        color = palette.textMuted,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFeatureSettings = "tnum"
                     )
-                    Text(
-                        text = "${uiState.moveCount} ${strings.movesLabel.lowercase()}",
-                        style = TextStyle(
-                            color = palette.textSecondary,
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            fontFeatureSettings = "tnum"
-                        )
-                    )
-                }
+                )
             }
 
-            NewGamePillButton(onClick = onNewGame)
+            PowerMedallionButton(
+                contentDesc = strings.cdNewGame,
+                badge = null,
+                progress = 0f,
+                enabled = true,
+                active = false,
+                accentColor = palette.textPrimary,
+                onClick = onNewGame
+            ) { tint ->
+                IconRefresh(tint = tint, modifier = Modifier.size(22.dp))
+            }
         }
         return
     }
@@ -884,119 +820,132 @@ fun PowerUpDock(
         animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
         label = "energyMeter"
     )
+    val swapProgress by animateFloatAsState(
+        targetValue = (uiState.prismEnergy.toFloat() / GameConstants.SWAP_ENERGY_COST.toFloat()).coerceIn(0f, 1f),
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
+        label = "swapChargeArc"
+    )
+    val zapProgress by animateFloatAsState(
+        targetValue = (uiState.prismEnergy.toFloat() / GameConstants.ZAP_LOW_ENERGY_COST.toFloat()).coerceIn(0f, 1f),
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
+        label = "zapChargeArc"
+    )
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Compact Prism Energy glowing gauge
+        // Slim icon-only Prism Crystal Energy strip (Faceted Gem + Slim Gauge + Numeral — zero words!)
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            IconZap(tint = palette.energyColor, filled = true, modifier = Modifier.size(14.dp))
-            Text(
-                text = strings.prismEnergyLabel,
-                style = TextStyle(
-                    color = palette.textSecondary,
-                    fontSize = 10.5.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.7.sp
-                )
+            IconPrismGem(
+                tint = palette.energyColor,
+                modifier = Modifier.size(18.dp)
             )
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(8.dp)
+                    .height(7.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(palette.surfaceCard)
-                    .border(1.dp, palette.surfaceBorder, RoundedCornerShape(50))
+                    .background(palette.boardSurface.copy(alpha = if (palette.isDark) 0.85f else 0.72f))
+                    .border(0.8.dp, palette.surfaceBorder, RoundedCornerShape(50))
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .fillMaxWidth(energyFraction)
-                        .clip(RoundedCornerShape(50))
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(palette.energyColor, palette.accentSecondary)
+                if (energyFraction > 0.005f) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(energyFraction)
+                            .clip(RoundedCornerShape(50))
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(palette.energyColor, palette.accentSecondary)
+                                )
                             )
-                        )
-                )
+                    )
+                }
             }
             Text(
-                text = "${uiState.prismEnergy}/${GameConstants.MAX_PRISM_ENERGY}",
+                text = "${uiState.prismEnergy}",
                 style = TextStyle(
                     color = palette.energyColor,
-                    fontSize = 11.5.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Black,
                     fontFeatureSettings = "tnum"
                 )
             )
         }
 
-        // Tactile 4-button action dock: Undo | Swap | Zap 2s | New Game
+        // 4 Sculpted Jewel Medallions: Undo | Swap (60) | Zap 2s (85) | Restart — ZERO word labels!
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PowerUpButton(
-                label = strings.undoLabel,
+            PowerMedallionButton(
+                contentDesc = strings.undoLabel,
                 badge = "${uiState.undoCharges}",
+                progress = if (uiState.undoCharges > 0) uiState.undoCharges.toFloat() / GameConstants.INITIAL_UNDO_CHARGES else 0f,
                 enabled = uiState.canUndo,
                 active = false,
                 accentColor = palette.accentPrimary,
-                onClick = onUndo,
-                modifier = Modifier.weight(1f)
+                onClick = onUndo
             ) { tint ->
-                IconUndo(tint = tint, modifier = Modifier.size(20.dp))
+                IconUndo(tint = tint, modifier = Modifier.size(23.dp))
             }
 
-            PowerUpButton(
-                label = strings.swapLabel,
-                badge = "${GameConstants.SWAP_ENERGY_COST}⚡",
+            PowerMedallionButton(
+                contentDesc = strings.swapLabel,
+                badge = "${GameConstants.SWAP_ENERGY_COST}",
+                progress = swapProgress,
                 enabled = canSwap || uiState.swapModeActive,
                 active = uiState.swapModeActive,
                 accentColor = palette.accentTertiary,
-                onClick = onToggleSwap,
-                modifier = Modifier.weight(1f)
+                onClick = onToggleSwap
             ) { tint ->
-                IconSwap(tint = tint, modifier = Modifier.size(20.dp))
+                IconSwap(tint = tint, modifier = Modifier.size(23.dp))
             }
 
-            PowerUpButton(
-                label = strings.zapLabel,
-                badge = "${GameConstants.ZAP_LOW_ENERGY_COST}⚡",
+            PowerMedallionButton(
+                contentDesc = strings.zapLabel,
+                badge = "${GameConstants.ZAP_LOW_ENERGY_COST}",
+                progress = zapProgress,
                 enabled = canZap,
                 active = false,
                 accentColor = palette.accentSecondary,
-                onClick = onZapLow,
-                modifier = Modifier.weight(1f)
+                onClick = onZapLow
             ) { tint ->
-                IconZap(tint = tint, filled = true, modifier = Modifier.size(20.dp))
+                IconZap(tint = tint, filled = true, modifier = Modifier.size(23.dp))
             }
 
-            PowerUpButton(
-                label = strings.newGameLabel,
+            PowerMedallionButton(
+                contentDesc = strings.cdNewGame,
                 badge = null,
+                progress = 0f,
                 enabled = true,
                 active = false,
                 accentColor = palette.textPrimary,
-                onClick = onNewGame,
-                modifier = Modifier.weight(0.86f)
+                onClick = onNewGame
             ) { tint ->
-                IconRefresh(tint = tint, modifier = Modifier.size(19.dp))
+                IconRefresh(tint = tint, modifier = Modifier.size(22.dp))
             }
         }
     }
 }
 
+/**
+ * Tactile sculpted circular jewel medallion with live radial charge ring & clean floating counter badge.
+ */
 @Composable
-private fun PowerUpButton(
-    label: String,
+private fun PowerMedallionButton(
+    contentDesc: String,
     badge: String?,
+    progress: Float,
     enabled: Boolean,
     active: Boolean,
     accentColor: Color,
@@ -1005,104 +954,130 @@ private fun PowerUpButton(
     icon: @Composable (Color) -> Unit
 ) {
     val palette = LocalPrismaPalette.current
-    val shape = RoundedCornerShape(16.dp)
-    val bgColor = when {
-        active -> accentColor
-        else -> palette.surfaceCard
-    }
-    val borderColor = when {
-        active -> accentColor
-        enabled -> accentColor.copy(alpha = 0.45f)
-        else -> palette.surfaceBorder
-    }
-    val fgColor = when {
-        active -> Color.White
-        enabled -> palette.textPrimary
-        else -> palette.textMuted
-    }
-    val iconColor = when {
-        active -> Color.White
-        enabled -> accentColor
-        else -> palette.textMuted
-    }
+    val isReady = enabled || active
 
     Box(
-        modifier = modifier
-            .alpha(if (enabled || active) 1f else 0.50f)
-            .shadow(
-                elevation = if (active) 7.dp else if (enabled) 3.dp else 0.dp,
-                shape = shape,
-                ambientColor = accentColor.copy(alpha = 0.25f)
-            )
-            .clip(shape)
-            .background(bgColor)
-            .border(if (active) 1.8.dp else 1.2.dp, borderColor, shape)
-            .clickable(enabled = enabled || active, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 8.dp),
+        modifier = modifier.size(62.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+        // Tactile circular jewel disc + radial charge arc
+        Box(
+            modifier = Modifier
+                .size(54.dp)
+                .shadow(
+                    elevation = if (active) 9.dp else if (enabled) 5.dp else 1.dp,
+                    shape = CircleShape,
+                    ambientColor = accentColor.copy(alpha = 0.35f),
+                    spotColor = accentColor.copy(alpha = 0.30f)
+                )
+                .clip(CircleShape)
+                .background(
+                    if (active) {
+                        Brush.verticalGradient(listOf(accentColor, accentColor.copy(alpha = 0.82f)))
+                    } else {
+                        Brush.verticalGradient(listOf(palette.surfaceCardElevated, palette.surfaceCard))
+                    }
+                )
+                .semantics { contentDescription = contentDesc }
+                .clickable(enabled = isReady, role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center
         ) {
-            icon(iconColor)
-            Text(
-                text = label,
-                style = TextStyle(
-                    color = fgColor,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (badge != null) {
+            // Radial charge track & glowing progress arc around perimeter
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val strokeW = 2.6.dp.toPx()
+                val inset = strokeW * 0.5f
+                val arcSize = Size(size.width - strokeW, size.height - strokeW)
+                val topLeft = Offset(inset, inset)
+
+                // Soft track border
+                drawArc(
+                    color = if (active) Color.White.copy(alpha = 0.45f) else palette.surfaceBorder,
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = strokeW * 0.7f)
+                )
+
+                // Live progress arc when power-up charges or holds charges
+                if (progress > 0.01f && !active) {
+                    drawArc(
+                        color = if (enabled) accentColor else accentColor.copy(alpha = 0.45f),
+                        startAngle = -90f,
+                        sweepAngle = 360f * progress.coerceIn(0f, 1f),
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = Stroke(width = strokeW, cap = StrokeCap.Round)
+                    )
+                }
+
+                // Subtle soft radial ready glow behind icon
+                if (enabled && !active && progress >= 0.99f) {
+                    val r = size.minDimension * 0.42f
+                    if (r > 0.5f) {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(accentColor.copy(alpha = 0.16f), Color.Transparent),
+                                center = center,
+                                radius = r
+                            ),
+                            radius = r,
+                            center = center
+                        )
+                    }
+                }
+            }
+
+            Box(modifier = Modifier.alpha(if (isReady) 1f else 0.42f)) {
+                icon(
+                    when {
+                        active -> Color.White
+                        enabled -> accentColor
+                        else -> palette.textMuted
+                    }
+                )
+            }
+        }
+
+        // Crisp floating micro-pill badge in bottom-right (just a clean number — no words!)
+        if (badge != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .shadow(2.dp, RoundedCornerShape(50))
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        when {
+                            active -> palette.surfaceCardElevated
+                            enabled -> accentColor
+                            else -> palette.surfaceCard
+                        }
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = if (enabled || active) accentColor.copy(alpha = 0.7f) else palette.surfaceBorder,
+                        shape = RoundedCornerShape(50)
+                    )
+                    .padding(horizontal = 6.dp, vertical = 1.5.dp)
+            ) {
                 Text(
                     text = badge,
                     style = TextStyle(
-                        color = if (active) Color.White.copy(alpha = 0.92f) else accentColor,
+                        color = when {
+                            active -> accentColor
+                            enabled -> Color.White
+                            else -> palette.textMuted
+                        },
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Black,
                         fontFeatureSettings = "tnum"
                     ),
                     maxLines = 1
                 )
-            } else {
-                Spacer(Modifier.height(12.dp))
             }
         }
-    }
-}
-
-@Composable
-private fun NewGamePillButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val palette = LocalPrismaPalette.current
-    val strings = LocalPrismaStrings.current
-    val shape = RoundedCornerShape(16.dp)
-    Row(
-        modifier = modifier
-            .shadow(3.dp, shape)
-            .clip(shape)
-            .background(palette.surfaceCard)
-            .border(1.2.dp, palette.surfaceBorder, shape)
-            .semantics { contentDescription = strings.cdNewGame }
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp)
-    ) {
-        IconRefresh(tint = palette.accentPrimary, modifier = Modifier.size(17.dp))
-        Text(
-            text = strings.newGameLabel,
-            style = TextStyle(
-                color = palette.textPrimary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold
-            )
-        )
     }
 }
 

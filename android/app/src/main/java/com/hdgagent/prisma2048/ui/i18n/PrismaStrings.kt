@@ -142,138 +142,138 @@ val FrenchStrings = PrismaStrings(
     dailyCompletedBadge = "VALIDÉ",
     blitzLabel = "BLITZ",
     frostHintBadge = "GLACE",
-    swapBannerPickFirst = "Touchez une 1re tuile à échanger",
-    swapBannerPickSecond = "Touchez la 2e tuile pour inverser",
-    doubleFusionCallout = "DOUBLE FUSION !",
-    tripleFusionCallout = "TRIPLE FUSION !",
-    megaFusionCallout = "MÉGA FUSION !",
-    feverTriggeredCallout = "MODE PRISME !",
+    swapBannerPickFirst = "1re tuile à échanger",
+    swapBannerPickSecond = "2e tuile à inverser",
+    doubleFusionCallout = "DOUBLE !",
+    tripleFusionCallout = "TRIPLE !",
+    megaFusionCallout = "MÉGA !",
+    feverTriggeredCallout = "PRISME ×2 !",
     thawedCallout = "DÉGEL !",
     zappedCallout = "ÉCLAIR !",
-    newBestRibbon = "NOUVEAU RECORD !",
+    newBestRibbon = "NOUVEAU RECORD",
     victoryTitle = "SUPERNOVA 2048 !",
-    victorySubtitle = "Vous avez forgé la tuile prismatique. Prêt à repousser les limites ?",
-    continueEndlessButton = "Continuer en infini",
+    victorySubtitle = "Tuile prismatique forgée.",
+    continueEndlessButton = "Mode infini",
     playAgainButton = "Rejouer",
     gameOverTitle = "Partie terminée",
-    gameOverBlitzTitle = "Temps écoulé !",
-    gameOverSubtitle = "Chaque fusion vous rapproche de votre prochain record.",
-    rescueUndoButton = "Sauver avec Annuler",
-    finalScoreLabel = "Score final",
-    bestComboLabel = "Meilleur combo",
+    gameOverBlitzTitle = "Temps écoulé",
+    gameOverSubtitle = "Prêt pour un nouveau record ?",
+    rescueUndoButton = "Annuler",
+    finalScoreLabel = "Score",
+    bestComboLabel = "Combo max",
     confirmNewGameTitle = "Nouvelle partie ?",
-    confirmNewGameBody = "Votre progression actuelle sur ce plateau sera réinitialisée.",
-    confirmNewGameAction = "Recommencer",
-    achievementUnlockedHeader = "SUCCÈS DÉBLOQUÉ",
-    modesSheetTitle = "Modes de jeu",
-    modesSheetSubtitle = "7 façons de maîtriser la grille",
-    modeBestFormat = { best -> if (best > 0) "Record : $best" else "Aucun record" },
-    themesSheetTitle = "Studio de thèmes",
-    themesSheetSubtitle = "5 univers chromatiques façonnés à la main",
-    statsSheetTitle = "Trophées & Statistiques",
-    statsSheetSubtitle = "Votre parcours prismatique",
+    confirmNewGameBody = "La grille en cours sera réinitialisée.",
+    confirmNewGameAction = "Rejouer",
+    achievementUnlockedHeader = "TROPHÉE",
+    modesSheetTitle = "Modes",
+    modesSheetSubtitle = "",
+    modeBestFormat = { best -> if (best > 0) "★ $best" else "—" },
+    themesSheetTitle = "Univers",
+    themesSheetSubtitle = "",
+    statsSheetTitle = "Trophées",
+    statsSheetSubtitle = "",
     statTotalGames = "Parties",
     statTotalMerges = "Fusions",
-    statDailyStreak = "Série Défi",
-    statBestCombo = "Combo Max",
+    statDailyStreak = "Série",
+    statBestCombo = "Combo",
     achievementsHeader = "Succès",
-    achievementsProgressFormat = { unlocked, total -> "$unlocked / $total débloqués" },
-    settingsSheetTitle = "Réglages & Guide",
+    achievementsProgressFormat = { unlocked, total -> "$unlocked / $total" },
+    settingsSheetTitle = "Réglages",
     languageLabel = "Langue",
-    soundLabel = "Synthétiseur audio",
-    soundDescription = "Accords harmoniques pentatoniques à chaque fusion",
-    hapticsLabel = "Retours haptiques",
-    hapticsDescription = "Impulsions tactiles graduées selon la valeur des tuiles",
+    soundLabel = "Audio",
+    soundDescription = "Synthétiseur harmonique",
+    hapticsLabel = "Haptique",
+    hapticsDescription = "Vibrations tactiles",
     reducedMotionLabel = "Mouvements réduits",
-    reducedMotionDescription = "Désactive secousses, bokeh animé et particules intenses",
-    howToPlayHeader = "Comment jouer",
+    reducedMotionDescription = "Allège les animations",
+    howToPlayHeader = "Guide",
     helpRules = listOf(
         HelpRuleCopy(
-            title = "Glissez & Fusionnez",
-            body = "Balayez dans 4 directions pour faire glisser toutes les tuiles. Deux tuiles identiques fusionnent en doublant leur valeur jusqu'à 2048 et au-delà."
+            title = "Glisser & Fusionner",
+            body = "Assemblez deux tuiles identiques jusqu'à 2048 et au-delà."
         ),
         HelpRuleCopy(
-            title = "Combos & Mode Prisme",
-            body = "Enchaînez les fusions sans interruption pour grimper le multiplicateur jusqu'à ×3 et remplir la jauge Prisme : 5 coups en points doublés !"
+            title = "Combos & Prisme ×2",
+            body = "Enchaînez les fusions (jusqu'à ×3) pour charger 5 coups doublés."
         ),
         HelpRuleCopy(
-            title = "Pouvoirs tactiques",
-            body = "Cumulez de l'énergie Prisme en fusionnant pour utiliser Annuler, Échanger deux tuiles (30⚡) ou Éclair 2 pour pulvériser tous les 2 (45⚡)."
+            title = "Pouvoirs",
+            body = "3 retours · Échange (60) · Éclair sur les 2 (85)."
         ),
         HelpRuleCopy(
-            title = "Tuiles givrées (Mode Givre)",
-            body = "Les tuiles gelées restent ancrées jusqu'à ce qu'une fusion adjacente les fasse fondre avec un bonus de points."
+            title = "Mode Givre",
+            body = "Fusionnez près d'une tuile gelée pour la libérer."
         )
     ),
-    aboutTagline = "PRISMA 2048 • v1.0.0",
-    aboutPrivacyBadge = "100% Hors-ligne • Zéro pub • Zéro traceur",
-    cdOpenModes = "Choisir un mode de jeu",
-    cdOpenThemes = "Changer de thème",
-    cdOpenStats = "Voir trophées et statistiques",
-    cdOpenSettings = "Ouvrir réglages et aide",
+    aboutTagline = "PRISMA 2048 • v${com.hdgagent.prisma2048.BuildConfig.VERSION_NAME}",
+    aboutPrivacyBadge = "Hors-ligne • Zéro pub • Zéro traceur",
+    cdOpenModes = "Choisir un mode",
+    cdOpenThemes = "Changer d'univers",
+    cdOpenStats = "Trophées et stats",
+    cdOpenSettings = "Réglages et guide",
     cdNewGame = "Nouvelle partie",
     modes = mapOf(
         GameMode.PRISMA to ModeCopy(
-            title = "Prisma 4×4",
-            badge = "SIGNATURE",
-            description = "L'expérience phare : combos, Mode Prisme ×2 et pouvoirs tactiques."
+            title = "Prisma",
+            badge = "4×4",
+            description = "Combos, Prisme ×2 et pouvoirs."
         ),
         GameMode.CLASSIC to ModeCopy(
-            title = "Classique 4×4",
+            title = "Classique",
             badge = "PUR",
-            description = "Le 2048 pur et authentique, sans pouvoirs ni artifices."
+            description = "2048 pur, sans pouvoirs."
         ),
         GameMode.DAILY to ModeCopy(
             title = "Défi du Jour",
-            badge = "QUOTIDIEN",
-            description = "Même tirage déterministe chaque jour pour entretenir votre série."
+            badge = "JOUR",
+            description = "Grille unique quotidienne."
         ),
         GameMode.BLITZ to ModeCopy(
             title = "Blitz 2 min",
             badge = "CHRONO",
-            description = "120 secondes intenses : chaque fusion ajoute du temps bonus !"
+            description = "120 s + bonus par fusion."
         ),
         GameMode.FROST to ModeCopy(
-            title = "Givre 4×4",
-            badge = "TACTIQUE",
-            description = "Des tuiles gelées verrouillent la grille. Fusionnez à côté pour dégeler !"
+            title = "Givre",
+            badge = "GLACE",
+            description = "Dégelez les tuiles bloquées."
         ),
         GameMode.MINI_3X3 to ModeCopy(
             title = "Mini 3×3",
-            badge = "NERVEUX",
-            description = "Grille ultra-compacte où chaque glissement compte."
+            badge = "3×3",
+            description = "Format compact et nerveux."
         ),
         GameMode.MEGA_5X5 to ModeCopy(
             title = "Méga 5×5",
-            badge = "GRAND FORMAT",
-            description = "Vaste plateau pour viser 4096, 8192 et des combos géants."
+            badge = "5×5",
+            description = "Grand plateau pour 4096+."
         )
     ),
     themes = mapOf(
         ThemeId.CORAL_SUN to ThemeCopy(
             name = "Soleil Corail",
-            subtitle = "Albâtre ensoleillé, céramique chaude et spectre coucher de soleil",
+            subtitle = "Céramique chaude & coucher de soleil",
             tag = "CLAIR"
         ),
         ThemeId.AURORA_GLASS to ThemeCopy(
             name = "Aurore Boréale",
-            subtitle = "Ardoise de fjord nordique, verre dépoli et éclats bioluminescents",
+            subtitle = "Fjord nordique & éclats polaires",
             tag = "SOMBRE"
         ),
         ThemeId.KYOTO_SAKURA to ThemeCopy(
             name = "Kyoto Sakura",
-            subtitle = "Papier washi crème, pétales de cerisier, matcha et feuille d'or",
+            subtitle = "Washi crème, matcha & feuille d'or",
             tag = "CLAIR"
         ),
         ThemeId.NEON_ARCADE to ThemeCopy(
             name = "Néon Arcade",
-            subtitle = "Graphite minuit, lime électrique, cyan laser et chrome vif",
+            subtitle = "Graphite minuit, cyan & chrome",
             tag = "SOMBRE"
         ),
         ThemeId.HIGH_CONTRAST to ThemeCopy(
             name = "Haut Contraste",
-            subtitle = "Palette Okabe-Ito daltonien-compatible + motifs géométriques",
-            tag = "ACCESSIBLE"
+            subtitle = "Okabe-Ito + motifs géométriques",
+            tag = "ACCESS."
         )
     ),
     achievements = mapOf(
@@ -318,138 +318,138 @@ val EnglishStrings = PrismaStrings(
     dailyCompletedBadge = "DONE",
     blitzLabel = "BLITZ",
     frostHintBadge = "FROST",
-    swapBannerPickFirst = "Tap the 1st tile to swap",
-    swapBannerPickSecond = "Tap the 2nd tile to swap positions",
-    doubleFusionCallout = "DOUBLE FUSION!",
-    tripleFusionCallout = "TRIPLE FUSION!",
-    megaFusionCallout = "MEGA FUSION!",
-    feverTriggeredCallout = "PRISM FEVER!",
+    swapBannerPickFirst = "Pick 1st tile to swap",
+    swapBannerPickSecond = "Pick 2nd tile to swap",
+    doubleFusionCallout = "DOUBLE!",
+    tripleFusionCallout = "TRIPLE!",
+    megaFusionCallout = "MEGA!",
+    feverTriggeredCallout = "PRISM ×2!",
     thawedCallout = "THAWED!",
-    zappedCallout = "ZAPPED!",
-    newBestRibbon = "NEW BEST!",
+    zappedCallout = "ZAP!",
+    newBestRibbon = "NEW BEST",
     victoryTitle = "2048 SUPERNOVA!",
-    victorySubtitle = "You forged the prismatic tile. Ready to push into endless territory?",
-    continueEndlessButton = "Continue Endless",
+    victorySubtitle = "Prismatic tile forged.",
+    continueEndlessButton = "Endless Mode",
     playAgainButton = "Play Again",
     gameOverTitle = "Game Over",
-    gameOverBlitzTitle = "Time's Up!",
-    gameOverSubtitle = "Every merge sharpens your next high-score run.",
-    rescueUndoButton = "Rescue with Undo",
-    finalScoreLabel = "Final Score",
+    gameOverBlitzTitle = "Time's Up",
+    gameOverSubtitle = "Ready for a new record?",
+    rescueUndoButton = "Undo",
+    finalScoreLabel = "Score",
     bestComboLabel = "Best Combo",
-    confirmNewGameTitle = "Start a new game?",
-    confirmNewGameBody = "Your current board progress in this mode will be reset.",
+    confirmNewGameTitle = "New game?",
+    confirmNewGameBody = "Your current board will reset.",
     confirmNewGameAction = "Restart",
-    achievementUnlockedHeader = "ACHIEVEMENT UNLOCKED",
-    modesSheetTitle = "Game Modes",
-    modesSheetSubtitle = "7 distinct ways to master the grid",
-    modeBestFormat = { best -> if (best > 0) "Best: $best" else "No record yet" },
-    themesSheetTitle = "Theme Studio",
-    themesSheetSubtitle = "5 handcrafted visual worlds",
-    statsSheetTitle = "Trophies & Stats",
-    statsSheetSubtitle = "Your prismatic journey",
+    achievementUnlockedHeader = "TROPHY",
+    modesSheetTitle = "Modes",
+    modesSheetSubtitle = "",
+    modeBestFormat = { best -> if (best > 0) "★ $best" else "—" },
+    themesSheetTitle = "Worlds",
+    themesSheetSubtitle = "",
+    statsSheetTitle = "Trophies",
+    statsSheetSubtitle = "",
     statTotalGames = "Games",
     statTotalMerges = "Merges",
-    statDailyStreak = "Daily Streak",
-    statBestCombo = "Best Combo",
+    statDailyStreak = "Streak",
+    statBestCombo = "Combo",
     achievementsHeader = "Achievements",
-    achievementsProgressFormat = { unlocked, total -> "$unlocked / $total unlocked" },
-    settingsSheetTitle = "Settings & Guide",
+    achievementsProgressFormat = { unlocked, total -> "$unlocked / $total" },
+    settingsSheetTitle = "Settings",
     languageLabel = "Language",
-    soundLabel = "Procedural Audio",
-    soundDescription = "Pentatonic harmonic marimba chimes scaling with every merge",
-    hapticsLabel = "Tactile Haptics",
-    hapticsDescription = "Graduated vibration pulses tuned to tile values and combos",
+    soundLabel = "Audio",
+    soundDescription = "Harmonic synth chimes",
+    hapticsLabel = "Haptics",
+    hapticsDescription = "Tactile pulse feedback",
     reducedMotionLabel = "Reduced Motion",
-    reducedMotionDescription = "Disables screen shake, drifting bokeh, and intense bursts",
-    howToPlayHeader = "How to Play",
+    reducedMotionDescription = "Calmer visual effects",
+    howToPlayHeader = "Guide",
     helpRules = listOf(
         HelpRuleCopy(
             title = "Swipe & Merge",
-            body = "Swipe in any of 4 directions to glide all tiles. Matching numbers fuse and double on impact—build your way to 2048 and beyond."
+            body = "Match equal tiles to climb to 2048 and beyond."
         ),
         HelpRuleCopy(
-            title = "Combos & Prism Fever",
-            body = "Chain merges on consecutive moves to ramp your multiplier up to ×3 and charge Prism Fever for 5 moves of double points!"
+            title = "Combos & Prism ×2",
+            body = "Chain merges (up to ×3) to charge 5 double-score moves."
         ),
         HelpRuleCopy(
-            title = "Tactical Power-Ups",
-            body = "Earn Prism Energy with every merge to trigger Undo, Swap any two tiles (30⚡), or Zap 2s to shatter all value-2 tiles (45⚡)."
+            title = "Power-Ups",
+            body = "3 Undos · Swap (60) · Zap all 2s (85)."
         ),
         HelpRuleCopy(
-            title = "Frozen Tiles (Frost Mode)",
-            body = "Ice-locked tiles stay anchored until an adjacent merge thaws them for bonus points."
+            title = "Frost Mode",
+            body = "Merge next to frozen tiles to thaw them."
         )
     ),
-    aboutTagline = "PRISMA 2048 • v1.0.0",
-    aboutPrivacyBadge = "100% Offline • Zero Ads • Zero Trackers",
-    cdOpenModes = "Choose game mode",
-    cdOpenThemes = "Open theme studio",
-    cdOpenStats = "Open trophies and stats",
-    cdOpenSettings = "Open settings and guide",
-    cdNewGame = "Start new game",
+    aboutTagline = "PRISMA 2048 • v${com.hdgagent.prisma2048.BuildConfig.VERSION_NAME}",
+    aboutPrivacyBadge = "Offline • Zero Ads • Zero Trackers",
+    cdOpenModes = "Choose mode",
+    cdOpenThemes = "Change world",
+    cdOpenStats = "Trophies & stats",
+    cdOpenSettings = "Settings & guide",
+    cdNewGame = "New game",
     modes = mapOf(
         GameMode.PRISMA to ModeCopy(
-            title = "Prisma 4×4",
-            badge = "SIGNATURE",
-            description = "The flagship experience: combos, 2× Prism Fever, and tactical power-ups."
+            title = "Prisma",
+            badge = "4×4",
+            description = "Combos, Prism ×2 & power-ups."
         ),
         GameMode.CLASSIC to ModeCopy(
-            title = "Classic 4×4",
+            title = "Classic",
             badge = "PURE",
-            description = "Pure, timeless 2048 without power-ups or modifiers."
+            description = "Pure 2048 without power-ups."
         ),
         GameMode.DAILY to ModeCopy(
-            title = "Daily Challenge",
-            badge = "DAILY",
-            description = "Same deterministic board seed every day—build your winning streak."
+            title = "Daily",
+            badge = "DAY",
+            description = "Same seeded board every day."
         ),
         GameMode.BLITZ to ModeCopy(
-            title = "Blitz 2 Min",
+            title = "Blitz 2m",
             badge = "TIMED",
-            description = "120 high-voltage seconds where every merge adds bonus time!"
+            description = "120s rush with merge time bonus."
         ),
         GameMode.FROST to ModeCopy(
-            title = "Frost 4×4",
-            badge = "TACTICAL",
-            description = "Crystalline frozen tiles lock spots until adjacent merges thaw them."
+            title = "Frost",
+            badge = "ICE",
+            description = "Thaw locked tiles by merging nearby."
         ),
         GameMode.MINI_3X3 to ModeCopy(
             title = "Mini 3×3",
-            badge = "TIGHT",
-            description = "Ultra-compact puzzle grid where every single swipe matters."
+            badge = "3×3",
+            description = "Compact high-tension grid."
         ),
         GameMode.MEGA_5X5 to ModeCopy(
             title = "Mega 5×5",
-            badge = "EPIC",
-            description = "Expansive board crafted for 4096, 8192, and gigantic combos."
+            badge = "5×5",
+            description = "Grand board built for 4096+."
         )
     ),
     themes = mapOf(
         ThemeId.CORAL_SUN to ThemeCopy(
             name = "Coral Sun",
-            subtitle = "Sunlit alabaster, tactile terracotta ceramic & sunset spectrum",
+            subtitle = "Warm ceramic & sunset spectrum",
             tag = "LIGHT"
         ),
         ThemeId.AURORA_GLASS to ThemeCopy(
             name = "Aurora Glass",
-            subtitle = "Deep Nordic fjord slate, frosted cells & bioluminescent mint-gold",
+            subtitle = "Nordic fjord & polar glow",
             tag = "DARK"
         ),
         ThemeId.KYOTO_SAKURA to ThemeCopy(
             name = "Kyoto Sakura",
-            subtitle = "Warm washi paper, sakura petals, matcha jade & gold leaf",
+            subtitle = "Washi cream, matcha & gold leaf",
             tag = "LIGHT"
         ),
         ThemeId.NEON_ARCADE to ThemeCopy(
             name = "Neon Arcade",
-            subtitle = "Midnight charcoal graphite, razor citrus lime, cyan & laser gold",
+            subtitle = "Midnight graphite, cyan & chrome",
             tag = "DARK"
         ),
         ThemeId.HIGH_CONTRAST to ThemeCopy(
             name = "High Contrast",
-            subtitle = "Okabe-Ito colorblind-safe spectrum + geometric tile watermarks",
-            tag = "ACCESSIBLE"
+            subtitle = "Okabe-Ito + geometric marks",
+            tag = "ACCESS."
         )
     ),
     achievements = mapOf(
