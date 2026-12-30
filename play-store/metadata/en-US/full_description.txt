@@ -1,0 +1,27 @@
+Rediscover 2048 in a vibrant, tactile, handcrafted puzzle experience.
+
+PRISMA 2048 elevates the classic number puzzle with animated vector landscapes, sculpted 3D glazed ceramic tiles, a live procedural pentatonic synth, and “Lumi”—your expressive floating prism companion who reacts to every swipe.
+
+✨ A LIVING GAME FULL OF CHARM
+• Lumi Companion: glances in your swipe direction, smiles on merges, gets starry golden eyes in Prism Fever, sweats nervously when space runs low, and wears a tiny crown at 2048. Tap Lumi for a sparkling twirl!
+• 5 Living Illustrated Worlds: Coral Sun (sunlit terracotta arches), Aurora Glass (flowing northern lights over snowy fjords), Kyoto Sakura (vermilion torii & tumbling cherry blossoms), Neon Arcade (retro synthwave horizon), and High Contrast (colorblind-safe Okabe-Ito palette + distinct geometric tile patterns).
+• Heirloom 3D Tiles: 11 evolving tier motifs from 2 to 2048+, silky 120Hz spring physics, particle bursts, shockwaves, and playful wall-bump recoil.
+
+🎮 7 GAME MODES FOR ENDLESS REPLAYABILITY
+• Prisma (4×4): flagship mode with up to 3× combos, 2× Prism Fever, and tactical skills.
+• Daily Challenge: the exact same seeded board every day worldwide, with streak tracking.
+• Blitz 2 Min: fast-paced arcade rush where every merge adds bonus seconds.
+• Frost (4×4): ice-locked tiles thaw when you merge right next to them.
+• Classic (4×4): pure, unmodified 2048.
+• Mini 3×3 & Mega 5×5: ultra-tight sprints or expansive boards built for 4096 and 8192.
+
+⚡ BALANCED COMBOS, FEVER & TACTICAL SKILLS
+Chain consecutive merges to climb up to a 3× combo multiplier and unleash 5 moves of double-score Prism Fever. Earn Prism Energy through skillful merges to unlock Undo (3 charges), Swap any two tiles (60), or Zap all 2-tiles off the board (85).
+
+🏆 COLLECTIBLE MEDALS & TAILORED SENSORY POLISH
+• 18 enameled collectible medals + a showcase shelf of your highest forged tiles.
+• Pure procedural pentatonic chime synthesizer + tiered Android haptics.
+• Instant French / English toggle and Reduced Motion accessibility mode.
+
+🔒 100% OFFLINE · ZERO ADS · ZERO TRACKERS
+No internet permission requested, no accounts, no ads, and no in-app purchases. Play anywhere with complete peace of mind.
