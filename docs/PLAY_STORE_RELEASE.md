@@ -12,7 +12,7 @@ Chaque release taggée `v*.*.*` de **PRISMA 2048** compile, signe cryptographiqu
 | Élément | Configuration |
 | --- | --- |
 | **Application ID** | `com.hdgagent.prisma2048` |
-| **SDK** | `minSdk = 24` · `targetSdk = 35` · `compileSdk = 35` (conforme aux exigences Google Play API 35+) |
+| **SDK** | `minSdk = 24` · `targetSdk = 36` · `compileSdk = 36` (conforme aux exigences Google Play API 36+) |
 | **Minification** | `isMinifyEnabled = true` (R8) + `isShrinkResources = true` |
 | **Type de Keystore** | PKCS12 · RSA 4096 bits · `SHA384withRSA` · validité 10 000 jours |
 | **Alias** | `prisma2048` |

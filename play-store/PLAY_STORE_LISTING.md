@@ -1,6 +1,6 @@
 # Fiche complète Google Play Store — PRISMA 2048
 
-Guide de publication clé en main pour **PRISMA 2048** (`com.hdgagent.prisma2048`, version `2.0.0`, `versionCode = 4`).
+Guide de publication clé en main pour **PRISMA 2048** (`com.hdgagent.prisma2048`, version `2.0.1`, `versionCode = 5`).
 Tous les textes respectent strictement les limites de caractères de la **Google Play Console** et tous les visuels sont exportés aux dimensions exactes en PNG 24 bits (RGB sans transparence).
 
 ---
@@ -11,12 +11,12 @@ Tous les textes respectent strictement les limites de caractères de la **Google
 | --- | --- |
 | **Nom de l'application** | `PRISMA 2048` (`11 / 30` caractères) |
 | **ID de package (`applicationId`)** | `com.hdgagent.prisma2048` |
-| **Version actuelle** | `2.0.0` (`versionCode = 4`) |
+| **Version actuelle** | `2.0.1` (`versionCode = 5`) |
 | **Type** | Jeu (`Game`) |
 | **Catégorie** | **Réflexion** (`Puzzle`) |
 | **Modèle économique** | **Gratuit** (aucun achat intégré, aucune publicité) |
 | **Langue par défaut recommandée** | Français (`fr-FR`) + traduction Anglais (`en-US`) |
-| **Compatibilité Android** | `minSdk 24` (Android 7.0+) → `targetSdk 35` (Android 15) |
+| **Compatibilité Android** | `minSdk 24` (Android 7.0+) → `targetSdk 36` (Android 16) |
 | **Permissions Android** | `android.permission.VIBRATE` uniquement (**pas** de permission `INTERNET`) |
 | **URL Politique de confidentialité** | `https://hdg-agent.github.io/2048/privacy.html` |
 | **Site web** | `https://hdg-agent.github.io/2048/` |
@@ -73,14 +73,12 @@ Enchaînez les fusions pour grimper le multiplicateur jusqu’à ×3 et déclenc
 Aucune connexion Internet requise (la permission réseau n’est même pas demandée), aucun compte, aucune publicité et aucun achat intégré. Jouez partout, l’esprit libre.
 ```
 
-### Notes de version `v2.0.0` (`versionCode = 4`, `480 / 500` caractères)
+### Notes de version `v2.0.1` (`versionCode = 5`, `345 / 500` caractères)
 
 ```text
-• 5 paysages illustrés animés en arrière-plan et en cartes postales dans le Studio d'univers.
-• Nouveau compagnon prisme « Lumi » qui suit vos coups, célèbre vos fusions et réagit au toucher.
-• Nouvelle police géométrique Fredoka et 11 motifs de tuiles 3D évolutifs.
-• Interfaces repensées : galerie de modes illustrée, vitrine de 18 médailles émaillées, dock flottant épuré.
-• Économie Prisme rééquilibrée (départ à 0, 3 retours, Échange 60, Éclair 85) et rebond sur coup bloqué.
+• Mise à niveau vers Android 16 (API 36) pour respecter les exigences Google Play de sécurité et de performance.
+• 5 paysages illustrés animés, compagnon prisme « Lumi » interactif, police Fredoka et 11 motifs de tuiles 3D évolutifs.
+• 7 modes de jeu, vitrine de 18 médailles émaillées, économie Prisme rééquilibrée et 100 % hors-ligne sans pub.
 ```
 
 ---
@@ -133,14 +131,12 @@ Chain consecutive merges to climb up to a 3× combo multiplier and unleash 5 mov
 No internet permission requested, no accounts, no ads, and no in-app purchases. Play anywhere with complete peace of mind.
 ```
 
-### Release notes `v2.0.0` (`versionCode = 4`, `471 / 500` chars)
+### Release notes `v2.0.1` (`versionCode = 5`, `331 / 500` chars)
 
 ```text
-• 5 animated illustrated scenic worlds & living postcard previews in Theme Studio.
-• Meet Lumi, your expressive prism companion who tracks swipes, celebrates merges, and giggles on tap.
-• Bundled Fredoka geometric typography & 11 evolving 3D heirloom tile motifs.
-• Boutique UI overhaul: illustrated 2-column Mode Gallery, 18-medal Trophy Cabinet, sculpted floating Pill Dock.
-• Rebalanced Prism economy (start at 0, 3 Undos, Swap 60, Zap 85) & tactile blocked-wall bump.
+• Upgraded to target Android 16 (API 36) to meet the latest Google Play security and performance standards.
+• 5 animated illustrated worlds, expressive Lumi prism companion, Fredoka typography, and 11 evolving 3D tile motifs.
+• 7 game modes, 18 enameled collectible medals, rebalanced Prism economy, and 100% offline with zero ads.
 ```
 
 ---
@@ -202,13 +198,13 @@ Tous les visuels respectent les spécifications Google Play Console (PNG 24 bits
 
 ## 6. Mise en ligne du fichier `.aab` & Signature Play App Signing
 
-1. **Téléchargez le bundle signé** depuis la release GitHub `v2.0.0` :
-   - [PRISMA 2048 v2.0.0 — GitHub Release](https://github.com/hdg-agent/2048/releases/tag/v2.0.0)
-   - Fichier à envoyer dans Play Console : **`prisma-2048-v2.0.0-playstore.aab`** (`2.77 MiB`, `versionCode = 4`, `targetSdk = 35`, `jar verified.`).
+1. **Téléchargez le bundle signé** depuis la release GitHub `v2.0.1` :
+   - [PRISMA 2048 v2.0.1 — GitHub Release](https://github.com/hdg-agent/2048/releases/tag/v2.0.1)
+   - Fichier à envoyer dans Play Console : **`prisma-2048-v2.0.1-playstore.aab`** (`versionCode = 5`, `targetSdk = 36`, `jar verified.`).
 2. **Play App Signing** (obligatoire pour les nouvelles apps Google Play) :
    - Dans **Version → Configuration → Signature d'application Play**, choisissez l'option recommandée **« Laisser Google gérer et protéger la clé de signature de votre application »**.
    - Votre keystore actuel (`ANDROID_KEYSTORE_BASE64`, SHA-256 public `050d50e166ab61bf00c9b4bc6bc07ad5272a6870aef29cdad9c312fd4fed1f4e`) sert automatiquement de **clé d'importation (Upload Key)** pour tous vos prochains `.aab` générés par GitHub Actions (`release.yml`).
    - Les builds GitHub / Obtainium (`.apk`) restent signés directement par cette même clé sans rien changer à votre pipeline.
 3. **Parcours de publication recommandé** :
    - Créez d'abord une version en **Test interne** (ou **Test fermé** si compte développeur personnel créé après nov. 2023 : 12 testeurs inscrits pendant 14 jours requis avant la mise en production).
-   - Importez `prisma-2048-v2.0.0-playstore.aab`, collez les notes de version FR (`<fr-FR>`) et EN (`<en-US>`), puis soumettez pour examen.
+   - Importez `prisma-2048-v2.0.1-playstore.aab`, collez les notes de version FR (`<fr-FR>`) et EN (`<en-US>`), puis soumettez pour examen.

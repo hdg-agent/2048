@@ -5,6 +5,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ---
 
+## [2.0.1] — 2026-12-30
+
+### Modifié / Changed
+- **Migration Android 16 (API 36)** : passage à `compileSdk = 36`, `targetSdk = 36` et Android Gradle Plugin `8.9.1` (`versionCode = 5`) afin de respecter la nouvelle exigence Google Play (API 36 minimum).
+- **Contrôle CI & Release API 36** : vérification automatique `targetSdkVersion >= 36` via `aapt2 dump badging` dans `.github/workflows/ci.yml` et `.github/workflows/release.yml`.
+- **Fiche Play Store & Politique de confidentialité** : kit complet FR/EN (`play-store/`), visuels HD (`512×512`, bannières `1024×500`, 7 captures) et page HTTPS hébergée (`site/privacy.html`).
+
+---
+
 ## [2.0.0] — 2026-12-29
 
 ### Ajouté & Transformé / Added & Elevated

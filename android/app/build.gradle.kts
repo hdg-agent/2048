@@ -41,14 +41,14 @@ val hasReleaseSigning = releaseKeystoreFile != null &&
 
 android {
     namespace = "com.hdgagent.prisma2048"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.hdgagent.prisma2048"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 4
-        versionName = "2.0.0"
+        targetSdk = 36
+        versionCode = 5
+        versionName = "2.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

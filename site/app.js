@@ -10,7 +10,7 @@
   const REPO_NAME = '2048';
   const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
   const LATEST_RELEASE_API = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
-  const FALLBACK_TAG = 'v2.0.0';
+  const FALLBACK_TAG = 'v2.0.1';
 
   // Canonical Obtainium configuration — mirrored byte-for-byte with /obtainium.json & site/obtainium.json
   const OBTAINIUM_CONFIG = {
@@ -173,7 +173,7 @@
       doJsonTitle: 'Configuration JSON canonique (site/obtainium.json)',
       dpTitle: 'Architecture de publication Play Store (.aab) & CI/CD',
       dpIntro: 'Chaque balise Git <code class="mono">v*.*.*</code> déclenche le workflow <code class="mono">.github/workflows/release.yml</code> qui exécute tous les tests unitaires, compile simultanément l’APK universel et l’Android App Bundle (<code class="mono">.aab</code>), les signe avec le certificat de production et vérifie chaque binaire avant publication.',
-      dpItem1: '<strong>Identifiant d’application :</strong> <code class="mono">com.hdgagent.prisma2048</code> (minSdk 24, targetSdk 35, compileSdk 35).',
+      dpItem1: '<strong>Identifiant d’application :</strong> <code class="mono">com.hdgagent.prisma2048</code> (minSdk 24, targetSdk 36, compileSdk 36).',
       dpItem2: '<strong>Optimisation Release :</strong> R8 activé (<code class="mono">isMinifyEnabled = true</code>, <code class="mono">isShrinkResources = true</code>) avec règles ProGuard dédiées.',
       dpItem3: '<strong>Play App Signing :</strong> téléversez directement <code class="mono">prisma-2048-vX.Y.Z-playstore.aab</code> dans Google Play Console ; la clé reste dans les GitHub Secrets chiffrés (<code class="mono">ANDROID_KEYSTORE_BASE64</code>) et n’est jamais commise dans le dépôt.',
       dpItem4: '<strong>Zéro coût hébergement :</strong> 100 % compatible offre gratuite GitHub (Actions publiques, GitHub Releases, GitHub Pages sans Git LFS).',
@@ -344,7 +344,7 @@
       doJsonTitle: 'Canonical JSON configuration (site/obtainium.json)',
       dpTitle: 'Play Store (.aab) & CI/CD Signing Architecture',
       dpIntro: 'Every Git tag <code class="mono">v*.*.*</code> runs <code class="mono">.github/workflows/release.yml</code>: executing all unit tests, compiling both the universal APK and Play Store App Bundle (<code class="mono">.aab</code>), signing them with the production key, and verifying both artifacts prior to publishing.',
-      dpItem1: '<strong>Application ID:</strong> <code class="mono">com.hdgagent.prisma2048</code> (minSdk 24, targetSdk 35, compileSdk 35).',
+      dpItem1: '<strong>Application ID:</strong> <code class="mono">com.hdgagent.prisma2048</code> (minSdk 24, targetSdk 36, compileSdk 36).',
       dpItem2: '<strong>Release Optimization:</strong> R8 enabled (<code class="mono">isMinifyEnabled = true</code>, <code class="mono">isShrinkResources = true</code>) with custom ProGuard rules.',
       dpItem3: '<strong>Play App Signing:</strong> upload <code class="mono">prisma-2048-vX.Y.Z-playstore.aab</code> directly to Google Play Console; the keystore lives solely inside encrypted GitHub Secrets (<code class="mono">ANDROID_KEYSTORE_BASE64</code>) and is never committed.',
       dpItem4: '<strong>Zero Hosting Cost:</strong> 100% GitHub free-tier architecture (public Actions, GitHub Releases, GitHub Pages, no Git LFS).',
@@ -676,7 +676,7 @@
         if (state.qrMode === 'apk') renderQR();
       })
       .catch(() => {
-        // Silent graceful fallback to v2.0.0 canonical URLs
+        // Silent graceful fallback to v2.0.1 canonical URLs
       })
       .finally(() => {
         if (timer) clearTimeout(timer);

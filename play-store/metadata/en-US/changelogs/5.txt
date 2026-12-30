@@ -1,0 +1,3 @@
+• Upgraded to target Android 16 (API 36) to meet the latest Google Play security and performance standards.
+• 5 animated illustrated worlds, expressive Lumi prism companion, Fredoka typography, and 11 evolving 3D tile motifs.
+• 7 game modes, 18 enameled collectible medals, rebalanced Prism economy, and 100% offline with zero ads.

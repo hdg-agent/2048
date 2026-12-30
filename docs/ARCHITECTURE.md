@@ -81,7 +81,7 @@ flowchart LR
 - **Avantage** : zéro fichier `.mp3`/`.ogg` dans l'APK → taille binaire minimale et harmoniques dynamiques qui grimpent réellement avec la valeur de la tuile et la longueur du combo.
 
 ### 3.3 Retour haptique progressif (`haptics/PrismaHaptics.kt`)
-- Compatible **Android 7.0 (API 24) → Android 15 (API 35)** :
+- Compatible **Android 7.0 (API 24) → Android 16 (API 36)** :
   - API 31+ : `VibratorManager.defaultVibrator`
   - API 30+ : primitives matérielles `VibrationEffect.Composition` (`PRIMITIVE_LOW_TICK`, `PRIMITIVE_CLICK`, `PRIMITIVE_THUD`, etc.) si supportées par l'actionneur linéaire du téléphone
   - API 26–29 : `VibrationEffect.createOneShot` avec amplitudes graduées
@@ -111,6 +111,6 @@ Le dépôt public `hdg-agent/2048` est entièrement conçu pour fonctionner grat
 
 ## 5. Compilation, R8 & Empreinte applicative
 
-- **SDK** : `compileSdk = 35`, `targetSdk = 35`, `minSdk = 24`, bytecode **Java 17** compilé sous **JDK 21**.
+- **SDK** : `compileSdk = 36`, `targetSdk = 36`, `minSdk = 24`, bytecode **Java 17** compilé sous **JDK 21**.
 - **Optimisation Release** : `isMinifyEnabled = true` (R8 full mode) + `isShrinkResources = true` avec règles `android/app/proguard-rules.pro`.
-- **Signature** : clé RSA 4096 bits PKCS12 (`PRISMA_KEYSTORE_PATH`, `PRISMA_KEYSTORE_PASSWORD`, `PRISMA_KEY_ALIAS`, `PRISMA_KEY_PASSWORD`) avec schémas de signature **APK v2 + v3** activés pour Android 7.0 (API 24) à Android 15+.
+- **Signature** : clé RSA 4096 bits PKCS12 (`PRISMA_KEYSTORE_PATH`, `PRISMA_KEYSTORE_PASSWORD`, `PRISMA_KEY_ALIAS`, `PRISMA_KEY_PASSWORD`) avec schémas de signature **APK v2 + v3** activés pour Android 7.0 (API 24) à Android 16+.

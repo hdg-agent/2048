@@ -92,7 +92,7 @@ Architecture détaillée : **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
 
 ### Prérequis
 - **JDK 21** (bytecode cible Java 17)
-- **Android SDK** (`compileSdk = 35`, `build-tools 35.0.0`)
+- **Android SDK** (`compileSdk = 36`, `targetSdk = 36`)
 
 ### Commandes Gradle
 
@@ -144,10 +144,10 @@ Tous les APK et AAB officiels publiés sur `hdg-agent/2048` sont signés par la 
 sha256sum -c SHA256SUMS.txt
 
 # 2. Vérifier la signature APK et l'empreinte du certificat
-apksigner verify --verbose --print-certs prisma-2048-v2.0.0-universal-release.apk
+apksigner verify --verbose --print-certs prisma-2048-v2.0.1-universal-release.apk
 
 # 3. Vérifier la signature du Play Store App Bundle (.aab)
-jarsigner -verify -verbose prisma-2048-v2.0.0-playstore.aab
+jarsigner -verify -verbose prisma-2048-v2.0.1-playstore.aab
 ```
 
 Consultez **[SECURITY.md](SECURITY.md)** pour la politique de divulgation et l'audit des permissions.
